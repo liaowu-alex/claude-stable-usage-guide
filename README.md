@@ -1,5 +1,9 @@
 # 为了稳定使用 Claude，我折腾了 8 种方案，最终选择了这一套
 
+> <sub>想快速搭好环境？<a href="https://liaowu-alex.github.io/claude-stable-usage-guide/ai-setup/#download">下载 AI 搭建指南（.md）</a>，把文件发给你的 AI 助手，让它按这 7 步帮你配置。</sub>
+
+![Claude Code 远程开发实战指南 · VPS + Orca + Tailscale](https://liaowu-alex.github.io/claude-stable-usage-guide/ai-setup/cover.png)
+
 对于国内的 Claude 用户来说，最让人头疼的事情，恐怕就是封号了。
 
 好不容易注册了账号，解决了支付问题，花了 [100 美元订 Max，甚至花 200 美元订 Ultra](https://claude.com/pricing)，结果用了没几天，突然收到一封账号停用的邮件。
@@ -26,7 +30,7 @@
 - **[Orca](https://orca.dev/docs/remote-servers)** 是我在电脑上打开的工作台。选中服务器，就能看文件、用终端、预览网页。
 - **[Tailscale](https://tailscale.com/docs/how-to/connect-to-devices)** 在我的电脑和服务器之间建一条加密的私网连接，Orca 的服务端口只在这张私网里使用。
 
-![Mac 上的 Orca 客户端经 Tailscale 私网连接到海外 VPS，项目与 Claude Code 运行在服务器上](docs/assets/workspace-map.png)
+![Mac 上的 Orca 客户端经 Tailscale 私网连接到海外 VPS，项目与 Claude Code 运行在服务器上](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/workspace-map.png)
 
 *图 1.1　我这套工作区的连接方式。按 [Orca 的运行位置说明](https://orca.dev/docs/remote-servers#what-runs-where)绘制。项目在右边，操作它的窗口在左边。*
 
@@ -81,25 +85,25 @@
 
 **1．选地区、机房和配置。** 打开[搬瓦工 Basic VPS](https://www.bandwagonhost.com/order/basic)，在 **Choose Location** 点 **Los Angeles**，再选 **USCA_2**。往下看 **VPS Configurations**，把 **Billing cycle** 切到 **1 Month**。在 8 GB 那一行核对金额和周期，再点 **Order**。如果只看到半年付或年付，先想清楚能否接受一次付这么多。
 
-![搬瓦工 Basic VPS 页面中的 Los Angeles、USCA_2 和 Billing cycle](docs/assets/bwh-region.png)
+![搬瓦工 Basic VPS 页面中的 Los Angeles、USCA_2 和 Billing cycle](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/bwh-region.png)
 
 *图 1.2　[瓦工中国，2026 年 10 月更新版](https://bwhchina.net/blog/tutorials/how-to-buy-bandwagonhost/#方法二从官网页面选择) · 图中右下角勾了 1 Year。想先试一个月，改选同一排最左侧的 1 Month。*
 
 **2．再确认一次购买周期。** 在配置页展开 **Billing Cycle**。Monthly 是月付，Quarterly 是季付，Semi-Annually 是半年付，Annually 是年付。接着检查 [Location 下拉菜单](https://bwhchina.net/blog/tutorials/how-to-buy-bandwagonhost/#选择数据中心location)，确保机房没变，再点 **Add to Cart**。
 
-![搬瓦工配置页的四种账单周期、Location 和 Add to Cart](docs/assets/bwh-cycle.png)
+![搬瓦工配置页的四种账单周期、Location 和 Add to Cart](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/bwh-cycle.png)
 
 *图 1.3　[瓦工中国，账单周期实图](https://bwhchina.net/blog/tutorials/how-to-buy-bandwagonhost/#选择账单周期billing-cycle) · 这张示例的 Location 是温哥华。选洛杉矶的读者在这里重新核对 USCA_2。*
 
 **3．对一下今天扣多少，下次扣多少。** 到 **Order Summary** 看 **Total Due Today** 和 **Total Recurring**，分别是本次应付和后续周期的续费。看错规格就点 **Edit Configuration**。确认购物车里只有需要的机器，再点 **Checkout**。
 
-![搬瓦工订单摘要中的本次付款、续费金额与 Checkout](docs/assets/bwh-review.png)
+![搬瓦工订单摘要中的本次付款、续费金额与 Checkout](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/bwh-review.png)
 
 *图 1.4　[瓦工中国，订单摘要](https://bwhchina.net/blog/tutorials/how-to-buy-bandwagonhost/#核对订单信息) · 绿色行看本次，粉色行看续费。这是另一笔年付订单，注意价格末尾的 Annually。*
 
 **4．填账单资料并付款。** 老用户点 **Already Registered?**，新用户在 [Your Details](https://bwhchina.net/blog/tutorials/how-to-buy-bandwagonhost/#登录或填写账单地址) 填本人常用邮箱、姓名、电话和真实账单地址。如果有 Public SSH Keys 一栏，只填自己的公钥。到 **Payment Method** 选择本次可用的方式。核对币种、总价和条款，决定购买再点 **Complete Order**。收到验证邮件先验证邮箱。如果生成了未支付账单，从客户中心打开对应账单完成付款。
 
-![搬瓦工结账页的付款方式、条款和 Complete Order](docs/assets/bwh-payment.png)
+![搬瓦工结账页的付款方式、条款和 Complete Order](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/bwh-payment.png)
 
 *图 1.5　[瓦工中国，付款区域](https://bwhchina.net/blog/tutorials/how-to-buy-bandwagonhost/#选择支付方式) · 提交订单和付款成功是两件事。已扣款却仍显示未付时，先核对订单号，避免重复支付。*
 
@@ -113,31 +117,31 @@
 
 **1．找对产品线。** 打开 [DMIT 洛杉矶机房](https://www.dmit.io/pages/location/los-angeles)，用浏览器的页面搜索找 `LAX.AN5.T1 (GENERAL)`，再找 **G4C8G**。看清 4 vCore、8 GB、160 GB SSD 和 **Monthly**，点该行的 **Order Now**。同一页可能有金额相同的年付小套餐，别只看数字。找不到这档时，从[产品列表](https://www.dmit.io/pages/cloud-instance)核对当前供应。
 
-![DMIT 旧版套餐列表右侧的 Order Now 按钮](docs/assets/dmit-plans.png)
+![DMIT 旧版套餐列表右侧的 Order Now 按钮](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/dmit-plans.png)
 
 *图 1.6　[DMIT 中文指南，2025 年 8 月 7 日](https://dmitvps.github.io/buying-guide/) · 蓝色按钮在每行最右侧。这张图是旧版 LAX.Pro 产品线，第一行 TINY 只有 2 GB。*
 
 **2．把周期、登录方式和系统一次选好。** 在 **Choose Billing Cycle** 选 **Monthly**。在 **SSH Key** 选择下单后生成密钥，或选择自己[已经导入的公钥](https://docs.dmit.io/zh/guide/sshkeys/apply-ssh-key)。在 **VM Template** 选择 Ubuntu 24.04 LTS（若可选），后文以它为例。
 
-![DMIT 配置页从上到下的周期、SSH Key 和 VM Template](docs/assets/dmit-config.png)
+![DMIT 配置页从上到下的周期、SSH Key 和 VM Template](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/dmit-config.png)
 
 *图 1.7　[DMIT 中文指南，实例配置](https://dmitvps.github.io/buying-guide/#第三步配置-vps-参数) · 旧图默认选中 Debian，右侧 9.99 美元是旧 TINY 的金额。照本教程操作时，要自行核对 Ubuntu 和实际规格。*
 
 **3．检查加购项，进入购物车。** 下拉到[额外 IP、内存和磁盘](https://dmitvps.github.io/buying-guide/#第三步配置-vps-参数)。没有额外需求就把加购数量留在 0，看清 **Total Due Today** 再点 **Continue**。进入 **Review & Checkout** 后，逐项确认套餐、系统、加购项、周期和应付金额。要改就点 **Edit**，全都对了再点 **Checkout**。
 
-![DMIT 购物车中的 Edit、Total Due Today 和 Checkout](docs/assets/dmit-cart.png)
+![DMIT 购物车中的 Edit、Total Due Today 和 Checkout](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/dmit-cart.png)
 
 *图 1.8　[DMIT 中文指南，购物车](https://dmitvps.github.io/buying-guide/#第四步添加到购物车并使用优惠码) · 核对左侧的 VM Template 和附加项，再看右侧小计与下方的应付金额。*
 
 **4．登录或注册，核对付款。** 已有账号点 [Already Registered?](https://dmitvps.github.io/buying-guide/#第五步账号登录或注册)，首次购买用本人真实资料注册。在 **Payment Details** 选可用的支付方式，按[官方计费说明](https://docs.dmit.io/zh/guide/faq/billing)核实账单资料。阅读条款，确认续费周期和总价后再点 **Complete Order**，按账单指引支付。新用户按提示验证邮箱。回到客户中心核对账单是否已付、实例是否已开通。
 
-![DMIT 结账页面上的 Payment Details 付款选择区域](docs/assets/dmit-payment.png)
+![DMIT 结账页面上的 Payment Details 付款选择区域](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/dmit-payment.png)
 
 *图 1.9　[DMIT 中文指南，支付选项局部](https://dmitvps.github.io/buying-guide/#第六步选择支付方式并完成支付) · 以自己结账时实际出现的渠道为准。*
 
 **5．先拿到 SSH 密钥。** 打开[实例列表](https://www.dmit.io/clientarea.php?action=services)，点实例名称。选了自动生成密钥的用户，进入 **Access**，点 **Download**。下载机会只有一次，妥善保管压缩包。Mac 用里面的 `.pem` 私钥登录。选了自有公钥的用户继续用与它配对的私钥。
 
-![DMIT 官方示例中 New SSH Keys 下的 Download 按钮和一次性下载提示](docs/assets/dmit-key-download.png)
+![DMIT 官方示例中 New SSH Keys 下的 Download 按钮和一次性下载提示](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/dmit-key-download.png)
 
 *图 1.10　[DMIT 官方取密钥说明](https://docs.dmit.io/zh/guide/instance/get-ssh-keys) · 先确认本地能打开下载包。私钥只留在自己控制的设备上，不要贴到聊天、仓库或表单里。*
 
@@ -190,7 +194,7 @@ sudo apt install curl git xvfb python3
 
 先在 **Mac** 按[安装指引](https://tailscale.com/docs/install/mac)安装 Tailscale，登录你要用的账户。
 
-![Tailscale 下载页的 macOS 和 Linux 平台选项](docs/assets/tailscale.png)
+![Tailscale 下载页的 macOS 和 Linux 平台选项](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/tailscale.png)
 
 *图 1.11　[客户端下载](https://tailscale.com/download/mac) · Mac 安装 macOS 版。另一端是 Linux 服务器，在刚才的 SSH 窗口里安装。*
 
@@ -226,7 +230,7 @@ tailscale status
 
 如果提示 `command not found`，独立版在 **Settings → CLI integration → Show me how → Install Now** 添加命令行工具。App Store 版可把命令开头的 `tailscale` 换成 `/Applications/Tailscale.app/Contents/MacOS/Tailscale`。参见 [Mac 命令行说明](https://tailscale.com/docs/reference/tailscale-cli?tab=macos)。
 
-![Tailscale 官方示例先经 DERP，下一条显示直连地址和端口](docs/assets/ts-direct.png)
+![Tailscale 官方示例先经 DERP，下一条显示直连地址和端口](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/ts-direct.png)
 
 *图 1.12　[Tailscale 官方连接示例](https://tailscale.com/docs/reference/troubleshooting/network-configuration/derp-routing) · 第一行经 DERP，第二行已经直连。看完后面的结果再判断。*
 
@@ -241,7 +245,7 @@ tailscale status
 
 **什么情况下我才会考虑专门的中转？** 两端已经获准互通，长期无法直连，而且现有 DERP 明显影响传文件或预览时。我会在两端分别运行 `tailscale netcheck`，把出现问题的时间、两端连接类型和延迟交给网络管理员，先查[性能问题](https://tailscale.com/docs/reference/troubleshooting/poor-performance-tailnet)。如果手头有双方都能稳定直连的受管设备，再由管理员评估 [Peer Relay](https://tailscale.com/docs/features/peer-relay)。配置完成后，重新传同一份文件，比较耗时，再看状态是否出现 `peer-relay`。
 
-![Tailscale 文档中从 DERP 切换到 peer-relay 的三次响应](docs/assets/ts-peer-relay.png)
+![Tailscale 文档中从 DERP 切换到 peer-relay 的三次响应](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/ts-peer-relay.png)
 
 *图 1.13　[官方 Peer Relay 示例](https://tailscale.com/docs/reference/connection-types#peer-relayed-connection-example) · 这台中继只转发设备之间的流量。它不会改变 Claude 的账号权限。*
 
@@ -290,7 +294,7 @@ ssh studio-vps 'hostname && whoami && pwd'
 | Ubuntu VPS | `amd64` | 文件名末尾为 `_amd64.deb` |
 | Ubuntu VPS | `arm64` | 文件名末尾为 `_arm64.deb` |
 
-![Orca 发布页 Assets 中的两个 deb 包和两个 Mac dmg 包](docs/assets/orca-release.png)
+![Orca 发布页 Assets 中的两个 deb 包和两个 Mac dmg 包](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/orca-release.png)
 
 *图 1.14　[GitHub v1.4.322 发布页](https://github.com/stablyai/orca/releases/tag/v1.4.322)的 Assets 列表局部。版本号会变，认文件后缀。Mac 选 .dmg，跳过 .blockmap 和 Source code。*
 
@@ -298,7 +302,7 @@ ssh studio-vps 'hostname && whoami && pwd'
 
 **服务器上怎么装？** 回到刚才的 [Assets](https://github.com/stablyai/orca/releases/latest)，右键对应的 `.deb` 包名，选「复制链接地址」。我们要用 [Linux 完整版](https://orca.dev/docs/install#linux)，因为第六步会用到浏览器面板。[仅含服务器的压缩包](https://orca.dev/docs/remote-servers#install-only-the-server-on-linux)不带这个面板。
 
-![Orca 官方安装说明中的 macOS 与 Linux 分组](docs/assets/orca-install.png)
+![Orca 官方安装说明中的 macOS 与 Linux 分组](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/orca-install.png)
 
 *图 1.15　[Orca 官方下载说明](https://orca.dev/docs/install#download) · 也可以从这里进入同一份发布列表。*
 
@@ -334,13 +338,13 @@ TS_IP="$(tailscale ip -4)" && test -n "$TS_IP" &&
 
 **这个 SSH 窗口保持开着。** Orca 正在前台运行，终端会打印配对链接。只在自己的 Mac 客户端使用这条链接，它带有访问权限。不要把它发到聊天里，也别截进图中。
 
-![Orca 官方 Linux 服务说明里的监听和配对参数](docs/assets/orca-linux-serve.png)
+![Orca 官方 Linux 服务说明里的监听和配对参数](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/orca-linux-serve.png)
 
 *图 1.16　[Linux 监听设置](https://orca.dev/docs/remote-servers#alternative-orca-serve) · `--bind` 管实际监听地址，`--pairing-address` 管链接里的地址。请用正文里同时设置两项的命令。*
 
 **Mac 的 Orca 桌面版**　打开 **Settings → Remote Orca Servers → Add server**。在 **Access link** 粘贴上一步的链接，Name 填 `studio-vps`，点 **Add server**。如果是 Disconnected，点 **Connect**，等到显示 **Connected**。
 
-![Orca 官方示例中的添加远程服务器窗口](docs/assets/remote-server-add-client.png)
+![Orca 官方示例中的添加远程服务器窗口](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/remote-server-add-client.png)
 
 *图 1.17　[官方配对图](https://orca.dev/docs/remote-servers#2-add-the-server-on-your-laptop) · 旧版的 Pairing code 对应新版 Access link。这里的 Name 是显示名，第二步写的 Host 是 SSH 别名，取同名只是为了好记。*
 
@@ -375,7 +379,7 @@ test -f "$HOME/Documents/site-review/index.html" &&
 2. 点开这个项目，在右侧 **Files** 找到 `index.html`，单击就能看内容。对照一下首页的旧标题。如果看到了 Mac 的 `/Users/…` 路径，先回去重选主机。
 3. 在这个工作区选中终端区域，按 [⌘T 新建终端](https://orca.dev/docs/terminal#shortcuts)。选择普通终端，下一步再在这里启动 Claude。
 
-![Orca 桌面版左侧项目区、中间终端和编辑器、右侧文件树](docs/assets/orca-editor.png)
+![Orca 桌面版左侧项目区、中间终端和编辑器、右侧文件树](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/orca-editor.png)
 
 *图 1.18　[Orca 官方工作台实图](https://orca.dev/docs/first-session#1-add-a-repository) · 图里打开的是 AGENTS.md。用同样的方法在右侧点自己的 index.html。*
 
@@ -418,14 +422,14 @@ ls -l index.html
 1. **查商店地区。** 在 Play 商店点头像 → 设置 → 常规 → 账号和设备偏好设置 → 国家/地区和个人资料。[Google 要求](https://support.google.com/googleplay/answer/7431675?hl=zh-Hans)设置新地区时本人要在那里，并有当地可用的付款方式。
 2. **查能用什么付。** 回到头像 → 付款和订阅 → [付款方式](https://support.google.com/googleplay/answer/4646404?co=GENIE.Platform%3DAndroid&hl=zh-Hans)。查看本人可用的选项。手机上登了多个 Google 账号，先记住准备用来付钱的那一个。
 
-![Google Play 付款方式菜单中的 Add credit or debit card 选项](docs/assets/pay-play-method.png)
+![Google Play 付款方式菜单中的 Add credit or debit card 选项](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/pay-play-method.png)
 
 *图 1.19　[Google 官方操作演示](https://support.google.com/googleplay/answer/4646404?co=GENIE.Platform%3DAndroid&hl=zh-Hans)截帧 · 图中这一项用来添加信用卡或借记卡。到这里还没订阅 Claude。*
 
 3. **在 Claude 里下单。** 从 [Google Play](https://play.google.com/store/apps/details?id=com.anthropic.claude) 打开 Anthropic 发布的 Claude，用以后在 Orca 里要用的 Claude 账号登录。展开侧栏，点底部头像或齿轮 → Settings → **Want more Claude? → Upgrade → Pro**。选月付或年付，点 **Get Pro plan**。看到 Claude Pro 卡片的版本可[直接从卡片进入](https://support.claude.com/en/articles/9612892-how-do-i-sign-up-for-claude-pro-on-claude-for-android)。
 4. **看清订单再确认。** 手机上登录了多个 Google 账号时，先核对付款弹窗里显示的是哪一个。再检查付款方式、金额、币种和续费日。付完回到[订阅列表](https://play.google.com/store/account/subscriptions)找 Claude。支付失败时按 [Google 的排查步骤](https://support.google.com/googleplay/answer/1267137?hl=zh-Hans)处理。
 
-![Google Play 中文帮助页中的预算与历史记录入口](docs/assets/pay-play-orders.png)
+![Google Play 中文帮助页中的预算与历史记录入口](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/pay-play-orders.png)
 
 *图 1.20　[Google 订单查询说明](https://support.google.com/googleplay/answer/2850369?hl=zh-Hans) · 「预算与历史记录」查这笔钱有没有付成，「订阅」查下一次什么时候扣钱。*
 
@@ -445,11 +449,11 @@ ls -l index.html
 2. **完成验证。** 填写本人有权使用的卡和真实账单地址。核对币种、税费、本次扣款和下次续费时间，再点 **Subscribe**，按发卡行要求完成验证。支付资料只填在结账页。
 3. **查发票。** 回到 [Billing](https://claude.ai/settings/billing) 确认套餐已生效。打开 **Invoices → View**，核对账号、周期和实付金额。被拒就对照发卡地、地址和银行验证结果，向发卡行查询原因。
 
-![Claude 官方已遮挡的付款方式表单，展示姓名、国家或地区与账单地址的输入位置](docs/assets/pay-method.png)
+![Claude 官方已遮挡的付款方式表单，展示姓名、国家或地区与账单地址的输入位置](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/pay-method.png)
 
 *图 1.21　[官方账单资料示例](https://support.claude.com/en/articles/8325618-paid-plan-billing-faqs#h_22c34a8a53) · 图中是修改已保存的付款方式，所以按钮叫 Update。首次订阅看 Subscribe。国家或地区按本人真实资料填写。*
 
-![官方升级账单中旧套餐抵扣、税费、余额抵扣与实付金额](docs/assets/pay-invoice.png)
+![官方升级账单中旧套餐抵扣、税费、余额抵扣与实付金额](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/pay-invoice.png)
 
 *图 1.22　[官方发票示例](https://support.claude.com/en/articles/16607638-understanding-your-pro-max-or-ultra-plan-invoices#h_681c6c3327) · 这是一笔中途升级。100 美元减去 14.74 美元未使用的旧套餐，加税 6.82 美元，再抵扣 82.24 美元余额，最后应付 9.84 美元。读最后一行 Amount due。*
 
@@ -465,13 +469,13 @@ ls -l index.html
 
 1. **看商店账号。** 在 iPhone 上打开设置 → 姓名 → 媒体与购买项目，核对用于 App Store 的账号和[国家/地区](https://support.apple.com/zh-cn/118283)。回到姓名下的「[付款与配送](https://support.apple.com/zh-cn/118429)」，确认付款方式有效。已经有商店接受的付款方式，可以跳过兑换。
 
-![iPhone 设置中付款与配送和订阅两个相邻的入口](docs/assets/pay-ios-settings.png)
+![iPhone 设置中付款与配送和订阅两个相邻的入口](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/pay-ios-settings.png)
 
 *图 1.23　[Apple 设置示例](https://support.apple.com/zh-cn/118428)局部 · 付款前看上面一行「付款与配送」，付完看下一行「订阅」。*
 
 2. **可选，兑换同区礼品卡。** 在 App Store 点右上角头像 → [兑换代码](https://support.apple.com/zh-cn/118242)，按提示完成兑换。看到余额增加，只说明钱到了 Apple 账户。此时 Claude 仍可能是 Free。
 
-![App Store 账户页底部的兑换代码按钮](docs/assets/pay-ios-redeem.png)
+![App Store 账户页底部的兑换代码按钮](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/pay-ios-redeem.png)
 
 *图 1.24　[Apple 兑换示例](https://support.apple.com/zh-cn/118242)局部 · 中间的「兑换代码」用于已有礼品卡。左侧「充值」会发起另一笔操作。*
 
@@ -494,7 +498,7 @@ ls -l index.html
 
 打开 [Claude Console → Billing](https://platform.claude.com/spending/billing)，核对组织。预付费组织由 Admin 或 Billing 角色点击 **Buy credits**，输入金额，确认后在同页核对可用余额。先看清是否启用了自动充值。签约按月开票的团队按组织约定执行。
 
-![Claude Console 官方文档的 Buy credits 操作顺序](docs/assets/pay-credits.png)
+![Claude Console 官方文档的 Buy credits 操作顺序](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/pay-credits.png)
 
 *图 1.25　[官方充值说明](https://support.claude.com/en/articles/8977456-how-do-i-pay-for-my-claude-api-usage#h_577017c8b8) · 这是操作说明截图。自行购买的预付费额度和某些套餐赠送的[每月 API 额度](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans)用途不同，后者不抵扣交互式 Claude Code 会话。*
 
@@ -558,7 +562,7 @@ cd "$HOME/work/site-review" &&
 
 **Mac 的 Orca 桌面版**　打开 **Settings → Browser → Remote server workspaces**，选择 **Server (streamed)**。回到这个项目，按 `⌘⌥B` 打开右侧浏览器，在新标签页里输入 `http://127.0.0.1:8000/`。
 
-![Orca 远端工作区的网页渲染方式选项](docs/assets/orca-rendering.png)
+![Orca 远端工作区的网页渲染方式选项](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/orca-rendering.png)
 
 *图 1.26　[Orca 浏览器设置](https://orca.dev/docs/browser/overview#remote-workspaces) · 切换只对新标签页生效。本文使用配对服务器，这两种模式下网页请求都经过远端，选项决定由哪台机器绘制页面。*
 
@@ -574,7 +578,7 @@ cd "$HOME/work/site-review" &&
 
 在 **Mac 的 Orca 桌面版** 进入刚才的远端项目，右侧 **Files → 右键 index.html → Download**。保存到「下载」里新建的空文件夹，先别覆盖原稿。如果要拿回整个目录，右键文件夹找 **Download Folder**。只有支持递归传输的连接才会出现这个选项，网页客户端没有这个下载入口。
 
-![Orca 官方文档中的远程文件 Download 和目录 Download Folder](docs/assets/orca-download.png)
+![Orca 官方文档中的远程文件 Download 和目录 Download Folder](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/orca-download.png)
 
 *图 1.27　[Orca 下载说明](https://orca.dev/docs/editing/file-explorer#download-ssh--remote) · 找不到按钮时先确认用的是桌面版、打开的是远端文件。如果菜单里仍然没有，就用下一种办法。*
 
@@ -625,7 +629,7 @@ TS_IP="$(tailscale ip -4)" && test -n "$TS_IP" &&
 orca-ide serve service status
 ```
 
-![Orca 后台服务的安装与状态检查](docs/assets/orca-service.png)
+![Orca 后台服务的安装与状态检查](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/orca-service.png)
 
 *图 1.28　[后台服务](https://orca.dev/docs/remote-servers#orca-serve-as-a-service) · 确认状态是运行中。服务日志不会显示配对链接，Linux 上命令名仍用 orca-ide。*
 
@@ -671,7 +675,7 @@ cp -n proxy/sing-box.json.example proxy/sing-box.json
 ls -a
 ```
 
-![GoldCage 的项目树，根目录是 Compose 和环境文件，proxy 子目录是网络配置](docs/assets/gold-files.png)
+![GoldCage 的项目树，根目录是 Compose 和环境文件，proxy 子目录是网络配置](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/gold-files.png)
 
 *图 2.1　[项目文件清单](https://github.com/jidouqie/goldcage#目录结构) · 先找到 compose.yaml 和 proxy 两处。Finder 默认隐藏点号开头的文件，可以按 Command + Shift + 句号。*
 
@@ -688,7 +692,7 @@ PROXY_URL=http://host.docker.internal:7890
 BOX_HOSTNAME=studio-dev
 ```
 
-![网络模板中代理服务器地址和 server_port 的位置](docs/assets/gold-port.png)
+![网络模板中代理服务器地址和 server_port 的位置](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/gold-port.png)
 
 *图 2.2　[GoldCage 代理配置](https://github.com/jidouqie/goldcage#2-配置代理必做) · 图中 7890 只是示例。若 HTTP 为 7890、SOCKS5 为 7891，这张图填 7891，.env 里填 7890。*
 
@@ -708,7 +712,7 @@ docker compose build && docker compose up -d
 docker compose ps
 ```
 
-![上游手动部署使用的建卷、构建、后台启动三条命令](docs/assets/gold-build.png)
+![上游手动部署使用的建卷、构建、后台启动三条命令](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/gold-build.png)
 
 *图 2.3　[手动部署顺序](https://github.com/jidouqie/goldcage#3-构建并启动) · 第一次会下载镜像。构建阶段下载失败，检查 Docker 自身的网络与 HTTP 代理。用默认模板和上面的主机名在 Docker Compose v2.37.1 检查，服务名为 net 和 desktop。启动情况以你机器上的 ps 为准。*
 
@@ -723,7 +727,7 @@ docker compose logs --tail=50 net
 docker compose logs --tail=50 desktop
 ```
 
-![项目指定从本机浏览器打开回环地址的说明](docs/assets/gold-open.png)
+![项目指定从本机浏览器打开回环地址的说明](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/gold-open.png)
 
 *图 2.4　[浏览器入口](https://github.com/jidouqie/goldcage#3-构建并启动) · 在本机打开这个地址，无需对公网开放 3000。只想隔开桌面的读者到这里就完成了。*
 
@@ -746,7 +750,7 @@ hostrun pwd
 hostrun uname -s
 ```
 
-![容器内配置 hostrun 时宿主机用户名参数的位置](docs/assets/gold-hostrun.png)
+![容器内配置 hostrun 时宿主机用户名参数的位置](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/gold-hostrun.png)
 
 *图 2.5　[可选的 SSH 对接](https://github.com/jidouqie/goldcage#可选进阶对接宿主机满血性能hostrun) · 先用只读命令验证目录和操作系统，再运行实际构建。*
 
@@ -768,7 +772,7 @@ hostrun uname -s
 
 安装 [Parallels Desktop](https://www.parallels.com/products/desktop/)。点菜单栏图标 → Control Center → 右上角 **+** → Continue。在 Free Systems 一行选 **Download macOS**，点 Download。完成安装，建立虚拟机自己的用户。在里面打开「关于本机」，确认需要的软件和系统版本兼容。不同版本的快照支持有差异，先做好独立的代码备份。
 
-![Parallels 新建窗口，下方 Free Systems 中选 Download macOS](docs/assets/pd-new.png)
+![Parallels 新建窗口，下方 Free Systems 中选 Download macOS](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/pd-new.png)
 
 *图 3.1　[Parallels 安装说明](https://kb.parallels.com/en/125561) · 看窗口下方的苹果图标。自动安装通常下载和宿主机相同的 macOS 版本。*
 
@@ -785,7 +789,7 @@ git clone https://github.com/jidouqie/claude-vm-hostrun.git
 pwd
 ```
 
-![上游项目的虚拟机与物理机共享路径示意图](docs/assets/vm-share.png)
+![上游项目的虚拟机与物理机共享路径示意图](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/vm-share.png)
 
 *图 3.2　[共享原理](https://github.com/jidouqie/claude-vm-hostrun) · 图中 Home 表示共享整个主目录。下面改用只共享 code 的示例。两个系统看到的路径不同，但改到的是同一个文件。*
 
@@ -803,7 +807,7 @@ bash "$REPO/scripts/setup-vm.sh" --vm-name studio-vm \
 
 首次运行可能停在公钥授权。核对生成的公钥和目标用户，在真机按提示添加该公钥，再回到同一个虚拟机终端重跑这组命令。看到连接失败，先查共享网络与远程登录。若脚本提示目录权限不足，先核对共享目录的所有者和组权限，再参照[权限说明](https://github.com/jidouqie/claude-vm-hostrun#共享目录的文件权限)处理。
 
-![上游快速开始中首次执行 setup-vm 后需要安装公钥并重跑](docs/assets/vm-setup.png)
+![上游快速开始中首次执行 setup-vm 后需要安装公钥并重跑](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/vm-setup.png)
 
 *图 3.3　[项目快速开始](https://github.com/jidouqie/claude-vm-hostrun#快速开始新虚拟机) · 图里用的是共享主目录的默认路径。共享单个文件夹时保留正文里的 --map。*
 
@@ -820,7 +824,7 @@ hostrun hostname
 bash "$REPO/scripts/verify.sh"
 ```
 
-![hostrun 用法示例，前缀决定构建在哪台机器上执行](docs/assets/vm-task.png)
+![hostrun 用法示例，前缀决定构建在哪台机器上执行](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/vm-task.png)
 
 *图 3.4　[hostrun 用法](https://github.com/jidouqie/claude-vm-hostrun#hostrun-用法) · 项目本来用 npm 构建时，在已信任的项目目录里执行 hostrun npm run build。其他项目按自己的构建方式来。*
 
@@ -848,7 +852,7 @@ env | cut -d= -f1 | grep -Ei '^(all_proxy|https?_proxy|no_proxy|anthropic_base_u
 
 如果看到意外的网关，先备份你自己的终端配置，查清哪条配置在启动时生效。暂时退出旧账号，用本人账号重新授权。不要整目录删除 `~/.claude` 或批量清空钥匙串。
 
-![苹果官方示例中的 Safari 不同描述文件](docs/assets/safari.png)
+![苹果官方示例中的 Safari 不同描述文件](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/safari.png)
 
 *图 4.1　[Apple 浏览器描述文件](https://support.apple.com/zh-cn/105100) · 浏览器能分开 Cookie 和历史记录。终端还需单独查[环境变量](https://code.claude.com/docs/en/network-config)。*
 
@@ -859,7 +863,7 @@ env | cut -d= -f1 | grep -Ei '^(all_proxy|https?_proxy|no_proxy|anthropic_base_u
 - **Private** 仍可能和其他客户共用。只有 **Dedicated** 标为独享。静态 ISP 地址与放在民宅的实体机器也不同。
 - 点开[独享套餐](https://www.webshare.io/dedicated-static-residential-proxy)，看最低购买数量、可用流量、自动换址和本期总额。每 IP 折算价乘以数量之后，才接近实际账单。确认有固定出口的需要再下单。
 
-![Webshare 的 Private 和 Dedicated 两种共享范围](docs/assets/static-buy.png)
+![Webshare 的 Private 和 Dedicated 两种共享范围](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/static-buy.png)
 
 *图 4.2　[厂商对共享级别的定义](https://help.webshare.io/en/articles/8625115-what-types-of-static-residential-proxies-do-you-have) · 看两处 Sharing。需要单人独享时选 Dedicated。*
 
@@ -869,7 +873,7 @@ env | cut -d= -f1 | grep -Ei '^(all_proxy|https?_proxy|no_proxy|anthropic_base_u
 
 在客户端点「覆写」→ 导入，选择核对过的模板。在 `Residential` 项下改下面四个占位值。端口应是实际数字。只在本机保存，关联到正在使用的配置，重启内核。模板还依赖已有的上游分组，如果 `Dialer-Res` 是空的，恢复之前的配置并检查分组。重新从 URL 更新可能覆盖自己填的值。
 
-![one-exit 模板中 server、port、username、password 四个字段](docs/assets/one-fields.png)
+![one-exit 模板中 server、port、username、password 四个字段](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/one-fields.png)
 
 *图 4.3　[项目字段对照](https://github.com/wquguru/one-exit#住宅-http-代理) · 这里填服务商端口。下一步使用本地客户端监听端口，两者通常不同。*
 
@@ -882,7 +886,7 @@ curl -fsS --max-time 10 -x http://127.0.0.1:7890 https://ipv4.webshare.io/
 HTTPS_PROXY=http://127.0.0.1:7890 claude
 ```
 
-![one-exit 的检查命令与本地 HTTP 代理地址](docs/assets/one-test.png)
+![one-exit 的检查命令与本地 HTTP 代理地址](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/one-test.png)
 
 *图 4.4　[网络检查示例](https://github.com/wquguru/one-exit#核对) · 地址对应检测站这一条请求。再到客户端的连接记录确认具体应用适用了哪条规则。*
 
@@ -906,7 +910,7 @@ ZenMux 会处理发给模型的内容。开始前先核对[服务协议](https:/
 
 打开已筛选 [Anthropic Messages 的模型列表](https://zenmux.ai/models?sort=newest&supported_protocol=messages)，在搜索框输入你要用的 Claude 型号。点开对应模型，在 Model Protocol Compatibility 下找 Anthropic API Compatible 的勾选标记，记下模型名、输入单价和输出单价。模型没列出或不支持该协议时，先别充值。
 
-![模型详情中红框处应打勾](docs/assets/zm-protocol.png)
+![模型详情中红框处应打勾](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/zm-protocol.png)
 
 *图 5.1　[官方示例](https://zenmux.ai/docs/zh/best-practices/claude-code.html#支持的模型) · 模型详情中红框处应打勾。*
 
@@ -916,13 +920,13 @@ ZenMux 会处理发给模型的内容。开始前先核对[服务协议](https:/
 
 **少量使用可以选按量付费。** 登录 [Pay As You Go](https://zenmux.ai/platform/pay-as-you-go)，确认所在工作区，查看 Total Balance。账户已有足够余额可跳过充值。需要充值时点右上角 Top Up，选择金额，核对币种和付款渠道后再确认。官方[充值说明](https://zenmux.ai/docs/zh/guide/pay-as-you-go.html#手动充值)列出的最低金额是 5 美元，实际金额和可用支付方式以收银台为准。付款后回到同一页，确认余额到账。第一次测试可以先不开自动充值。
 
-![Pay As You Go 页面左上显示总余额，右上是 Top Up](docs/assets/zm-balance.png)
+![Pay As You Go 页面左上显示总余额，右上是 Top Up](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/zm-balance.png)
 
 *图 5.2　[官方示例](https://zenmux.ai/docs/zh/guide/pay-as-you-go.html#第一步-登录控制台) · Pay As You Go 页面左上显示总余额，右上是 Top Up。*
 
 **已有订阅或想按月使用，可以走另一条分支。** 打开[订阅定价页](https://zenmux.ai/pricing/subscription)，点套餐卡片的 View，搜索目标型号。Free 只支持 Studio Chat。Starter 标价每月 20 美元，部分型号会轮换。看到 PAYG Only 表示只能按量调用。确认可用再点 Get Starter 等按钮付款。进入[订阅管理](https://zenmux.ai/platform/subscription)，查看 5 小时窗口和每周剩余额度，在这里生成订阅专用 Key。检查 [Extra Usage](https://zenmux.ai/docs/zh/guide/subscription.html#extra-usage-超额自动切换)，如果只想花月费，保持关闭。拿到订阅 Key 后直接进入第四步。
 
-![订阅卡片的 View 按钮可以查看实际支持的模型](docs/assets/zm-sub.png)
+![订阅卡片的 View 按钮可以查看实际支持的模型](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/zm-sub.png)
 
 *图 5.3　[官方示例](https://zenmux.ai/docs/zh/guide/subscription.html#第-2-步-—-点击卡片中的-view-按钮) · 订阅卡片的 View 按钮可以查看实际支持的模型。*
 
@@ -932,13 +936,13 @@ ZenMux 会处理发给模型的内容。开始前先核对[服务协议](https:/
 
 回到 [Pay As You Go](https://zenmux.ai/platform/pay-as-you-go)。在 API Keys 一栏点右侧 **+ Create API Key**，用能辨认的名字，例如 `claude-code-personal`。创建后把密钥保存到自己的密码管理器里。
 
-![API Keys 列表右上角的创建按钮，右侧还有 Details](docs/assets/zm-keys.png)
+![API Keys 列表右上角的创建按钮，右侧还有 Details](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/zm-keys.png)
 
 *图 5.4　[官方示例](https://zenmux.ai/docs/zh/guide/pay-as-you-go.html#创建和管理-api-key) · API Keys 列表右上角的创建按钮，右侧还有 Details。*
 
 在该行点编辑图标，打开 **Enable Limits**。在 Credit Limit 填入你愿意为这把 Key 花的总额度，按页面单位填写。在 Supported Models 确认第一步的型号可用，检查 Key Status 为 Enabled，再点 Save。图中的 No limit 表示仍未设上限。Credit Threshold 只负责提醒。
 
-![Edit Key 弹窗里的 Enable Limits、Credit Limit 和 Save](docs/assets/zm-limit.png)
+![Edit Key 弹窗里的 Enable Limits、Credit Limit 和 Save](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/zm-limit.png)
 
 *图 5.5　[官方示例](https://zenmux.ai/docs/zh/guide/pay-as-you-go.html#limits-限制配置) · Edit Key 弹窗里的 Enable Limits、Credit Limit 和 Save。*
 
@@ -948,13 +952,13 @@ ZenMux 会处理发给模型的内容。开始前先核对[服务协议](https:/
 
 打开 [Claude Code 官方快速入门](https://code.claude.com/docs/zh-CN/quickstart)，在安装一节选择操作系统对应的命令。Mac 已装 Homebrew 可以用 `brew install --cask claude-code`，Windows 已装 WinGet 可以用 `winget install Anthropic.ClaudeCode`。选一种即可。已有可用版本可以省去安装。
 
-![官方快速入门提供原生安装、Homebrew 和 WinGet](docs/assets/zm-install.png)
+![官方快速入门提供原生安装、Homebrew 和 WinGet](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/zm-install.png)
 
 *图 5.6　[官方示例](https://code.claude.com/docs/zh-CN/quickstart) · 官方快速入门提供原生安装、Homebrew 和 WinGet。*
 
 重开终端，执行 `claude --version`。显示版本号后再继续。找不到命令就先按快速入门检查 PATH。
 
-![检查 claude 命令是否可用](docs/assets/zm-version.png)
+![检查 claude 命令是否可用](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/zm-version.png)
 
 *图 5.7　[官方示例](https://code.claude.com/docs/zh-CN/quickstart) · 检查 claude 命令是否可用。*
 
@@ -962,7 +966,7 @@ ZenMux 会处理发给模型的内容。开始前先核对[服务协议](https:/
 
 先在一个不含敏感资料的文件夹中打开终端。核对 [ZenMux 的 Claude Code 配置](https://zenmux.ai/docs/zh/best-practices/claude-code.html#配置原理说明)和 [Claude Code 的凭据类型](https://code.claude.com/docs/zh-CN/llm-gateway-connect)。这里用 `ANTHROPIC_AUTH_TOKEN` 接收 ZenMux 的 Key，网关地址填 `https://zenmux.ai/api/anthropic`。如果设备已有公司托管的网关设置，应按管理员配置使用。
 
-![Claude Code 网关凭据对照表，ZenMux 使用第一行](docs/assets/zm-auth.png)
+![Claude Code 网关凭据对照表，ZenMux 使用第一行](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/zm-auth.png)
 
 *图 5.8　[官方示例](https://code.claude.com/docs/zh-CN/llm-gateway-connect) · Claude Code 网关凭据对照表，ZenMux 使用第一行。*
 
@@ -985,13 +989,13 @@ bash -c '
 
 在 Claude Code 里输入 `/status`，对照下面两行。Auth token 应显示 `ANTHROPIC_AUTH_TOKEN`，Anthropic base URL 应为 `https://zenmux.ai/api/anthropic`。如果仍显示个人账号登录或其他网关，先退出并检查启动窗口。不要把 Key 打印出来排查。
 
-![ZenMux 官方文档中的两项状态检查](docs/assets/zm-status.png)
+![ZenMux 官方文档中的两项状态检查](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/zm-status.png)
 
 *图 5.9　[官方示例](https://zenmux.ai/docs/zh/best-practices/claude-code.html#步骤-3-验证连接状态) · ZenMux 官方文档中的两项状态检查。*
 
 关闭状态页，输入 `/model` 选第一步核对过的型号。发一句“只回复数字 12，不调用工具，不读取或修改文件”。收到回复后，按量用户到 [API Keys](https://zenmux.ai/platform/pay-as-you-go) 点对应行的 Details，核对最新一条请求的时间、实际模型与费用。订阅用户到[订阅管理](https://zenmux.ai/platform/subscription)看用量变化。短请求也可能计费。
 
-![订阅管理中分别查看当前 5 小时和本周用量](docs/assets/zm-windows.png)
+![订阅管理中分别查看当前 5 小时和本周用量](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/zm-windows.png)
 
 *图 5.10　[官方示例](https://zenmux.ai/docs/zh/guide/subscription.html#第-3-步-管理订阅并获取-api-key) · 订阅管理中分别查看当前 5 小时和本周用量。*
 
@@ -1017,7 +1021,7 @@ bash -c '
 
 打开 VS Code，点标题栏 **Sign In**。也可以点左侧 Accounts → Sign in to use GitHub Copilot。选择 GitHub，在浏览器核对自己的账号并完成授权。返回编辑器，确认底部 Copilot 图标已启用。
 
-![标题栏红框中的 Sign In](docs/assets/vs-signin.png)
+![标题栏红框中的 Sign In](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/vs-signin.png)
 
 *图 6.1　[官方示例](https://code.visualstudio.com/docs/setup/copilot/#_set-up-github-copilot) · 标题栏红框中的 Sign In。*
 
@@ -1027,7 +1031,7 @@ bash -c '
 
 点底部状态栏的 Copilot 图标，查看已登录账号的套餐、已用额度和重置时间。图中的 **47% used** 表示已用 47%。如果已经有团队席位，先向管理员确认 Claude 模型及 Claude Agent 都已开放。
 
-![Copilot 的月度额度面板，月份和用量为官方示例](docs/assets/vs-usage.png)
+![Copilot 的月度额度面板，月份和用量为官方示例](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/vs-usage.png)
 
 *图 6.2　[官方示例](https://code.visualstudio.com/docs/agents/guides/optimize-usage#_monitor-your-usage) · Copilot 的月度额度面板，月份和用量为官方示例。*
 
@@ -1037,13 +1041,13 @@ bash -c '
 
 用 File → Open Folder 选择一个自己信任且可发给模型的项目。点标题栏 **Open in Agents**，或在命令面板搜索 `Chat: Open Agents window`。在新窗口点 New，选择目标项目文件夹，第一次发送前先停在输入框。
 
-![VS Code 顶部 Open in Agents 按钮](docs/assets/vs-open.png)
+![VS Code 顶部 Open in Agents 按钮](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/vs-open.png)
 
 *图 6.3　[官方示例](https://code.visualstudio.com/docs/agents/quickstart#_2-build-the-app) · VS Code 顶部 Open in Agents 按钮。*
 
 如果习惯右侧聊天栏，也可以打开 Chat，点右上的 **+** 新建会话。下一步以独立窗口为例，侧栏的布局略有不同。
 
-![在编辑器的 Chat 侧栏新建对话](docs/assets/vs-new.png)
+![在编辑器的 Chat 侧栏新建对话](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/vs-new.png)
 
 *图 6.4　[官方示例](https://code.visualstudio.com/docs/agents/quickstart#_2-build-the-app) · 在编辑器的 Chat 侧栏新建对话。*
 
@@ -1053,7 +1057,7 @@ bash -c '
 
 在输入框附近找到 **Session Target**。它常显示为当前选项 Copilot。点开这个菜单，选择下拉列表中的 **Claude**。如果你已经发过消息，先新建会话再切换。
 
-![红框是会话目标入口，展开后要点第二行 Claude](docs/assets/vs-claude.png)
+![红框是会话目标入口，展开后要点第二行 Claude](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/vs-claude.png)
 
 *图 6.5　[官方示例](https://code.visualstudio.com/docs/agents/run/agent-harnesses#_select-a-harness) · 红框是会话目标入口，展开后要点第二行 Claude。*
 
@@ -1065,7 +1069,7 @@ bash -c '
 
 点输入框旁的模型名。若同时出现 Anthropic 和 Copilot 两组，展开 **Copilot**，选择你有权使用的 Claude 型号。若只有一组，请确认当前模型来源为 Copilot。图中只示意分组的位置，型号会随账号和时间变化。
 
-![模型菜单顶部标明 Copilot，下方列出可选的 Claude 型号](docs/assets/vs-group.png)
+![模型菜单顶部标明 Copilot，下方列出可选的 Claude 型号](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/vs-group.png)
 
 *图 6.6　[官方示例](https://code.visualstudio.com/docs/agent-customization/language-models#_change-the-model-for-chat) · 模型菜单顶部标明 Copilot，下方列出可选的 Claude 型号。*
 
@@ -1077,7 +1081,7 @@ bash -c '
 
 把鼠标停在回复上看这一轮的消耗，点输入框旁的上下文指示器可以查看会话累计用量。图中的 8% 指上下文占用，Session Cost 才是本次会话的费用。图中的 8% 指上下文占用，Session Cost 才是本次会话的费用。月度用量回到第二步的状态栏面板查看。短请求可能不足以让月度百分比产生明显变化。
 
-![查看会话 token 和消耗的上下文入口](docs/assets/vs-context.png)
+![查看会话 token 和消耗的上下文入口](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/vs-context.png)
 
 *图 6.7　[官方示例](https://code.visualstudio.com/docs/agents/guides/optimize-usage#_monitor-your-usage) · 查看会话 token 和消耗的上下文入口。*
 
@@ -1105,11 +1109,11 @@ bash -c '
 2. KVM 的 USB 控制口 → Mac 的 USB 口。选支持数据传输的线。Mac 和 KVM 接到同一路由器，优先有线。路由器可以选 Flint 2，手里已有合适的也可以直接用。
 3. 需要防短时断电时，把光猫、路由器、KVM 和 Mac 一起计入 UPS 负载。寄放前和现场人员约定断网时如何恢复。
 
-![Comet Pro 官方硬件图，视频输出应接 HD IN](docs/assets/kvm-hd.png)
+![Comet Pro 官方硬件图，视频输出应接 HD IN](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/kvm-hd.png)
 
 *图 7.1　[HDMI 接线图](https://docs.gl-inet.com/kvm/en/user_guide/gl-rm10/quick_setup_guide/#connect-devices) · 原厂以电脑机箱示意。换成 Mac mini 时同样从电脑的视频输出接入 KVM。*
 
-![Comet Pro 官方 USB 数据线连接图](docs/assets/kvm-usb.png)
+![Comet Pro 官方 USB 数据线连接图](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/kvm-usb.png)
 
 *图 7.2　[USB 接线图](https://docs.gl-inet.com/kvm/en/user_guide/gl-rm10/quick_setup_guide/#connect-devices) · 有画面却不能动鼠标，优先查这根线和对应端口。*
 
@@ -1117,7 +1121,7 @@ bash -c '
 
 用同一局域网内的另一台电脑，在地址栏输入 `glkvm.local`。打不开就从 Comet Pro 屏幕读取局域网地址，输入该地址。按提示设置独立管理员密码，登录后移动鼠标，在空白文稿里打几个字，确认视频和键盘都正常。此时先别把机器寄走。
 
-![GLKVM 初次配置后出现的管理员登录画面](docs/assets/kvm-login.png)
+![GLKVM 初次配置后出现的管理员登录画面](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/kvm-login.png)
 
 *图 7.3　[本地登录](https://docs.gl-inet.com/kvm/en/user_guide/gl-rm10/quick_setup_guide/#local-access) · 这里输入 KVM 的管理密码。看到 Mac 的登录画面后，才使用 Mac 的账号。*
 
@@ -1125,7 +1129,7 @@ bash -c '
 
 进入 KVM 控制台的 **Apps Center → Tailscale**，打开开关，点 **Bind Device**。登录自己的 Tailscale，确认加入正确的私网。控制端笔记本也加入同一私网。只向需要的管理设备授权，路由器无需把 KVM 管理页面映射到公网。
 
-![Comet Pro 的 Apps Center 中的 Tailscale 开关和绑定按钮](docs/assets/kvm-ts.png)
+![Comet Pro 的 Apps Center 中的 Tailscale 开关和绑定按钮](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/kvm-ts.png)
 
 *图 7.4　[GL.iNet 绑定步骤](https://docs.gl-inet.com/kvm/en/faq/remote_access_via_tailscale/) · 在 KVM 的控制台操作。这样即使 Mac 上的应用还没有启动，KVM 也能单独在线。*
 
@@ -1135,7 +1139,7 @@ bash -c '
 2. 让笔记本改连手机热点，保持 Tailscale 在线。在浏览器打开上一步的私网地址，重新登录 KVM。打开 Mac 的浏览器或 Claude Code，确认实际工作环境在 Mac mini 上。
 3. 保存工作后重启一次 Mac mini，验证能不能在远端看到登录或解锁画面、操作键盘并重新进入桌面。测试失败就先解决供电、视频或 USB 问题。没有现场保障时，避免远程试断电。
 
-![Tailscale Machines 中两台设备的地址和在线状态](docs/assets/kvm-panel.png)
+![Tailscale Machines 中两台设备的地址和在线状态](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/kvm-panel.png)
 
 *图 7.5　[原厂异地访问示例](https://docs.gl-inet.com/kvm/en/faq/remote_access_via_tailscale/) · 对照设备名找 KVM，图中地址属于厂商示例。*
 
@@ -1165,7 +1169,7 @@ sudo tailscale set --advertise-exit-node
 
 到 [Machines](https://login.tailscale.com/admin/machines) 找到家里的机器 → **… → Edit exit node → Allow exit node routing → Save**。访问策略只允许指定的 VPS 使用这个出口。先确认云控制台能登录，保留一条恢复连接。
 
-![Tailscale 官方文档中管理员批准出口设备的位置](docs/assets/exit-ok.png)
+![Tailscale 官方文档中管理员批准出口设备的位置](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/exit-ok.png)
 
 *图 8.1　[批准出口设备](https://tailscale.com/docs/features/exit-nodes/configure) · 在家里的设备上声明，再由管理员批准，最后由 VPS 主动选择。*
 
@@ -1220,7 +1224,7 @@ http://127.0.0.1:8787 {
 }
 ```
 
-![Caddy 反向代理的 streaming 相关配置项](docs/assets/caddy-serve.png)
+![Caddy 反向代理的 streaming 相关配置项](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/caddy-serve.png)
 
 *图 8.2　[流式转发说明](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy#streaming) · Caddy 会及时转发事件流。先保留默认值，避免给流式响应增加整段缓冲。*
 
@@ -1242,7 +1246,7 @@ ss -ltn | grep ':8787'
 curl -i -H 'x-api-key: TEST-HEADER-ONLY' 'http://127.0.0.1:8787/check?sample=TEST-QUERY-ONLY'
 ```
 
-![Caddy 默认遮盖的几个敏感 HTTP 头名称](docs/assets/caddy-log.png)
+![Caddy 默认遮盖的几个敏感 HTTP 头名称](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/caddy-log.png)
 
 *图 8.3　[日志过滤说明](https://caddyserver.com/docs/caddyfile/directives/log#filter) · 默认遮盖列表没有包含所有自定义头。因此示例删除请求头、URI 和响应头日志字段。还要核对运行日志、错误追踪及外部日志采集。*
 
@@ -1269,7 +1273,7 @@ bash -c '
 '
 ```
 
-![Claude Code 说明中的 API Key 和网关令牌两类认证方式](docs/assets/gateway.png)
+![Claude Code 说明中的 API Key 和网关令牌两类认证方式](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/gateway.png)
 
 *图 8.4　[网关凭据说明](https://code.claude.com/docs/zh-CN/llm-gateway-connect) · 这个例子由 Anthropic API 项目计费，使用 API Key。方案五使用的 ZenMux Key 不能混用。*
 
@@ -1289,7 +1293,7 @@ bash -c '
 
 [地区政策](https://www.anthropic.com/legal/supported-regions)同时考虑使用者的实际所在地和组织条件。中国大陆目前不在支持名单中。购买 VPS、静态地址或第三方套餐之前，先核对自己所在地区和服务商条款。若不满足条件，先保留代码与文档，选当地可用且团队允许的服务。
 
-![Anthropic 支持地区政策页的生效日期](docs/assets/regions.png)
+![Anthropic 支持地区政策页的生效日期](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/regions.png)
 
 *图 A.1　[地区政策原页](https://www.anthropic.com/legal/supported-regions) · 先看生效时间，再看正文地区列表和适用对象。*
 
@@ -1303,7 +1307,7 @@ bash -c '
 | 团队网关或云平台 | 公司分配的项目和云账单 | 公司采购的模型用量，费用归属由接入方式决定 |
 | VPS 主机商 | 主机商的 Billing 页面 | 计算、磁盘、流量等资源，不包含 Claude 订阅 |
 
-![官方计费页的个人、团队、API 标签及不同周期](docs/assets/plans.png)
+![官方计费页的个人、团队、API 标签及不同周期](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/plans.png)
 
 *图 A.2　[Claude 定价页](https://claude.com/pricing) · 先看上面的计费类别，再看月付或年付。按月折算价格和今天一次扣多少钱可能不同。*
 
@@ -1311,7 +1315,7 @@ bash -c '
 
 第一次订阅先看[地区与发卡要求](#claude-pay)，然后选 [Google Play](#pay-android)、[网页银行卡](#pay-web)或 [App Store](#pay-ios)。开发者走 [API 账单](#api-billing)。查不到权益，先对照[订阅账号与登录账号](#pay-check)。
 
-![Claude 官方帮助页标注从 Billing 进入 Upgrade plan 的位置](docs/assets/billing.png)
+![Claude 官方帮助页标注从 Billing 进入 Upgrade plan 的位置](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/billing.png)
 
 *图 A.3　[升级指引](https://support.claude.com/en/articles/8325609-how-do-i-sign-up-for-the-pro-plan) · 这是官方帮助页中的菜单路径。实际结账页涉及个人信息，未展示私人账单。*
 
@@ -1348,7 +1352,7 @@ bash -c '
 2. **看服务状态。** 打开 [Claude Status](https://status.claude.com/)，找发生问题的产品和时段。网页、API 和不同模型可能只有一项出故障。发生大范围故障时，先等官方更新。
 3. **只对照一个变量。** 在有权使用的前提下，网页正常而终端失败，先查[认证与网关](#help)。仅远端失败，先查[远程连接](#orca)。所有入口都出现明确停用通知，去看[复核流程](https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals)。
 
-![Claude Status 页面显示服务总状态与不同模型的可用性历史](docs/assets/service.png)
+![Claude Status 页面显示服务总状态与不同模型的可用性历史](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/service.png)
 
 *图 B.1　[实时状态页](https://status.claude.com/) · 绿色表示截图当时的总体状态，不能证明某个账号或企业网关没有故障。*
 
@@ -1375,7 +1379,7 @@ bash -c '
 - **客户端启动或登录循环**　在会话里输入 [`/doctor`](https://code.claude.com/docs/zh-CN/commands)，先看诊断建议再选择修复。应用无法启动时走[安装与登录排错](https://code.claude.com/docs/zh-CN/troubleshoot-install)。不要先删除全部会话和本地配置。
 - **看到明确的停用邮件或页面**　不要从陌生邮件里的付款或代解封链接登录。自己打开官网检查提示，按下一节办理。
 
-![官方用量示例中展示 Estimated cost 和模型消耗](docs/assets/usage.png)
+![官方用量示例中展示 Estimated cost 和模型消耗](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/usage.png)
 
 *图 B.2　[用量说明](https://code.claude.com/docs/zh-CN/costs#track-your-costs) · Estimated cost 是会话成本估算。判断实际扣款请看发票或调用方账单。*
 
@@ -1389,7 +1393,7 @@ bash -c '
 - **组织被暂停**　在受影响的组织旁找 **Request a review**。普通成员看不到这一项时，让组织负责人核对通知和权限。
 - **无法登录或根本找不到通知**　打开[帮助中心](https://support.claude.com/en/articles/9015913-how-to-get-support)，按无法访问账户的情况联系支持。普通登录故障和账号复核有不同处理队列。
 
-![申诉页的 Submit an appeal 和需要登录的提示](docs/assets/appeals.png)
+![申诉页的 Submit an appeal 和需要登录的提示](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/appeals.png)
 
 *图 B.3　[官方账号复核入口](https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals) · 只有明确的限制通知才走申诉，单次超时先查服务。*
 
@@ -1415,7 +1419,7 @@ bash -c '
 2. 等通知邮件，用同一账号在链接生成后 24 小时内下载。若先拿到 `manifest.json`，按其中链接逐项获取文件。下载后打开检查，不要只保存临时链接。
 3. 原始上传文件要另存。Artifacts 在导出记录里可能只有链接，重要正文要另外保存。账户被停用后，实际可导出的内容可能受限，按[受限账户数据说明](https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals)办理。
 
-![官方帮助页中 Settings、Privacy、Export data 的位置](docs/assets/export.png)
+![官方帮助页中 Settings、Privacy、Export data 的位置](https://liaowu-alex.github.io/claude-stable-usage-guide/assets/export.png)
 
 *图 B.4　[数据导出路径](https://support.claude.com/en/articles/9450526-export-your-claude-data) · 建议平时就保存重要结果，避免到停用时才第一次导出。*
 
@@ -1449,14 +1453,5 @@ bash -c '
 ---
 
 [从第一步开始](#step-one) · [订阅与付款](#claude-pay) · [排错与申诉](#help) · [作者主页](https://alex-build.top/) · [反馈失效链接或界面变化](https://github.com/liaowu-alex/claude-stable-usage-guide/issues)
-
-<details id="payment-sources">
-<summary>订阅与续费案例出处</summary>
-<ul>
-<li>付款渠道 · <a href="https://x.com/sujingshen/status/2127646690446569646">订阅方式概览</a>（<a href="https://www.sagasu.art/posts/claude-account-ban-prevention-guide">博客版</a>） · <a href="https://x.com/app_sail/status/2124804490977218852">同款卡在不同渠道的付款结果</a></li>
-<li>Google Play · <a href="https://x.com/app_sail/status/2124875362693980216">招行卡内购</a> · <a href="https://x.com/Khazix0918/status/2105299706549096697">国内 Visa 订阅</a> · <a href="https://x.com/suversal/status/2097245420397404529">多账号付款</a> · <a href="https://x.com/Xdoushu/status/2117647131859447843">续费前冻结款项</a> · <a href="https://x.com/licoycn/status/2120462622457999579">订阅后账号停用</a></li>
-<li>App Store · <a href="https://x.com/app_sail/status/2011642544468434981">礼品卡与应用内购买</a> · <a href="https://x.com/dingxiaopi/status/2134879321814909355">账户余额与银行卡分开扣款</a></li>
-</ul>
-</details>
 
 架构图为本文绘制。界面截图引自各图下方标注的项目文档、厂商和公开图文教程，原图权利归各自作者所有。购买示例仅用于说明界面，服务范围、库存和账单以官方页面为准。

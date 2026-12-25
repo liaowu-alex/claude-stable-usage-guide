@@ -97,7 +97,7 @@ def rich(name,raw):
             a.set('target','_blank')
             a.set('rel','noopener noreferrer')
     for pic in doc.xpath('.//img'):
-        src=pic.get('src').removeprefix('docs/')
+        src=pic.get('src').removeprefix(public).removeprefix('docs/')
         w,h=struct.unpack('>II',(docs/src).read_bytes()[16:24])
         p=pic.getparent()
         assert p.tag=="p" and len(p)==1 and not (p.text or "").strip(), src
@@ -163,7 +163,8 @@ toc+='<div class="appendix">常见问题</div>'+chapter_link('billing')+chapter_
 body=''.join(rich(name,text) for name,text in zip(ids,parts[2::2]))
 lead=H.fragment_fromstring(markup(parts[0]),create_parent='div')
 headline=lead.find('h1').text_content()
-paras=lead.findall('p')
+# GitHub has a separate cover. The web edition draws the landscape in its hero.
+paras=lead.xpath('./p[not(.//img)]')
 opening=''.join(H.tostring(x,encoding='unicode') for x in paras[:3])
 # The trailing Markdown shortcuts and byline already live in the website navigation.
 intro=''.join(H.tostring(x,encoding='unicode') for x in paras[3:-2])
