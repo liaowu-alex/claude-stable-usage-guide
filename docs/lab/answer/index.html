@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雨停之前 · 阅读练习</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0; min-height:100vh; display:grid; place-items:center; background:#ebeae2; color:#172e36; font:17px/1.85 system-ui,sans-serif}
+main {width:min(100% - 32px,820px); background:#fffef8; padding:clamp(22px,5vw,48px); border-radius:6px; box-shadow:0 12px 44px #142e3820}
+header,footer {display:flex; gap:10px; align-items:center; justify-content:space-between}
+header {font:600 12px/1.5 ui-monospace,monospace; letter-spacing:.13em; color:#546a70; border-bottom:1px solid #d8dedb; padding-bottom:16px}
+header b {color:#bd502b}
+h1,p {font-family:"Songti SC","Noto Serif CJK SC",serif}
+h1 {font-size:clamp(30px,5vw,45px); margin:26px 0 12px; line-height:1.2}
+p {margin:8px 0 20px; font-size:clamp(17px,2.2vw,21px)}
+a {color:white; text-decoration:none; background:#1d4548; padding:8px 18px; border-radius:4px; font-size:15px}
+a:hover,a:focus-visible {background:#a53d1b}
+small {color:#64746e}
+#revision {display:none; background:#f3f2e8; padding:16px 20px; border-left:3px solid #b94724; margin:18px 0 24px}
+#revision strong {font-size:14px; color:#943719}
+#revision p {margin:6px 0}
+#revision:target {display:block}
+#revision:target ~ footer a:first-child, footer a:last-of-type {display:none}
+#revision:target ~ footer a:last-of-type {display:inline-block}
+</style>
+</head>
+<body>
+<main id="original">
+<header><b>✳ &nbsp; 短篇试读</b><span>ALEX’S STUDIO &nbsp; / &nbsp; 01</span></header>
+<h1>雨停之前</h1>
+<p>末班车开走了。她站在车站等雨停，心里很舍不得他。</p>
+<section id="revision">
+  <strong>改写 · 让动作代替解释</strong>
+  <p>末班车拐过街角。雨早停了，她还把伞斜向身旁空着的那一半。</p>
+</section>
+<footer>
+  <a href="#revision">查看改写 ↓</a>
+  <a href="#original">收起改写 ↑</a>
+  <small>阅读练习 · 01</small>
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude 稳定使用指南 · Alex’s Studio</title>
+<meta name="description" content="以一个能亲手修好的网页为例。选好 Claude 入口、安装与登录、审阅修改、核对用量、定位故障，再比较八种工作环境。">
+<meta name="theme-color" content="#faf8f1">
+<link rel="icon" href="assets/route.svg" type="image/svg+xml">
+<style>
+:root{--paper:#faf8f1;--ink:#183e36;--copy:#2b3834;--muted:#5d6d66;--orange:#b94621;--line:#dcded2;--mint:#e7eee5;--mono:"SFMono-Regular",Consolas,monospace;--serif:Georgia,"Songti SC","Noto Serif CJK SC","STSong",serif}
+*{box-sizing:border-box}html{scroll-padding-top:96px}body{margin:0;background:var(--paper);color:var(--copy);font:17px/1.94 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+::selection{background:#ffdbb7;color:#11372f}button,a{touch-action:manipulation}button{font:inherit;color:inherit;cursor:pointer}a{color:#096750;text-decoration-thickness:1px;text-underline-offset:.24em;text-decoration-color:#87ac9f}a:hover{color:var(--orange);text-decoration-color:currentColor}
+:focus-visible{outline:3px solid #cb592a;outline-offset:4px}
+.shell{width:min(1180px,90%);margin:auto}
+.mast{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--line);z-index:4}
+.bar,.identity,.menu,.repo,.links,.legend,.toc-title,.bottom,.lighthead{display:flex;align-items:center;justify-content:space-between}
+.bar{height:71px}.bar a,.links a,nav a,.bottom a{text-decoration:none}.identity{gap:12px;font:700 23px var(--serif);color:var(--ink);letter-spacing:-.04em}
+.logo{width:34px;height:34px;color:var(--orange)}.menu{gap:29px;font-weight:530;font-size:14px}.menu a{color:var(--ink)}.menu a:hover{color:var(--orange)}.repo{gap:7px}.repo svg{width:18px}
+#rail{position:absolute;left:0;bottom:-1px;height:2px;background:var(--orange);width:0}
+.hero{display:grid;grid-template-columns:1.07fr 1fr;align-items:center;gap:20px;padding:43px 0 46px;border-bottom:1px solid #b8c6bb}
+.kicker,.toc-title,.stamp{font:600 12px/1.6 var(--mono);color:var(--orange);letter-spacing:.13em}.kicker{display:flex;align-items:center;gap:12px}.kicker:before{content:"";display:inline-block;width:32px;height:2px;background:currentColor}
+h1,h2,h3{color:var(--ink);text-wrap:pretty}
+h1{font:700 clamp(40px,4.2vw,62px)/1.25 var(--serif);letter-spacing:-.045em;margin:17px 0 16px}
+.hero p{font-size:17px;color:#435851;max-width:32em;margin:0;line-height:1.9}.links{justify-content:flex-start;gap:24px;margin-top:24px;flex-wrap:wrap;font-size:15px;font-weight:600}
+.links a:first-child{display:flex;gap:22px;align-items:center;background:var(--ink);color:#fffdf3;padding:10px 22px;border-radius:6px}
+.links a:first-child:hover{background:#265e52}.links a:last-child{color:var(--ink);border-bottom:1px solid #97aaa0}
+.art{width:100%;display:block}.art svg{width:100%;display:block;max-height:350px}
+.layout{display:grid;grid-template-columns:244px minmax(0,780px);gap:clamp(42px,6.5vw,100px);padding:52px 0 74px;align-items:start}
+aside{position:sticky;top:105px;max-height:calc(100vh - 118px);overflow:auto;padding-right:14px}
+.toc-title{padding:4px 5px 15px;color:var(--muted);font-size:13px;border-bottom:1px solid var(--line);margin:0 0 14px}
+.toc-title small{font-size:12px;font-weight:400;letter-spacing:0}nav{display:grid;gap:4px}nav a{display:flex;align-items:center;gap:16px;line-height:1.4;color:#4e605a;font-size:15px;padding:11px 13px;border-radius:5px}
+nav a span{font:13px var(--mono);color:#657770}
+nav a[aria-current],nav a:hover{color:var(--ink);background:#e5ebdf;font-weight:600}nav a[aria-current] span{color:#ae421e}
+.meta{font:13px/1.85 system-ui;color:var(--muted);margin:21px 4px 0;border-top:1px solid var(--line);padding:17px 4px 0}
+#chapters{display:none;background:transparent;border:1px solid #bcc8bb;padding:4px 11px;border-radius:5px}
+article{min-width:0}section+section{border-top:1px solid #c9d1c5;margin-top:64px;padding-top:55px}
+h2{font:700 clamp(27px,2.55vw,36px)/1.36 var(--serif);letter-spacing:-.025em;display:flex;align-items:baseline;gap:15px;margin:0 0 27px}
+.index{font:italic 26px/1.1 Georgia;color:var(--orange);letter-spacing:0}
+h3{font-size:21px;letter-spacing:.01em;line-height:1.6;margin:37px 0 14px}
+section>h3:nth-child(2){margin-top:0}
+.anchor{color:var(--orange);text-decoration:none;font:normal 16px var(--mono);padding-inline:9px;opacity:0}
+h3:hover .anchor,.anchor:focus{opacity:1}
+p{margin:14px 0 18px}strong{color:#1d4239;font-weight:650}
+ol,ul{margin:18px 0;padding-left:1.65em}li{margin-bottom:12px;padding-left:.32em}li::marker{font:bold .92em var(--mono);color:var(--orange)}
+blockquote,.check{margin:26px 0;border-left:3px solid #c36137;background:#f4eee3;padding:17px 21px;font-size:16px}
+blockquote p{margin:0}.check{border-color:#54826e;background:var(--mint)}
+figure{margin:28px 0 33px;min-width:0}.zoom{position:relative;display:block;width:100%;padding:0;text-align:left;background:#fff;border:1px solid var(--line);border-radius:9px;overflow:hidden;cursor:zoom-in}
+.zoom:after{content:'⤢';font:20px/30px system-ui;position:absolute;right:8px;top:8px;text-align:center;width:30px;background:#fffef4ec;color:var(--ink);border-radius:6px;box-shadow:0 1px 5px #17281f1a}
+.zoom img{width:100%;height:auto;display:block}
+figcaption{font-size:13.5px;line-height:1.8;color:var(--muted);margin:10px 2px 0}
+code{font: .88em/1.6 var(--mono);color:#8a391f;background:#f2e9dc;border-radius:4px;padding:2px 5px;overflow-wrap:anywhere}
+.codeblock{background:#16352f;border-radius:9px;color:#f9f5e5;margin:20px 0 25px;overflow:hidden}
+.legend{height:43px;border-bottom:1px solid #ffffff26;font-size:13px;letter-spacing:.04em;color:#cedcd4;padding:0 17px}
+.copy{font-size:13px;line-height:1.6;padding:2px 9px;border-radius:5px;background:#295047;border:1px solid #54756d;color:white}.copy:hover{background:#356255}
+pre{font:15px/1.83 var(--mono);margin:0;padding:16px 19px 20px;white-space:pre-wrap;overflow-wrap:anywhere}
+pre code{font:inherit;background:none;color:inherit;padding:0;border-radius:0}
+.matrix{border:1px solid #ced5c9;border-radius:8px;overflow:auto;margin:22px 0}
+table{border-spacing:0;width:100%;text-align:left;font-size:15px;line-height:1.72;background:#fffef8}
+th,td{padding:13px 16px;vertical-align:top}th{font-weight:650;color:var(--ink);background:#e5ebdf}td{border-top:1px solid #e1e3d9}td:first-child{font-weight:600;width:25%}tr:nth-child(even) td{background:#f5f5ed}
+hr{border:0;border-top:1px solid var(--line);margin:37px 0 23px}hr~p{color:var(--muted);font-size:14px}
+.bottom{font:15px/1.6 var(--serif);border-top:1px solid var(--line);color:var(--muted);padding:24px 0 40px}
+dialog{padding:0;max-width:min(96vw,1780px);max-height:96dvh;overflow:auto;border:0;border-radius:9px;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:#10251fe0}.lighthead{font-size:14px;gap:16px;position:sticky;top:0;padding:12px;background:var(--paper);line-height:1.4}
+.lighthead button{font:22px/1 system-ui;border:0;background:none;padding:7px}dialog img{display:block;max-width:100%;height:auto;cursor:zoom-in}
+dialog.large img{max-width:none;cursor:zoom-out}#feedback{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);color:#fff;background:#123e32;padding:8px 18px;border-radius:6px;font-size:14px;z-index:9}
+@media(max-width:1000px){.layout{grid-template-columns:205px minmax(0,1fr);gap:36px}.hero p{font-size:16px}.menu{gap:19px}aside{padding-right:0}}
+@media(max-width:800px){.bar{height:60px}.menu>a:not(.repo),.repo span{display:none}#chapters{display:block}.layout{display:block;padding:34px 0}.identity{font-size:20px}.logo{width:28px;height:28px}
+aside{display:none;position:fixed;top:61px;left:0;right:0;max-height:calc(100dvh - 66px);width:100%;z-index:3;padding:18px 5% 23px;background:var(--paper);border-bottom:1px solid #c5d1c8;box-shadow:0 24px 28px #123e321c}aside.open{display:block}
+.meta{display:none}.hero{gap:8px;padding:36px 0 28px;grid-template-columns:1fr}.art svg{margin:auto;max-width:460px;max-height:215px}.art{margin-top:10px}.hero p{max-width:38em}.links{margin-top:20px}
+body{font-size:16px}.index{font-size:22px}section+section{margin-top:42px;padding-top:36px}.anchor{display:none}h3{font-size:19px;margin:30px 0 11px}html{scroll-padding-top:78px}h2{gap:12px;margin-bottom:20px}table{font-size:14px}th,td{padding:11px 12px}}
+@media(max-width:550px){.shell{width:89%}.menu{gap:14px}.links{gap:18px;font-size:14px}.links a:first-child{gap:14px;padding:9px 16px}
+h1{font-size:clamp(30px,8.25vw,44px);margin:13px 0}.kicker{font-size:11px}.hero{padding:28px 0 17px}
+.art svg{max-height:184px}.layout{padding-top:28px}.toc-title{padding-bottom:8px}nav a{padding:9px 11px}
+h2{font-size:24px}body{line-height:1.85}pre{font-size:13.5px;padding:15px}blockquote,.check{font-size:15px;padding:13px 15px}figcaption{font-size:13px}
+table{min-width:0;font-size:13px}th,td{padding:10px 8px}td:first-child{width:24%}th:nth-child(2){width:34%}.zoom:after{font-size:16px;line-height:23px;width:23px}}
+@media print{.mast,aside,.links,.copy,.anchor,.zoom:after,.bottom{display:none}body{font-size:11pt;background:white}.layout,.hero{display:block;padding:12px 0}.shell{width:100%}.art{display:none}.matrix{overflow:visible}.codeblock,pre code,.legend{background:#eee;color:black}figure,pre,tr,.check,h2,h3{break-inside:avoid}h2,h3{break-after:avoid}section+section{margin-top:16px;padding-top:20px}figure img{max-height:45vh;object-fit:contain}a{color:#164338}}
+</style>
+</head>
+<body id="top">
+<header class="mast"><div class="shell bar">
+<a class="identity" href="#top"><svg viewBox="0 0 36 36" class="logo" fill="none" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" fill="currentColor"/><path d="M6 27L19 7 26 27M9 22L30 14" stroke="#fff9ec" stroke-width="2.6" stroke-linejoin="round"/><circle cx="26" cy="8" r="2.1" fill="#fff9ec"/></svg>Alex’s Studio</a>
+<div class="menu"><a href="#lab">动手练习</a><a href="#help">遇到问题</a><a href="#comparison">方案对比</a><a class="repo" aria-label="GitHub 代码仓库" href="https://github.com/liaowu-alex/claude-stable-usage-guide"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21v-4.1C4 18 4 15 2.5 14M16 21v-4.1c0-1.3-.4-1.9-1-2.6 3.2-.4 6-1.6 6-6 0-1.4-.5-2.5-1.5-3.4.2-.8.4-2.3-.2-3.5-1.6 0-3.3 1-4.3 1.7a15 15 0 0 0-6 0C8 2.4 6.3 1.4 4.7 1.4c-.6 1.2-.4 2.7-.2 3.5C3.5 5.8 3 6.9 3 8.3c0 4.4 2.8 5.6 6 6-.6.7-1 1.3-1 2.6"/></svg><span>GitHub ↗</span></a><button id="chapters" aria-controls="sidebar" aria-expanded="false">目录 ☰</button></div>
+</div><div id="rail"></div></header>
+<main class="shell">
+<div class="hero">
+<div><div class="kicker">实作手册 &nbsp; / &nbsp; 2026.12</div>
+<h1>Claude 稳定使用指南</h1>
+<p>初次使用 Claude Code，不用急着买服务器。跟着截图修好一个失灵的按钮，学会看账单、处理故障，再比较八种工作环境。</p>
+<div class="links"><a href="#access">开始阅读 <span>↓</span></a><a href="lab/reader.zip" download="reader.zip">下载练习文件 ↘</a></div></div>
+<div class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 345" role="img" aria-label="山径沿着松林蜿蜒通向山顶的工作室">
+<defs>
+ <clipPath id="ridge"><path d="M10 313C20 222 63 115 175 102C223 12 432-19 501 72C549 130 568 210 565 313Z"/></clipPath>
+ <pattern id="shading" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><path d="M0 0V6" stroke="#18433d" stroke-width="1.3"/></pattern>
+ <path id="fir" d="M0 0L-3 17L-2 15L-7 27L-4 26L-10 38L-5 35L-13 49L-2 45L-2 52H2V45L12 49L6 37L9 39L5 28L8 30L3 18L5 20Z"/>
+ <filter id="dust"><feTurbulence type="fractalNoise" baseFrequency=".66" numOctaves="3" stitchTiles="stitch"/></filter>
+</defs>
+<g clip-path="url(#ridge)">
+ <path fill="#f3e7cb" d="M0 0H580V330H0z"/>
+ <circle fill="#e56137" cx="334" cy="110" r="77"/>
+ <path fill="#fff8e5" d="M119 143l57-5 11-10 28-2 17-15 29-2 19 13 27 4 8 8 31 2 27 7zM340 69l41-5 13-12 22 1 14 7 54 9z"/>
+ <path fill="#e7ba80" d="M0 210l124-50 28 7 35-16 60 12 61-22 44 9 63-23 74 27 93 26v150H0z"/>
+ <path fill="#8ba9a0" d="M0 206l62-23 54 9 32-18 48 14 48-9 45 18 60-29 25 4 88-30 42 6 82-23V340H0z"/>
+ <path fill="#4c7e75" d="M0 153l55 4 20-12 43 17 40 27 62 14 48 20 90-26 14-18 99-15 74-23 40 5v197H0z"/>
+ <path fill="#f2d394" d="M0 193q85 0 194 41t235-29l115 136H0z"/>
+ <path fill="#2b6158" d="M0 169q86 19 155 54t142 36q65-71 139-79t144-28v180H0z"/>
+ <path fill="#19453f" d="M0 236q151-25 280 65l85-10q86-76 224-61v110H0z"/>
+ <path fill="#f5e6bd" d="M448 179c-71 17-113 22-74 26 97 11 118 25 19 42-117 20-168 31-75 71h-93c-81-46 30-65 157-83 102-14 49-16-16-23-62-7-4-19 82-33Z"/>
+ <path fill="url(#shading)" d="M99 168q79 38 130 58l69 23-75-9-97-43zM0 226l207 54 19 37H0Z"/>
+ <g fill="#173e38">
+ <use href="#fir" transform="translate(28 173) scale(1.32)"/><use href="#fir" transform="translate(51 143) scale(1.97)"/><use href="#fir" transform="translate(80 177) scale(1.14)"/><use href="#fir" transform="translate(95 163) scale(1.85)"/><use href="#fir" transform="translate(124 193) scale(1.1)"/><use href="#fir" transform="translate(146 215) scale(0.86)"/><use href="#fir" transform="translate(158 205) scale(1.3)"/><use href="#fir" transform="translate(179 235) scale(0.65)"/><use href="#fir" transform="translate(193 229) scale(0.85)"/><use href="#fir" transform="translate(220 244) scale(0.57)"/><use href="#fir" transform="translate(493 132) scale(0.96)"/><use href="#fir" transform="translate(511 116) scale(1.4)"/><use href="#fir" transform="translate(535 137) scale(0.82)"/><use href="#fir" transform="translate(554 109) scale(1.65)"/><use href="#fir" transform="translate(535 168) scale(0.95)"/><use href="#fir" transform="translate(565 172) scale(1.33)"/><use href="#fir" transform="translate(404 155) scale(0.6)"/><use href="#fir" transform="translate(395 149) scale(0.8)"/><use href="#fir" transform="translate(379 165) scale(0.5)"/><use href="#fir" transform="translate(307 206) scale(0.41)"/><use href="#fir" transform="translate(325 201) scale(0.5)"/><use href="#fir" transform="translate(475 198) scale(0.65)"/><use href="#fir" transform="translate(465 195) scale(0.55)"/><use href="#fir" transform="translate(489 189) scale(0.9)"/><use href="#fir" transform="translate(117 212) scale(2.3)"/><use href="#fir" transform="translate(150 241) scale(2.06)"/><use href="#fir" transform="translate(31 220) scale(2.53)"/><use href="#fir" transform="translate(70 202) scale(2.6)"/><use href="#fir" transform="translate(194 259) scale(1.23)"/><use href="#fir" transform="translate(397 267) scale(1.45)"/><use href="#fir" transform="translate(419 253) scale(1.6)"/><use href="#fir" transform="translate(442 265) scale(1.4)"/><use href="#fir" transform="translate(462 232) scale(1.9)"/><use href="#fir" transform="translate(492 209) scale(2.5)"/><use href="#fir" transform="translate(523 233) scale(2.1)"/><use href="#fir" transform="translate(545 215) scale(2.6)"/><use href="#fir" transform="translate(373 284) scale(0.91)"/><use href="#fir" transform="translate(350 295) scale(0.5)"/>
+ </g>
+ <g stroke="#183f38" stroke-width="2.4" stroke-linejoin="round">
+ <path d="M401 149l24-24h33l21 20v37h-78Z" fill="#f6ddaf"/><path d="M435 147h44v35h-44Z" fill="#b26243"/>
+ <path d="M394 150l24-29h41l25 28h-47l-19-22-18 23Z" fill="#e46535"/><path d="M437 149h47l-25-28h-41Z" fill="#153e38"/>
+ <path d="M413 182v-22h11v22m21-24h9v12h-9zm16 0h9v12h-9Z" fill="#fff4be"/><path d="M438 123V73"/>
+ <path d="M439 77l33 8-33 10Z" fill="#df582a" stroke="#df582a"/>
+ </g>
+ <path d="M0 0h580v345H0z" filter="url(#dust)" opacity=".15" style="mix-blend-mode:multiply"/>
+</g>
+<g stroke="#1e4d44" stroke-linecap="round" fill="none">
+ <path d="M108 92q9-3 18 5 2-9 15-12m8-21q6 0 10 4 5-7 12-7m3 26q8-1 11 5 3-5 10-6" stroke-width="2.6"/>
+ <path d="M50 324h469m15 0h21M88 331h87m251 0h43" stroke-width="1.2"/>
+</g>
+</svg>
+</div>
+</div>
+<div class="layout">
+<aside id="sidebar"><div class="toc-title">阅读目录 <small>08 章</small></div>
+<nav aria-label="章节"><a href="#access"><span>01</span>使用资格与账单</a><a href="#lab"><span>02</span>准备练习页</a><a href="#setup"><span>03</span>安装与登录</a><a href="#fix"><span>04</span>修改与验收</a><a href="#keep"><span>05</span>用量与备份</a><a href="#help"><span>06</span>排错与申诉</a><a href="#routes"><span>07</span>八种环境实操</a><a href="#comparison"><span>08</span>方案横评</a></nav>
+<p class="meta">作者 &nbsp; <a href="https://alex-build.top/">Alex</a><br>更新于 2026 年 12 月 25 日<br>独立教程 · 以 macOS 为例</p></aside>
+<article><section id="access" aria-labelledby="head-access"><h2 id="head-access"><span class="index">01</span>确认使用资格和账单</h2>
+<h3 id="access-1">先看地区，再选服务<a href="#access-1" class="anchor" aria-label="链接到先看地区，再选服务">#</a></h3>
+<p>打开 <a href="https://www.anthropic.com/legal/supported-regions" target="_blank" rel="noopener noreferrer">Anthropic 支持地区政策</a>。向下找到列表，按 <code>⌘F</code> 搜索所在地的英文名。团队还要核对公司的注册地、总部及控股或控制关系。个人出差时也要按实际所在地判断。</p>
+<figure><button type="button" class="zoom" aria-label="放大图片 在 Anthropic 支持地区政策页找到生效日期和版本记录"><img alt="在 Anthropic 支持地区政策页找到生效日期和版本记录" src="assets/regions.png" width="1550" height="895" loading="eager" decoding="async"></button><figcaption><span>图 01　<a href="https://www.anthropic.com/legal/supported-regions" target="_blank" rel="noopener noreferrer">支持地区政策</a> · 左下看生效日期，右下看历史版本，地区名单在正文。</span></figcaption>
+</figure>
+<p>截至本次核对，中国大陆未列在支持名单中。政策也覆盖通过云平台或授权经销商提供的 Claude 模型。换一台远程电脑不会改变使用资格。条件不符时，请停在注册或付费之前，仍可<a href="#lab">下载本地练习</a>，用编辑器手动完成，不需要账号。</p>
+<blockquote>
+<p><strong>有关「不封号」的说法</strong>　没有哪种部署能保证账号永不受限。原文中关于设备打分、指定时区、支付卡段和固定养号天数的说法缺乏可验证的依据。这一版把官方条件、实际可测试的步骤和个人选型建议分开。</p>
+</blockquote>
+<h3 id="access-2">把第一笔费用弄清楚<a href="#access-2" class="anchor" aria-label="链接到把第一笔费用弄清楚">#</a></h3>
+<div class="matrix" role="region" aria-label="01确认使用资格和账单" tabindex="0"><table>
+<thead>
+<tr>
+<th>要完成的事</th>
+<th>点哪里</th>
+<th>开始前看什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>在网页写作、问答</td>
+<td><a href="https://claude.ai/" target="_blank" rel="noopener noreferrer">登录 Claude</a></td>
+<td>有可用的聊天权限就可以先试，不用安装开发工具</td>
+</tr>
+<tr>
+<td>个人改代码、文档</td>
+<td><a href="https://claude.com/pricing" target="_blank" rel="noopener noreferrer">个人套餐</a></td>
+<td>看套餐是否包含 Claude Code，核对付款周期与本次应付总额</td>
+</tr>
+<tr>
+<td>由公司统一提供账号</td>
+<td><a href="https://code.claude.com/docs/zh-CN/authentication#set-up-team-authentication" target="_blank" rel="noopener noreferrer">团队登录说明</a></td>
+<td>确认分配了席位和工具权限，选对组织</td>
+</tr>
+<tr>
+<td>按调用量付款</td>
+<td><a href="https://platform.claude.com/" target="_blank" rel="noopener noreferrer">开发者 Console</a></td>
+<td>确认组织、余额和预算。个人聊天订阅与 API 分开计费</td>
+</tr>
+</tbody>
+</table>
+</div><figure><button type="button" class="zoom" aria-label="放大图片 Claude 价格页面的 Individual、Team &amp; Enterprise、API 标签和套餐周期"><img alt="Claude 价格页面的 Individual、Team &amp; Enterprise、API 标签和套餐周期" src="assets/plans.png" width="1864" height="655" loading="lazy" decoding="async"></button><figcaption><span>图 02　<a href="https://claude.com/pricing" target="_blank" rel="noopener noreferrer">官方价格页</a> · 先切换上方的计费类别。个人套餐里的按月折算价，可能对应一整年预付。价格以实际结账页为准。</span></figcaption>
+</figure>
+<p>若有网页访问资格，先登录，再在<a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">新对话</a>里输入「把『我们稍后会通知你』改成一句更具体的通知。时间未知，别编一个时间」。看到答复后，再检查它有没有捏造日期。这只验证聊天入口，不能证明你已开通 Claude Code。</p>
+<p class="check"><strong>过关标准</strong>　你能说清楚这次使用的是哪个账号、哪个组织，以及费用记在哪里。不确定就先查<a href="https://support.claude.com/en/articles/8325618-paid-plan-billing-faqs" target="_blank" rel="noopener noreferrer">账单常见问题</a>。</p></section><section id="lab" aria-labelledby="head-lab"><h2 id="head-lab"><span class="index">02</span>拿到一份能动手的练习</h2>
+<p>我们要修的是短篇试读页《雨停之前》。读者点「查看改写」，地址末尾变成了 <code>#rewrite</code>，页面却看不到第二段文字。这个问题不需要服务器、数据库或任何密钥。</p>
+<ol>
+<li><a href="lab/start/" target="_blank" rel="noopener noreferrer">在线打开有问题的页面</a>，点一下「查看改写」。先记下你看到的现象。</li>
+<li><a href="lab/reader.zip" download="reader.zip" class="download">下载练习包</a>，双击解压。打开 <code>reader</code> 文件夹，只会看到一个 <code>index.html</code>。想先读代码可以看<a href="https://github.com/liaowu-alex/claude-stable-usage-guide/blob/main/docs/lab/start/index.html" target="_blank" rel="noopener noreferrer">原始文件</a>。</li>
+<li>双击本地 <code>index.html</code>，确认地址以 <code>file:</code> 开头。之后都刷新这个本地页面。改动不会自动出现在前面的在线示例里。</li>
+<li>留好压缩包，想重来时解压到新目录。只给工具打开 <code>reader</code>，不用让它读取整个「下载」文件夹。</li>
+</ol>
+<figure><button type="button" class="zoom" aria-label="放大图片 修复前，短篇下方只有查看改写按钮"><img alt="修复前，短篇下方只有查看改写按钮" src="assets/before.png" width="1820" height="800" loading="lazy" decoding="async"></button><figcaption><span>图 03　<a href="lab/start/#rewrite" target="_blank" rel="noopener noreferrer">练习页实拍</a> · 正常复现故障时，点击后仍只有一段原文。</span></figcaption>
+</figure>
+<p class="check"><strong>过关标准</strong>　能在本地稳定复现，并且知道要改哪一个文件。已装好 Claude Code 可以<a href="#fix">直接开始修复</a>，没有账号也可以走同一节的手动路线。</p></section><section id="setup" aria-labelledby="head-setup"><h2 id="head-setup"><span class="index">03</span>选一个入口安装和登录</h2>
+<p>习惯鼠标和图形界面，选 A。习惯在终端里工作，选 B。<strong>两条路线任选一条</strong>，最后都打开刚才的 <code>reader</code> 文件夹。</p>
+<h3 id="setup-1">A　用 VS Code 看着它改<a href="#setup-1" class="anchor" aria-label="链接到A　用 VS Code 看着它改">#</a></h3>
+<ol>
+<li><a href="https://code.visualstudio.com/download" target="_blank" rel="noopener noreferrer">下载 VS Code</a>，打开应用。按 <code>⌘⇧X</code> 搜索 <code>Claude Code</code>，或在 <a href="https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code" target="_blank" rel="noopener noreferrer">官方扩展页</a> 点 <strong>Install</strong>。确认发布者为 Anthropic。扩展可以独立使用，无须另装终端版。</li>
+</ol>
+<figure><button type="button" class="zoom" aria-label="放大图片 扩展商店的 Claude Code for VS Code、Anthropic 发布者和绿色 Install 按钮"><img alt="扩展商店的 Claude Code for VS Code、Anthropic 发布者和绿色 Install 按钮" src="assets/marketplace.png" width="1554" height="360" loading="lazy" decoding="async"></button><figcaption><span>图 04　<a href="https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code" target="_blank" rel="noopener noreferrer">扩展商店</a> · Free 指扩展可以免费安装，模型用量按所选账户计算。</span></figcaption>
+</figure>
+<ol start="2">
+<li>在「文件 → 打开文件夹」选 <code>reader</code>。点开 <code>index.html</code>，再点编辑器右上角的橙色图标。没看到入口就按 <code>⌘⇧P</code> 搜索 <code>Claude Code</code>，参考<a href="https://code.claude.com/docs/zh-CN/vs-code-guide#other-ways-to-open-claude-code" target="_blank" rel="noopener noreferrer">打开侧栏的几种方式</a>。</li>
+<li>按<a href="https://code.claude.com/docs/zh-CN/vs-code#sign-in-and-check-usage" target="_blank" rel="noopener noreferrer">登录说明</a>选订阅、Console 或组织指定入口，在浏览器核对账号并授权，回到编辑器。若已登录，先核对当前组织。</li>
+<li>点输入框底部的模式名，选择 <strong>Manual</strong> 手动审批。组织可能限制了可选模式，按团队规则操作。现在去<a href="#fix">修按钮</a>。</li>
+</ol>
+<figure><button type="button" class="zoom" aria-label="放大图片 官方示例中间为文件，右侧为 Claude Code 面板，下方是输入区和权限模式"><img alt="官方示例中间为文件，右侧为 Claude Code 面板，下方是输入区和权限模式" src="assets/workspace.png" width="1860" height="963" loading="lazy" decoding="async"></button><figcaption><span>图 05　<a href="https://code.claude.com/docs/zh-CN/vs-code-guide" target="_blank" rel="noopener noreferrer">Claude Code 扩展示例</a> · 看右下角输入区，图中显示 Auto。本练习先手动切到 Manual。</span></figcaption>
+</figure>
+<h3 id="setup-2">B　从 Mac 终端开始<a href="#setup-2" class="anchor" aria-label="链接到B　从 Mac 终端开始">#</a></h3>
+<ol>
+<li>对照<a href="https://code.claude.com/docs/zh-CN/setup#system-requirements" target="_blank" rel="noopener noreferrer">系统要求</a>。按 <code>⌘空格</code> 搜索「终端」，打开后先运行下面这一行。有版本号就跳到第 3 步。第一次用命令行可读<a href="https://code.claude.com/docs/zh-CN/terminal-guide" target="_blank" rel="noopener noreferrer">终端入门</a>。</li>
+</ol>
+<div class="codeblock"><div class="legend">终端<button class="copy" type="button">复制</button></div><pre><code class="language-bash">claude --version
+</code></pre>
+</div><ol start="2">
+<li>若从未安装，先在<a href="https://code.claude.com/docs/zh-CN/quickstart#step-1-install-claude-code" target="_blank" rel="noopener noreferrer">官方安装页</a>核对地址。下面是官方原生安装命令，会下载并执行安装脚本。安装结束后<strong>新开一个终端窗口</strong>，再运行 <code>claude --version</code>。已有其他安装方式时先查<a href="https://code.claude.com/docs/zh-CN/troubleshoot-install#check-for-conflicting-installations" target="_blank" rel="noopener noreferrer">安装冲突</a>，不要叠装。</li>
+</ol>
+<div class="codeblock"><div class="legend">终端<button class="copy" type="button">复制</button></div><pre><code class="language-bash">curl -fsSL https://claude.ai/install.sh | bash
+</code></pre>
+</div><figure><button type="button" class="zoom" aria-label="放大图片 官方安装说明的不同系统标签和 macOS 命令"><img alt="官方安装说明的不同系统标签和 macOS 命令" src="assets/install.png" width="1920" height="1032" loading="lazy" decoding="async"></button><figcaption><span>图 06　<a href="https://code.claude.com/docs/zh-CN/quickstart#step-1-install-claude-code" target="_blank" rel="noopener noreferrer">官方快速入门</a> · Mac 用 macOS 那一行。Windows 用户请按官方页面的 PowerShell 或 CMD 分支操作。</span></figcaption>
+</figure>
+<ol start="3">
+<li>在终端输入 <code>cd</code> 加一个空格，把 Finder 里的 <code>reader</code> 文件夹直接拖进终端，回车。依次执行下列命令。第一条的结尾应是 <code>/reader</code>，第二条应该列出 <code>index.html</code>。</li>
+</ol>
+<div class="codeblock"><div class="legend">终端<button class="copy" type="button">复制</button></div><pre><code class="language-bash">pwd
+ls
+</code></pre>
+</div><ol start="4">
+<li>在这个目录启动<a href="https://code.claude.com/docs/zh-CN/permission-modes#available-modes" target="_blank" rel="noopener noreferrer">手动审批模式</a>。它会在多数修改前询问，仍要核对当前目录和操作内容。</li>
+</ol>
+<div class="codeblock"><div class="legend">终端<button class="copy" type="button">复制</button></div><pre><code class="language-bash">claude --permission-mode default
+</code></pre>
+</div><ol start="5">
+<li>跟随<a href="https://code.claude.com/docs/zh-CN/authentication#log-in-to-claude-code" target="_blank" rel="noopener noreferrer">首次登录</a>在浏览器授权，看到成功提示后回终端按回车。已有有效登录时可能跳过这一步。若出现 API 密钥选择，先确认本次要使用哪张账单。</li>
+<li>在 <strong>Claude 的输入框</strong>里输入 <code>/status</code> 看模型和账号。以 <code>/</code> 开头的<a href="https://code.claude.com/docs/zh-CN/commands" target="_blank" rel="noopener noreferrer">会话命令</a>要在 Claude 里输入。<code>pwd</code> 和 <code>ls</code> 才是在普通终端里运行的命令。</li>
+</ol>
+<p class="check"><strong>过关标准</strong>　打开的是练习文件夹，Claude 能收到下一节的第一条消息。没有账号或不方便授权，也可以直接走手动路线。</p></section><section id="fix" aria-labelledby="head-fix"><h2 id="head-fix"><span class="index">04</span>只改一行，再亲手验收</h2>
+<h3 id="fix-1">第一次只让它找原因<a href="#fix-1" class="anchor" aria-label="链接到第一次只让它找原因">#</a></h3>
+<p>在编辑器的 Claude 面板或终端会话里发这段话。先看它有没有找到两个具体的标识符。<a href="https://code.claude.com/docs/zh-CN/quickstart#step-3-ask-your-first-question" target="_blank" rel="noopener noreferrer">官方首次提问示例</a></p>
+<div class="codeblock"><div class="legend">提问示例<button class="copy" type="button">复制</button></div><pre><code class="language-text">只读 index.html，不要改文件，也不要运行命令。
+我点「查看改写」，地址变了，页面却没有多出文字。
+请指出链接指向哪里，改写段落实际叫什么，解释两者如何关联。
+</code></pre>
+</div><p>预期会定位到 <code>href="#rewrite"</code> 和 <code>id="revision"</code>。浏览器用井号后面的文字找对应元素。这里名字没对上，显示改写段落的 <a href="https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Selectors/:target" target="_blank" rel="noopener noreferrer">CSS :target 规则</a> 就不会生效。</p>
+<h3 id="fix-2">第二次给出最小修改范围<a href="#fix-2" class="anchor" aria-label="链接到第二次给出最小修改范围">#</a></h3>
+<div class="codeblock"><div class="legend">提问示例<button class="copy" type="button">复制</button></div><pre><code class="language-text">只改「查看改写」链接的 href，让它指向现有的改写段落。
+保留段落 id、收起链接、原文和样式。不要新增文件、安装依赖或提交代码。
+完成后列出唯一变化的一行，等我手动验收。
+</code></pre>
+</div><p>在<a href="https://code.claude.com/docs/zh-CN/vs-code-guide#review-and-undo-edits" target="_blank" rel="noopener noreferrer">编辑确认窗口</a>看文件名和红绿两行。下面就是本题的完整差异。只接受这一次修改。如果它还想重写 CSS 或新增脚本，选择拒绝，说明只允许改链接。</p>
+<div class="codeblock"><div class="legend">修改对照</div><pre><code class="language-diff">-  &lt;a href="#rewrite"&gt;查看改写 ↓&lt;/a&gt;
++  &lt;a href="#revision"&gt;查看改写 ↓&lt;/a&gt;
+</code></pre>
+</div><figure><button type="button" class="zoom" aria-label="放大图片 VS Code 差异预览和右下角 Yes、No 的单次审批提示"><img alt="VS Code 差异预览和右下角 Yes、No 的单次审批提示" src="assets/review.png" width="1388" height="784" loading="lazy" decoding="async"></button><figcaption><span>图 07　<a href="https://code.claude.com/docs/zh-CN/vs-code-guide#review-and-undo-edits" target="_blank" rel="noopener noreferrer">官方审批界面示例</a> · 图中示范的是 Python。你的文件应为 index.html。选择前保持预览打开，不要提前保存。</span></figcaption>
+</figure>
+<p><strong>手动路线</strong>　没有 Claude 账号时，用 VS Code 打开 <code>index.html</code>，搜索 <code>href="#rewrite"</code>，把这一处改成 <code>href="#revision"</code> 并保存。不要把示例里的加减号复制进文件。</p>
+<h3 id="fix-3">最后做一次来回测试<a href="#fix-3" class="anchor" aria-label="链接到最后做一次来回测试">#</a></h3>
+<ol>
+<li>返回本地页面，刷新后点「查看改写」。地址末尾变成 <code>#revision</code>，出现第二段，开头为「末班车拐过街角」。</li>
+<li>点「收起改写」，第二段隐藏。再展开一次，确认按钮仍然有效。</li>
+<li>原文和标题应该与最初一致。比对<a href="lab/answer/#revision" target="_blank" rel="noopener noreferrer">修好后的页面</a>或<a href="https://github.com/liaowu-alex/claude-stable-usage-guide/blob/main/docs/lab/answer/index.html" target="_blank" rel="noopener noreferrer">答案源码</a>。如果你看到的始终是旧页面，检查地址是否仍是在线示例，或打开了另一份副本。</li>
+</ol>
+<figure><button type="button" class="zoom" aria-label="放大图片 修好后原文下方出现带橙色边线的改写段落，并可收起"><img alt="修好后原文下方出现带橙色边线的改写段落，并可收起" src="assets/after.png" width="1820" height="1060" loading="lazy" decoding="async"></button><figcaption><span>图 08　<a href="lab/answer/#revision" target="_blank" rel="noopener noreferrer">修复结果实拍</a> · 新段落出现、按钮改成「收起改写」，原文仍在。</span></figcaption>
+</figure>
+<p class="check"><strong>过关标准</strong>　展开、收起、再展开都成功。能说清是哪一行解决了问题，才把同样的工作方式带到自己的项目里。</p></section><section id="keep" aria-labelledby="head-keep"><h2 id="head-keep"><span class="index">05</span>看懂用量，留好下一次的起点</h2>
+<h3 id="keep-1">找到这次练习的账单<a href="#keep-1" class="anchor" aria-label="链接到找到这次练习的账单">#</a></h3>
+<p>刚才做了两轮对话。趁项目还小，看一次消耗，以后才知道长任务多用了多少。</p>
+<ol>
+<li>终端版在会话里输入 <code>/usage</code>。先看使用的模型，再看 Session 的用量或套餐使用进度。扩展用户从<a href="https://code.claude.com/docs/zh-CN/vs-code#sign-in-and-check-usage" target="_blank" rel="noopener noreferrer">账户和用量</a>进入。界面随版本和接入方式变化。</li>
+<li>订阅用户登录后到<a href="https://claude.ai/settings/usage" target="_blank" rel="noopener noreferrer">个人用量页</a>核对剩余额度和重置时间，检查是否开启另外收费的用量。API 用户在 <a href="https://platform.claude.com/" target="_blank" rel="noopener noreferrer">Console</a> 核对当前组织的 Usage 和 Billing。使用公司云平台时以公司账单为准。</li>
+<li>一次只试一项调整。例如下次把「看看整个仓库」改成「只读 index.html，找出按钮目标」，用同一模型、相似任务比较<a href="https://code.claude.com/docs/zh-CN/costs#reduce-token-usage" target="_blank" rel="noopener noreferrer">输入和输出用量</a>。</li>
+</ol>
+<figure><button type="button" class="zoom" aria-label="放大图片 官方会话用量示例显示估算费用、耗时和分模型用量"><img alt="官方会话用量示例显示估算费用、耗时和分模型用量" src="assets/usage.png" width="1920" height="390" loading="lazy" decoding="async"></button><figcaption><span>图 09　<a href="https://code.claude.com/docs/zh-CN/costs#track-your-costs" target="_blank" rel="noopener noreferrer">官方用量示例</a> · 图中金额是文档示例。Estimated cost 是估算值，不能直接当成月订阅之外的扣款。</span></figcaption>
+</figure>
+<h3 id="keep-2">遇到中断，先确认文件状态<a href="#keep-2" class="anchor" aria-label="链接到遇到中断，先确认文件状态">#</a></h3>
+<p>假设 Claude 已经开始改文件，你的电脑突然断网。恢复连接后不用立刻重发原来的要求。先在编辑器里搜一次 <code>href="#revision"</code>，然后按下面三种情况处理。</p>
+<ul>
+<li><strong>已经改好</strong>　按<a href="#fix">页面验收</a>再做一次展开与收起，避免让它重复编辑。</li>
+<li><strong>还没修改</strong>　在同一项目目录运行 <a href="https://code.claude.com/docs/zh-CN/cli-reference" target="_blank" rel="noopener noreferrer"><code>claude --continue</code></a>，核对恢复的确实是刚才的任务，再继续。如果原会话不可用，把下面四行交给新会话。</li>
+<li><strong>改到一半</strong>　先把当前文件另存到练习目录之外，再对照<a href="https://github.com/liaowu-alex/claude-stable-usage-guide/blob/main/docs/lab/answer/index.html" target="_blank" rel="noopener noreferrer">答案源码</a>找多改或漏改的行。只想撤销本次试验时，重新解压练习包，不要覆盖真实项目。</li>
+</ul>
+<h3 id="keep-3">给下一次会话留一张交接单<a href="#keep-3" class="anchor" aria-label="链接到给下一次会话留一张交接单">#</a></h3>
+<p>把下面四行保存在自己的项目笔记里。新开会话，把它交给另一个人读，也应该能复现问题。</p>
+<div class="codeblock"><div class="legend">填写模板<button class="copy" type="button">复制</button></div><pre><code class="language-text">目标　让试读页可以展开和收起改写。
+限制　只改 index.html 的查看链接，原文与排版保留。
+已做　链接目标已改为 #revision，和现有段落 id 一致。
+验收　桌面端展开、收起、再展开通过。手机端还需验证。
+</code></pre>
+</div><p>换到真实项目时，把长期适用的测试方法和改动边界放进 <a href="https://code.claude.com/docs/zh-CN/memory" target="_blank" rel="noopener noreferrer">CLAUDE.md</a>，临时进展写在任务记录里。如果项目已有 Git 仓库，先用 <a href="https://git-scm.com/docs/git-status" target="_blank" rel="noopener noreferrer">git status</a> 看文件列表，再用 <a href="https://git-scm.com/docs/git-diff" target="_blank" rel="noopener noreferrer">git diff</a> 对照未暂存的改动。新文件内容不会自动出现在这份差异里，也要单独打开检查。确认没有凭证和用户数据后，再按团队流程备份。</p>
+<p class="check"><strong>过关标准</strong>　即使关掉聊天窗口，你仍能找到修改过的文件、验收方法和用量记录。</p></section><section id="help" aria-labelledby="head-help"><h2 id="head-help"><span class="index">06</span>按现象排错和申诉</h2>
+<p>遇到错误，先抄下原文和发生时间。版本、账户权限、服务故障和付款分别检查，每次只改一个条件。</p>
+<h3 id="help-1">先判断要不要等<a href="#help-1" class="anchor" aria-label="链接到先判断要不要等">#</a></h3>
+<p>打开 <a href="https://status.claude.com/" target="_blank" rel="noopener noreferrer">Claude 服务状态</a>，展开与你使用的服务对应的项目，核对异常时间。如果正在处理故障，先把已完成的文件保存好，等恢复后再试一条小请求。状态页全绿时仍可能有个人账号或配置问题。</p>
+<figure><button type="button" class="zoom" aria-label="放大图片 Claude 服务状态页的总状态和各模型可用性历史"><img alt="Claude 服务状态页的总状态和各模型可用性历史" src="assets/service.png" width="1362" height="850" loading="lazy" decoding="async"></button><figcaption><span>图 10　<a href="https://status.claude.com/" target="_blank" rel="noopener noreferrer">服务状态页</a> · 这是截图时的状态，判断当前故障请打开实时页面。</span></figcaption>
+</figure>
+<div class="matrix" role="region" aria-label="06按现象排错和申诉" tabindex="0"><table>
+<thead>
+<tr>
+<th>看到的提示</th>
+<th>先做哪一步</th>
+<th>怎么判断恢复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>command not found</code></td>
+<td>新开终端运行 <code>claude --version</code>，再看<a href="https://code.claude.com/docs/zh-CN/troubleshoot-install#verify-your-path" target="_blank" rel="noopener noreferrer">安装路径</a></td>
+<td>能打印版本号</td>
+</tr>
+<tr>
+<td>反复登录、401</td>
+<td>核对授权的是哪个账户，按<a href="https://code.claude.com/docs/zh-CN/troubleshoot-install#login-and-authentication" target="_blank" rel="noopener noreferrer">登录排查</a>重新授权</td>
+<td><code>/status</code> 显示预期账号，短问答成功</td>
+</tr>
+<tr>
+<td>403 或模型不可选</td>
+<td>核对<a href="https://www.anthropic.com/legal/supported-regions" target="_blank" rel="noopener noreferrer">地区资格</a>、团队席位与<a href="https://code.claude.com/docs/zh-CN/errors#authentication-errors" target="_blank" rel="noopener noreferrer">模型权限</a></td>
+<td>管理员确认对应授权，允许的模型能响应</td>
+</tr>
+<tr>
+<td>429 或用量上限</td>
+<td>读清提示里的恢复时间或请求速率，查<a href="https://code.claude.com/docs/zh-CN/errors#usage-limits" target="_blank" rel="noopener noreferrer">限制说明</a></td>
+<td>等待指定窗口后重试一次</td>
+</tr>
+<tr>
+<td>529、5xx</td>
+<td>先查<a href="https://status.claude.com/" target="_blank" rel="noopener noreferrer">服务事件</a>，看<a href="https://code.claude.com/docs/zh-CN/errors#server-errors" target="_blank" rel="noopener noreferrer">服务端错误说明</a></td>
+<td>事件结束后同一个简短请求能完成</td>
+</tr>
+<tr>
+<td>被拒付或账单不符</td>
+<td>先到原购买渠道确认订单是否存在，再查<a href="https://support.claude.com/en/articles/9402418-why-was-my-card-declined" target="_blank" rel="noopener noreferrer">拒付说明</a>或<a href="https://support.claude.com/en/articles/8325618-paid-plan-billing-faqs" target="_blank" rel="noopener noreferrer">账单帮助</a></td>
+<td>核对订单、金额和订阅状态，避免重复付款</td>
+</tr>
+</tbody>
+</table>
+</div><p>如果程序可以启动但设置异常，在会话里运行 <a href="https://code.claude.com/docs/zh-CN/commands" target="_blank" rel="noopener noreferrer"><code>/doctor</code></a> 查看诊断结果。先读清修复项再决定是否应用。不要一上来清空配置目录，里面可能有自己的规则和项目记录。</p>
+<h3 id="help-2">如果页面明确说账号或组织被停用<a href="#help-2" class="anchor" aria-label="链接到如果页面明确说账号或组织被停用">#</a></h3>
+<ol>
+<li>打开<a href="https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals" target="_blank" rel="noopener noreferrer">官方警告与申诉页</a>。个人账号用受影响的账号登录，选择 <strong>Submit an appeal</strong>。组织受限时，按页面提示查找对应组织的 <strong>Request a review</strong>。普通登录故障走<a href="https://support.claude.com/en/articles/9015913-how-to-get-support" target="_blank" rel="noopener noreferrer">帮助中心</a>。</li>
+<li>写下发生时间和时区、使用入口、收到的原始提示、能否复现。只提交与你实际经历相符的内容。截图先遮住无关的个人信息、令牌、付款资料和客户内容。</li>
+<li>记录工单编号，有补充就在同一条工单回复。申诉结果由服务方决定。需要保留已有对话时，先查看申诉页里的数据导出说明。</li>
+</ol>
+<figure><button type="button" class="zoom" aria-label="放大图片 官方申诉页面的 Submit an appeal 按钮和登录提示"><img alt="官方申诉页面的 Submit an appeal 按钮和登录提示" src="assets/appeals.png" width="1150" height="244" loading="lazy" decoding="async"></button><figcaption><span>图 11　<a href="https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals" target="_blank" rel="noopener noreferrer">申诉入口</a> · 表单需要登录。只在官方页面填写账户信息。</span></figcaption>
+</figure>
+<div class="codeblock"><div class="legend">填写模板<button class="copy" type="button">复制</button></div><pre><code class="language-text">发生时间和时区　[按真实情况填写]
+使用入口和版本　[网页、扩展或终端版本]
+出现问题前的操作　[具体做了什么]
+原始提示　[去掉敏感信息后粘贴]
+已做的检查　[状态页结果、账号或团队权限核对结果]
+希望协助确认　[一个明确问题]
+</code></pre>
+</div><p class="check"><strong>过关标准</strong>　你已经确定下一步由谁处理，是在本机修复、等服务恢复、找管理员，还是联系官方支持。</p></section><section id="routes" aria-labelledby="head-routes"><h2 id="head-routes"><span class="index">07</span>八种环境的上手步骤</h2>
+<p>如果刚才的练习在 Mac 上跑通了，可以先用 <strong>03 本机</strong>。只有当你遇到具体问题，再换其中一环。比如代码放在 Linux 服务器上，用 VS Code 编辑，模型调用由公司网关统一结算，这就是 04、06 和 08 一起用。</p>
+<h3 id="routes-1">01 Docker 开发容器<a href="#routes-1" class="anchor" aria-label="链接到01 Docker 开发容器">#</a></h3>
+<p>同一份代码在你和同事的电脑上跑出不同结果，先把依赖固定下来。</p>
+<ol>
+<li>按 <a href="https://code.visualstudio.com/docs/devcontainers/tutorial" target="_blank" rel="noopener noreferrer">VS Code 容器教程</a> 装好 Docker 和 Dev Containers 扩展。打开可信项目，将 <a href="https://code.claude.com/docs/zh-CN/devcontainer" target="_blank" rel="noopener noreferrer">Claude Code 官方配置</a> 中的 <code>features</code> 合并到 <code>.devcontainer/devcontainer.json</code>。没有这个文件时，复制完整示例。</li>
+<li>按 <code>⌘⇧P</code>，首次选择 <code>Dev Containers: Reopen in Container</code>，已在容器中则选 <code>Dev Containers: Rebuild Container</code>。</li>
+</ol>
+<figure><button type="button" class="zoom" aria-label="放大图片 VS Code 远程菜单中的容器操作列表"><img alt="VS Code 远程菜单中的容器操作列表" src="assets/container.png" width="1094" height="644" loading="lazy" decoding="async"></button><figcaption><span>图 12　<a href="https://code.visualstudio.com/docs/devcontainers/tutorial" target="_blank" rel="noopener noreferrer">Dev Containers 菜单示例</a> · 已有项目配置时选重新打开，图中的 New Dev Container 用来新建环境。</span></figcaption>
+</figure>
+<p><strong>验收</strong>　在新终端运行 <code>claude --version</code> 和项目的测试命令。容器能直接改动挂载的项目文件，检查差异后再提交，别把宿主机密钥目录一起挂进去。</p>
+<h3 id="routes-2">02 macOS 虚拟机<a href="#routes-2" class="anchor" aria-label="链接到02 macOS 虚拟机">#</a></h3>
+<p>想知道新用户第一次安装你的 Mac 应用会遇到什么，可以用一套干净的系统复现。</p>
+<ol>
+<li>在 Apple 芯片 Mac 上打开 <a href="https://kb.parallels.com/en/125561" target="_blank" rel="noopener noreferrer">Parallels 控制中心</a>，点右上角加号，继续到「免费系统（Free Systems）」，选择下载 macOS。</li>
+<li>在虚拟机内新建用户，按 <a href="https://code.claude.com/docs/zh-CN/quickstart" target="_blank" rel="noopener noreferrer">快速入门</a> 安装工具，只复制练习项目。</li>
+</ol>
+<p><strong>验收</strong>　在虚拟机里运行 <code>sw_vers</code>，记下系统版本，再完整走一次安装。自动下载通常匹配宿主系统，测旧版前要先核对兼容性。</p>
+<h3 id="routes-3">03 原生 Mac 终端<a href="#routes-3" class="anchor" aria-label="链接到03 原生 Mac 终端">#</a></h3>
+<p>只想改一篇文档或修一个小问题，先用本机。</p>
+<ol>
+<li>按 <a href="https://code.claude.com/docs/zh-CN/quickstart" target="_blank" rel="noopener noreferrer">官方安装步骤</a> 完成安装，打开项目目录，执行 <code>pwd</code> 核对路径。</li>
+<li>运行 <code>claude</code>，发出「只读 index.html，解释展开与收起分别触发什么，不要修改文件。」</li>
+</ol>
+<p><strong>验收</strong>　对照原文检查回答。若项目已用 Git 管理，在另一个终端运行 <code>git status --short</code>，与操作前比较，应当没有新增改动。</p>
+<h3 id="routes-4">04 远程 Linux<a href="#routes-4" class="anchor" aria-label="链接到04 远程 Linux">#</a></h3>
+<p>构建耗时长，或测试必须在 Linux 上执行，可以让远端承担编译和测试。</p>
+<ol>
+<li>按 <a href="https://code.visualstudio.com/docs/remote/ssh" target="_blank" rel="noopener noreferrer">Remote - SSH 教程</a> 连接获授权的主机。在 VS Code 命令面板选 <code>Remote-SSH: Connect to Host...</code>，打开远端项目目录。</li>
+<li>在远端窗口的新终端运行 <code>hostname</code> 和 <code>pwd</code>，确认主机、目录都对，再按 <a href="https://code.claude.com/docs/zh-CN/quickstart" target="_blank" rel="noopener noreferrer">Linux 安装说明</a> 启动 Claude Code。</li>
+</ol>
+<figure><button type="button" class="zoom" aria-label="放大图片 VS Code 的远程主机选择框"><img alt="VS Code 的远程主机选择框" src="assets/remote.png" width="1045" height="218" loading="lazy" decoding="async"></button><figcaption><span>图 13　<a href="https://code.visualstudio.com/docs/remote/ssh" target="_blank" rel="noopener noreferrer">Remote SSH 示例</a> · 在这里选择管理员提供的主机。图中的用户名和地址是示例。</span></figcaption>
+</figure>
+<p><strong>验收</strong>　在远端跑一条测试，核对报告生成位置。长任务交给项目的持续集成服务，别依赖笔记本一直连着。</p>
+<h3 id="routes-5">05 用云平台接入模型<a href="#routes-5" class="anchor" aria-label="链接到05 用云平台接入模型">#</a></h3>
+<p>公司已经在 AWS 管理模型权限和预算，可以让本机调用 Amazon Bedrock。</p>
+<ol>
+<li>请管理员进入 <a href="https://console.aws.amazon.com/bedrock/" target="_blank" rel="noopener noreferrer">Bedrock 控制台</a>，打开「Model catalog」，确认模型访问权限、可用区域和用途登记。</li>
+<li>按 <a href="https://code.claude.com/docs/zh-CN/amazon-bedrock" target="_blank" rel="noopener noreferrer">Bedrock 登录向导</a> 选择第三方平台和 Amazon Bedrock，使用公司批准的 AWS 身份。已登录其他方式时，先确认是否要更改当前用户配置。需要时在会话中完整输入 <code>/setup-bedrock</code> 打开向导。</li>
+</ol>
+<p><strong>验收</strong>　向导能列出批准的模型，并且简短问题能得到回复。模型调用计入云账户，构建仍在运行终端的机器上。</p>
+<h3 id="routes-6">06 在 VS Code 里看改动<a href="#routes-6" class="anchor" aria-label="链接到06 在 VS Code 里看改动">#</a></h3>
+<ol>
+<li>用 <a href="https://code.claude.com/docs/zh-CN/vs-code" target="_blank" rel="noopener noreferrer">Anthropic 官方扩展</a> 时，从命令面板打开 <code>Claude Code</code>，按提示登录，再打开一个练习文件。</li>
+<li>如果你已用 Copilot，先看 <a href="https://code.visualstudio.com/docs/agents/run/agent-harnesses#_claude" target="_blank" rel="noopener noreferrer">VS Code 的会话和模型说明</a>。在 Copilot 会话中选 Claude 模型，仍由 Copilot 管理会话。要使用 Claude Agent SDK，打开新聊天，在 Session Target 选择 Claude，再在模型列表里选 Copilot 提供的模型。入口可用性取决于版本和组织策略。查看模型所属的提供方，确认用量记在哪个账户。</li>
+</ol>
+<p><strong>验收</strong>　让它只改一行标题，打开差异视图。确认文件名、旧标题和新标题，练习一次接受或拒绝。</p>
+<h3 id="routes-7">07 远程 Mac<a href="#routes-7" class="anchor" aria-label="链接到07 远程 Mac">#</a></h3>
+<p>需要在另一台 Mac 上跑 Xcode 构建时，可以从笔记本连过去。</p>
+<ol>
+<li>在同一可信网络的目标 Mac 上，按 <a href="https://support.apple.com/zh-cn/guide/mac-help/mh11848/mac" target="_blank" rel="noopener noreferrer">Apple 的共享说明</a> 打开「系统设置 → 通用 → 共享 → 屏幕共享」，只允许指定用户。</li>
+<li>在笔记本打开「屏幕共享」，点 <a href="https://support.apple.com/zh-cn/guide/mac-help/mh14066/mac" target="_blank" rel="noopener noreferrer">新建连接</a>，输入目标主机名。连上后，在远程桌面打开项目。</li>
+</ol>
+<p><strong>验收</strong>　在远端终端运行 <code>hostname</code> 和 <code>xcodebuild -version</code>，确认构建机和工具链。先跑一个测试，检查产物保存在远端哪个目录。</p>
+<h3 id="routes-8">08 团队统一网关<a href="#routes-8" class="anchor" aria-label="链接到08 团队统一网关">#</a></h3>
+<p>团队需要按项目控制预算、限制可用模型时，先询问管理员是否已下发配置。</p>
+<ol>
+<li>按 <a href="https://code.claude.com/docs/zh-CN/llm-gateway-connect" target="_blank" rel="noopener noreferrer">网关接入说明</a> 启动 <code>claude</code>，若出现组织登录页，使用公司账户登录。</li>
+<li>输入 <code>/status</code>，核对 <code>Anthropic base URL</code> 和认证方式。若仍显示个人登录，先找管理员确认，暂不发送公司资料。</li>
+</ol>
+<p><strong>验收</strong>　发一句「只回复 OK」，确认收到回复，再请管理员核对这次调用是否记到了正确项目。不要把凭证写进仓库。</p></section><section id="comparison" aria-labelledby="head-comparison"><h2 id="head-comparison"><span class="index">08</span>八种方案横评</h2>
+<div class="matrix" role="region" aria-label="08八种方案横评" tabindex="0"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>优先解决的问题</th>
+<th>额外代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01 容器</td>
+<td>多人依赖不一致</td>
+<td>构建镜像、维护配置</td>
+</tr>
+<tr>
+<td>02 虚拟机</td>
+<td>复现全新 macOS 安装</td>
+<td>授权、内存和磁盘</td>
+</tr>
+<tr>
+<td>03 本机</td>
+<td>快速上手</td>
+<td>自己管理依赖</td>
+</tr>
+<tr>
+<td>04 远程 Linux</td>
+<td>构建占满本机</td>
+<td>主机、网络和运维</td>
+</tr>
+<tr>
+<td>05 云平台</td>
+<td>统一模型权限和账单</td>
+<td>云用量与权限审批</td>
+</tr>
+<tr>
+<td>06 编辑器</td>
+<td>逐行审阅差异</td>
+<td>核对模型入口和额度</td>
+</tr>
+<tr>
+<td>07 远程 Mac</td>
+<td>使用指定苹果工具链</td>
+<td>硬件、维护和在线时间</td>
+</tr>
+<tr>
+<td>08 网关</td>
+<td>按团队管理调用</td>
+<td>网关维护与用量核对</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>两个例子</strong>　两个人改同一个网站，只有一台机器测试失败，优先试 01，把运行时版本写进项目配置。做 iOS 应用，手边的笔记本装不了目标版本的 Xcode，优先找一台兼容的 Mac 用 07，租 Linux 服务器解决不了这个问题。</p>
+<h3 id="comparison-1">把环境成本算进来<a href="#comparison-1" class="anchor" aria-label="链接到把环境成本算进来">#</a></h3>
+<p>先记一周真实数据。月现金支出包括订阅、另计的模型费用、主机、存储和流量。首年一次性购置的设备还要单独记录。比较方案时，把每月维护小时数乘以自己的小时成本，再加到现金支出上。订阅已包含的用量不要重复计费。</p>
+<p>举个假设的例子。两条路线的模型费用相同。一台远程主机每月 15 美元，另有 3 美元存储和 1 小时维护。你的时间按每小时 20 美元计，这条路线每月多花的综合成本是 38 美元。每月能省下两小时等待才值得进一步试。先用同一份任务做对比，重试时间也要算进去。</p>
+<p><strong>建议从一个小改动开始。</strong> 能在本机把「查看改写」修好、说明原因、核对费用并保留结果，就有了一条可以继续用的工作流程。等具体瓶颈出现，再换对应的那一环。</p>
+<hr>
+<p>截图采集于 2026 年 12 月 25 日。图 03、08 来自本教程自带的练习。其余图片截自图注所链的公开网页或官方界面示例，保留了操作相关区域。不同版本的界面、价格与可用服务可能变化。文中的示例账单与审批画面不代表个人实测消费。</p>
+<p><a href="#access">回到第一步</a> · <a href="https://alex-build.top/" target="_blank" rel="noopener noreferrer">作者主页</a> · <a href="https://github.com/liaowu-alex/claude-stable-usage-guide/issues" target="_blank" rel="noopener noreferrer">报告错误或补充步骤</a></p></section></article>
+</div></main>
+<footer class="shell bottom"><a href="https://alex-build.top/">Alex’s Studio</a><a href="#top">回到顶部 ↑</a></footer>
+<dialog id="viewer" aria-labelledby="caption"><div class="lighthead"><span id="caption"></span><button type="button" aria-label="关闭图片">×</button></div><img alt=""></dialog>
+
+<script>
+const q=(selector,parent=document)=>parent.querySelector(selector);
+const all=selector=>Array.from(document.querySelectorAll(selector));
+const menu=q('#chapters'),side=q('aside'),items=all('nav a'),parts=all('article section'),viewer=q('dialog');
+function toggle(open){side.classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open));menu.textContent=open?'关闭 ×':'目录 ☰'}
+menu.addEventListener('click',()=>toggle(!side.classList.contains('open')));
+document.addEventListener('click',e=>{if(e.target!==menu&&side.classList.contains('open'))toggle(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&side.classList.contains('open')){toggle(false);menu.focus()}});
+function track(){
+ const total=Math.max(1,document.documentElement.scrollHeight-innerHeight);
+ q('#rail').style.width=Math.min(100,100*scrollY/total)+'%';
+ const active=scrollY>total-3?parts.length-1:Math.max(0,parts.filter(s=>s.getBoundingClientRect().top<innerHeight*.28).length-1);
+ items.forEach((x,i)=>{if(i===active)x.setAttribute('aria-current','location');else x.removeAttribute('aria-current')});
+}
+addEventListener('scroll',track,{passive:true});addEventListener('resize',track);addEventListener('load',track);track();
+all('.zoom').forEach(b=>b.addEventListener('click',()=>{
+ const img=q('img',b),large=q('img',viewer);
+ large.src=img.src;large.alt=img.alt;q('#caption').textContent=img.alt;
+ viewer.classList.remove('large');viewer.showModal();viewer.scrollTo(0,0);
+}));
+q('img',viewer).onclick=()=>viewer.classList.toggle('large');
+q('button',viewer).onclick=()=>viewer.close();
+viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.close()});
+all('.copy').forEach(btn=>btn.addEventListener('click',async()=>{
+ const code=q('code',btn.closest('.codeblock'));
+ try{await navigator.clipboard.writeText(code.textContent.trimEnd());btn.textContent='已复制'}
+ catch{const range=document.createRange();range.selectNodeContents(code);const s=getSelection();s.removeAllRanges();s.addRange(range);btn.textContent='已选中，请复制'}
+ setTimeout(()=>btn.textContent='复制',2100);
+}));
+</script>
+</body></html>

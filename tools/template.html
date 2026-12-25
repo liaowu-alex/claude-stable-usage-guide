@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude 稳定使用指南 · Alex’s Studio</title>
+<meta name="description" content="以一个能亲手修好的网页为例。选好 Claude 入口、安装与登录、审阅修改、核对用量、定位故障，再比较八种工作环境。">
+<meta name="theme-color" content="#faf8f1">
+<link rel="icon" href="assets/route.svg" type="image/svg+xml">
+<style>
+:root{--paper:#faf8f1;--ink:#183e36;--copy:#2b3834;--muted:#5d6d66;--orange:#b94621;--line:#dcded2;--mint:#e7eee5;--mono:"SFMono-Regular",Consolas,monospace;--serif:Georgia,"Songti SC","Noto Serif CJK SC","STSong",serif}
+*{box-sizing:border-box}html{scroll-padding-top:96px}body{margin:0;background:var(--paper);color:var(--copy);font:17px/1.94 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+::selection{background:#ffdbb7;color:#11372f}button,a{touch-action:manipulation}button{font:inherit;color:inherit;cursor:pointer}a{color:#096750;text-decoration-thickness:1px;text-underline-offset:.24em;text-decoration-color:#87ac9f}a:hover{color:var(--orange);text-decoration-color:currentColor}
+:focus-visible{outline:3px solid #cb592a;outline-offset:4px}
+.shell{width:min(1180px,90%);margin:auto}
+.mast{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--line);z-index:4}
+.bar,.identity,.menu,.repo,.links,.legend,.toc-title,.bottom,.lighthead{display:flex;align-items:center;justify-content:space-between}
+.bar{height:71px}.bar a,.links a,nav a,.bottom a{text-decoration:none}.identity{gap:12px;font:700 23px var(--serif);color:var(--ink);letter-spacing:-.04em}
+.logo{width:34px;height:34px;color:var(--orange)}.menu{gap:29px;font-weight:530;font-size:14px}.menu a{color:var(--ink)}.menu a:hover{color:var(--orange)}.repo{gap:7px}.repo svg{width:18px}
+#rail{position:absolute;left:0;bottom:-1px;height:2px;background:var(--orange);width:0}
+.hero{display:grid;grid-template-columns:1.07fr 1fr;align-items:center;gap:20px;padding:43px 0 46px;border-bottom:1px solid #b8c6bb}
+.kicker,.toc-title,.stamp{font:600 12px/1.6 var(--mono);color:var(--orange);letter-spacing:.13em}.kicker{display:flex;align-items:center;gap:12px}.kicker:before{content:"";display:inline-block;width:32px;height:2px;background:currentColor}
+h1,h2,h3{color:var(--ink);text-wrap:pretty}
+h1{font:700 clamp(40px,4.2vw,62px)/1.25 var(--serif);letter-spacing:-.045em;margin:17px 0 16px}
+.hero p{font-size:17px;color:#435851;max-width:32em;margin:0;line-height:1.9}.links{justify-content:flex-start;gap:24px;margin-top:24px;flex-wrap:wrap;font-size:15px;font-weight:600}
+.links a:first-child{display:flex;gap:22px;align-items:center;background:var(--ink);color:#fffdf3;padding:10px 22px;border-radius:6px}
+.links a:first-child:hover{background:#265e52}.links a:last-child{color:var(--ink);border-bottom:1px solid #97aaa0}
+.art{width:100%;display:block}.art svg{width:100%;display:block;max-height:350px}
+.layout{display:grid;grid-template-columns:244px minmax(0,780px);gap:clamp(42px,6.5vw,100px);padding:52px 0 74px;align-items:start}
+aside{position:sticky;top:105px;max-height:calc(100vh - 118px);overflow:auto;padding-right:14px}
+.toc-title{padding:4px 5px 15px;color:var(--muted);font-size:13px;border-bottom:1px solid var(--line);margin:0 0 14px}
+.toc-title small{font-size:12px;font-weight:400;letter-spacing:0}nav{display:grid;gap:4px}nav a{display:flex;align-items:center;gap:16px;line-height:1.4;color:#4e605a;font-size:15px;padding:11px 13px;border-radius:5px}
+nav a span{font:13px var(--mono);color:#657770}
+nav a[aria-current],nav a:hover{color:var(--ink);background:#e5ebdf;font-weight:600}nav a[aria-current] span{color:#ae421e}
+.meta{font:13px/1.85 system-ui;color:var(--muted);margin:21px 4px 0;border-top:1px solid var(--line);padding:17px 4px 0}
+#chapters{display:none;background:transparent;border:1px solid #bcc8bb;padding:4px 11px;border-radius:5px}
+article{min-width:0}section+section{border-top:1px solid #c9d1c5;margin-top:64px;padding-top:55px}
+h2{font:700 clamp(27px,2.55vw,36px)/1.36 var(--serif);letter-spacing:-.025em;display:flex;align-items:baseline;gap:15px;margin:0 0 27px}
+.index{font:italic 26px/1.1 Georgia;color:var(--orange);letter-spacing:0}
+h3{font-size:21px;letter-spacing:.01em;line-height:1.6;margin:37px 0 14px}
+section>h3:nth-child(2){margin-top:0}
+.anchor{color:var(--orange);text-decoration:none;font:normal 16px var(--mono);padding-inline:9px;opacity:0}
+h3:hover .anchor,.anchor:focus{opacity:1}
+p{margin:14px 0 18px}strong{color:#1d4239;font-weight:650}
+ol,ul{margin:18px 0;padding-left:1.65em}li{margin-bottom:12px;padding-left:.32em}li::marker{font:bold .92em var(--mono);color:var(--orange)}
+blockquote,.check{margin:26px 0;border-left:3px solid #c36137;background:#f4eee3;padding:17px 21px;font-size:16px}
+blockquote p{margin:0}.check{border-color:#54826e;background:var(--mint)}
+figure{margin:28px 0 33px;min-width:0}.zoom{position:relative;display:block;width:100%;padding:0;text-align:left;background:#fff;border:1px solid var(--line);border-radius:9px;overflow:hidden;cursor:zoom-in}
+.zoom:after{content:'⤢';font:20px/30px system-ui;position:absolute;right:8px;top:8px;text-align:center;width:30px;background:#fffef4ec;color:var(--ink);border-radius:6px;box-shadow:0 1px 5px #17281f1a}
+.zoom img{width:100%;height:auto;display:block}
+figcaption{font-size:13.5px;line-height:1.8;color:var(--muted);margin:10px 2px 0}
+code{font: .88em/1.6 var(--mono);color:#8a391f;background:#f2e9dc;border-radius:4px;padding:2px 5px;overflow-wrap:anywhere}
+.codeblock{background:#16352f;border-radius:9px;color:#f9f5e5;margin:20px 0 25px;overflow:hidden}
+.legend{height:43px;border-bottom:1px solid #ffffff26;font-size:13px;letter-spacing:.04em;color:#cedcd4;padding:0 17px}
+.copy{font-size:13px;line-height:1.6;padding:2px 9px;border-radius:5px;background:#295047;border:1px solid #54756d;color:white}.copy:hover{background:#356255}
+pre{font:15px/1.83 var(--mono);margin:0;padding:16px 19px 20px;white-space:pre-wrap;overflow-wrap:anywhere}
+pre code{font:inherit;background:none;color:inherit;padding:0;border-radius:0}
+.matrix{border:1px solid #ced5c9;border-radius:8px;overflow:auto;margin:22px 0}
+table{border-spacing:0;width:100%;text-align:left;font-size:15px;line-height:1.72;background:#fffef8}
+th,td{padding:13px 16px;vertical-align:top}th{font-weight:650;color:var(--ink);background:#e5ebdf}td{border-top:1px solid #e1e3d9}td:first-child{font-weight:600;width:25%}tr:nth-child(even) td{background:#f5f5ed}
+hr{border:0;border-top:1px solid var(--line);margin:37px 0 23px}hr~p{color:var(--muted);font-size:14px}
+.bottom{font:15px/1.6 var(--serif);border-top:1px solid var(--line);color:var(--muted);padding:24px 0 40px}
+dialog{padding:0;max-width:min(96vw,1780px);max-height:96dvh;overflow:auto;border:0;border-radius:9px;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:#10251fe0}.lighthead{font-size:14px;gap:16px;position:sticky;top:0;padding:12px;background:var(--paper);line-height:1.4}
+.lighthead button{font:22px/1 system-ui;border:0;background:none;padding:7px}dialog img{display:block;max-width:100%;height:auto;cursor:zoom-in}
+dialog.large img{max-width:none;cursor:zoom-out}#feedback{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);color:#fff;background:#123e32;padding:8px 18px;border-radius:6px;font-size:14px;z-index:9}
+@media(max-width:1000px){.layout{grid-template-columns:205px minmax(0,1fr);gap:36px}.hero p{font-size:16px}.menu{gap:19px}aside{padding-right:0}}
+@media(max-width:800px){.bar{height:60px}.menu>a:not(.repo),.repo span{display:none}#chapters{display:block}.layout{display:block;padding:34px 0}.identity{font-size:20px}.logo{width:28px;height:28px}
+aside{display:none;position:fixed;top:61px;left:0;right:0;max-height:calc(100dvh - 66px);width:100%;z-index:3;padding:18px 5% 23px;background:var(--paper);border-bottom:1px solid #c5d1c8;box-shadow:0 24px 28px #123e321c}aside.open{display:block}
+.meta{display:none}.hero{gap:8px;padding:36px 0 28px;grid-template-columns:1fr}.art svg{margin:auto;max-width:460px;max-height:215px}.art{margin-top:10px}.hero p{max-width:38em}.links{margin-top:20px}
+body{font-size:16px}.index{font-size:22px}section+section{margin-top:42px;padding-top:36px}.anchor{display:none}h3{font-size:19px;margin:30px 0 11px}html{scroll-padding-top:78px}h2{gap:12px;margin-bottom:20px}table{font-size:14px}th,td{padding:11px 12px}}
+@media(max-width:550px){.shell{width:89%}.menu{gap:14px}.links{gap:18px;font-size:14px}.links a:first-child{gap:14px;padding:9px 16px}
+h1{font-size:clamp(30px,8.25vw,44px);margin:13px 0}.kicker{font-size:11px}.hero{padding:28px 0 17px}
+.art svg{max-height:184px}.layout{padding-top:28px}.toc-title{padding-bottom:8px}nav a{padding:9px 11px}
+h2{font-size:24px}body{line-height:1.85}pre{font-size:13.5px;padding:15px}blockquote,.check{font-size:15px;padding:13px 15px}figcaption{font-size:13px}
+table{min-width:0;font-size:13px}th,td{padding:10px 8px}td:first-child{width:24%}th:nth-child(2){width:34%}.zoom:after{font-size:16px;line-height:23px;width:23px}}
+@media print{.mast,aside,.links,.copy,.anchor,.zoom:after,.bottom{display:none}body{font-size:11pt;background:white}.layout,.hero{display:block;padding:12px 0}.shell{width:100%}.art{display:none}.matrix{overflow:visible}.codeblock,pre code,.legend{background:#eee;color:black}figure,pre,tr,.check,h2,h3{break-inside:avoid}h2,h3{break-after:avoid}section+section{margin-top:16px;padding-top:20px}figure img{max-height:45vh;object-fit:contain}a{color:#164338}}
+</style>
+</head>
+<body id="top">
+<header class="mast"><div class="shell bar">
+<a class="identity" href="#top"><svg viewBox="0 0 36 36" class="logo" fill="none" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" fill="currentColor"/><path d="M6 27L19 7 26 27M9 22L30 14" stroke="#fff9ec" stroke-width="2.6" stroke-linejoin="round"/><circle cx="26" cy="8" r="2.1" fill="#fff9ec"/></svg>Alex’s Studio</a>
+<div class="menu"><a href="#lab">动手练习</a><a href="#help">遇到问题</a><a href="#comparison">方案对比</a><a class="repo" aria-label="GitHub 代码仓库" href="https://github.com/liaowu-alex/claude-stable-usage-guide"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21v-4.1C4 18 4 15 2.5 14M16 21v-4.1c0-1.3-.4-1.9-1-2.6 3.2-.4 6-1.6 6-6 0-1.4-.5-2.5-1.5-3.4.2-.8.4-2.3-.2-3.5-1.6 0-3.3 1-4.3 1.7a15 15 0 0 0-6 0C8 2.4 6.3 1.4 4.7 1.4c-.6 1.2-.4 2.7-.2 3.5C3.5 5.8 3 6.9 3 8.3c0 4.4 2.8 5.6 6 6-.6.7-1 1.3-1 2.6"/></svg><span>GitHub ↗</span></a><button id="chapters" aria-controls="sidebar" aria-expanded="false">目录 ☰</button></div>
+</div><div id="rail"></div></header>
+<main class="shell">
+<div class="hero">
+<div><div class="kicker">实作手册 &nbsp; / &nbsp; 2026.12</div>
+<h1>Claude 稳定使用指南</h1>
+<p>初次使用 Claude Code，不用急着买服务器。跟着截图修好一个失灵的按钮，学会看账单、处理故障，再比较八种工作环境。</p>
+<div class="links"><a href="#access">开始阅读 <span>↓</span></a><a href="lab/reader.zip" download="reader.zip">下载练习文件 ↘</a></div></div>
+<div class="art"><!-- artwork --></div>
+</div>
+<div class="layout">
+<aside id="sidebar"><div class="toc-title">阅读目录 <small>08 章</small></div>
+<nav aria-label="章节"><!-- toc --></nav>
+<p class="meta">作者 &nbsp; <a href="https://alex-build.top/">Alex</a><br>更新于 2026 年 12 月 25 日<br>独立教程 · 以 macOS 为例</p></aside>
+<article><!-- body --></article>
+</div></main>
+<footer class="shell bottom"><a href="https://alex-build.top/">Alex’s Studio</a><a href="#top">回到顶部 ↑</a></footer>
+<dialog id="viewer" aria-labelledby="caption"><div class="lighthead"><span id="caption"></span><button type="button" aria-label="关闭图片">×</button></div><img alt=""></dialog>
+
+<script>
+const q=(selector,parent=document)=>parent.querySelector(selector);
+const all=selector=>Array.from(document.querySelectorAll(selector));
+const menu=q('#chapters'),side=q('aside'),items=all('nav a'),parts=all('article section'),viewer=q('dialog');
+function toggle(open){side.classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open));menu.textContent=open?'关闭 ×':'目录 ☰'}
+menu.addEventListener('click',()=>toggle(!side.classList.contains('open')));
+document.addEventListener('click',e=>{if(e.target!==menu&&side.classList.contains('open'))toggle(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&side.classList.contains('open')){toggle(false);menu.focus()}});
+function track(){
+ const total=Math.max(1,document.documentElement.scrollHeight-innerHeight);
+ q('#rail').style.width=Math.min(100,100*scrollY/total)+'%';
+ const active=scrollY>total-3?parts.length-1:Math.max(0,parts.filter(s=>s.getBoundingClientRect().top<innerHeight*.28).length-1);
+ items.forEach((x,i)=>{if(i===active)x.setAttribute('aria-current','location');else x.removeAttribute('aria-current')});
+}
+addEventListener('scroll',track,{passive:true});addEventListener('resize',track);addEventListener('load',track);track();
+all('.zoom').forEach(b=>b.addEventListener('click',()=>{
+ const img=q('img',b),large=q('img',viewer);
+ large.src=img.src;large.alt=img.alt;q('#caption').textContent=img.alt;
+ viewer.classList.remove('large');viewer.showModal();viewer.scrollTo(0,0);
+}));
+q('img',viewer).onclick=()=>viewer.classList.toggle('large');
+q('button',viewer).onclick=()=>viewer.close();
+viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.close()});
+all('.copy').forEach(btn=>btn.addEventListener('click',async()=>{
+ const code=q('code',btn.closest('.codeblock'));
+ try{await navigator.clipboard.writeText(code.textContent.trimEnd());btn.textContent='已复制'}
+ catch{const range=document.createRange();range.selectNodeContents(code);const s=getSelection();s.removeAllRanges();s.addRange(range);btn.textContent='已选中，请复制'}
+ setTimeout(()=>btn.textContent='复制',2100);
+}));
+</script>
+</body></html>

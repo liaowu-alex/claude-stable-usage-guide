@@ -1,281 +1,368 @@
-# 2026 年底 Claude 稳用不封号终极指南：从本机双容器硬隔离到北美真家宽，八大方案全拆解与优缺点横评
+# Claude 稳定使用指南
 
-> **阅读前说明**：截至 2026 年底，没有任何一套方案能拍着胸脯保证“100% 永不封号”。2026 年 11 月 12 日，Anthropic 正式生效了新版 [Supported Regions Policy（支持地区政策）](https://www.anthropic.com/supported-countries)，风控模型持续收紧。本文不贩卖焦虑，也不承诺玄学保命，而是将目前社区最硬核的两条技术路线——**本地硬隔离派（以开源双容器 / 虚拟机热插拔方案为代表）** 与 **海外环境迁移派（从静态住宅 IP 到海外 VPS 再到北美真家宽）**——彻底打通，按逻辑顺序整理成一篇普通开发者和 macOS 重度用户都能看懂、用得上的完整避坑与选型地图。
+**[打开图文教程](https://liaowu-alex.github.io/claude-stable-usage-guide/) · [下载练习文件](https://liaowu-alex.github.io/claude-stable-usage-guide/lab/reader.zip) · [直接看八种方案横评](#comparison)**
 
-前阵子在 X 上有一条很扎心的对比：
-- **Threads 繁中区聊 Claude**：Claude Code、Skills、MCP、Hooks、多 Agent 协作；
-- **X 简中区聊 Claude**：封号、KYC、退款、养号、IP、防封、又封号……
+第一次用 Claude Code，要先买服务器吗？如果你在支持地区、有可用账号，手边的电脑通常就够了。先让它修好一个点了没反应的按钮，再决定是否要为云主机、第二台 Mac 或团队网关付钱。
 
-相信深度用过 Claude 的人，大概率都见过那封让人血压飙升的邮件：`suspicious signals associated with your account` / `Organization disabled`。
+这篇教程以 macOS 为例，提供 VS Code 和终端两条路径。遇到登录失败、额度用完或账号受限，可以直接去看[按现象排错](#help)。只想用网页聊天的读者，读完第一节就能开始。
 
-骂归骂，到了 2026 年底，无论是日常写工程代码的 Claude Code，还是 Opus 系列在复杂架构设计与长上下文工作流里的表现，依然很难找到 100% 的平替。与其盲目花冤枉钱买“包永久不封”的成品号或被各种代部署割韭菜，不如先把底层的风控账算清楚，再根据自己的预算、硬件和习惯，挑一条最适合自己的长期稳用路线。
+作者 [Alex](https://alex-build.top/) · 2026 年 12 月 25 日更新 · 独立教程
+
+[01 使用资格与账单](#access) · [02 准备练习](#lab) · [03 安装与登录](#setup) · [04 修改与验收](#fix) · [05 用量与备份](#keep) · [06 排错与申诉](#help) · [07 八种环境实操](#routes) · [08 方案横评](#comparison)
+
+<a id="access"></a>
+
+## 01　确认使用资格和账单
+
+### 先看地区，再选服务
+
+打开 [Anthropic 支持地区政策](https://www.anthropic.com/legal/supported-regions)。向下找到列表，按 `⌘F` 搜索所在地的英文名。团队还要核对公司的注册地、总部及控股或控制关系。个人出差时也要按实际所在地判断。
+
+![在 Anthropic 支持地区政策页找到生效日期和版本记录](docs/assets/regions.png)
+
+*图 01　[支持地区政策](https://www.anthropic.com/legal/supported-regions) · 左下看生效日期，右下看历史版本，地区名单在正文。*
+
+截至本次核对，中国大陆未列在支持名单中。政策也覆盖通过云平台或授权经销商提供的 Claude 模型。换一台远程电脑不会改变使用资格。条件不符时，请停在注册或付费之前，仍可[下载本地练习](#lab)，用编辑器手动完成，不需要账号。
+
+> **有关「不封号」的说法**　没有哪种部署能保证账号永不受限。原文中关于设备打分、指定时区、支付卡段和固定养号天数的说法缺乏可验证的依据。这一版把官方条件、实际可测试的步骤和个人选型建议分开。
+
+### 把第一笔费用弄清楚
+
+| 要完成的事 | 点哪里 | 开始前看什么 |
+| --- | --- | --- |
+| 在网页写作、问答 | [登录 Claude](https://claude.ai/) | 有可用的聊天权限就可以先试，不用安装开发工具 |
+| 个人改代码、文档 | [个人套餐](https://claude.com/pricing) | 看套餐是否包含 Claude Code，核对付款周期与本次应付总额 |
+| 由公司统一提供账号 | [团队登录说明](https://code.claude.com/docs/zh-CN/authentication#set-up-team-authentication) | 确认分配了席位和工具权限，选对组织 |
+| 按调用量付款 | [开发者 Console](https://platform.claude.com/) | 确认组织、余额和预算。个人聊天订阅与 API 分开计费 |
+
+![Claude 价格页面的 Individual、Team & Enterprise、API 标签和套餐周期](docs/assets/plans.png)
+
+*图 02　[官方价格页](https://claude.com/pricing) · 先切换上方的计费类别。个人套餐里的按月折算价，可能对应一整年预付。价格以实际结账页为准。*
+
+若有网页访问资格，先登录，再在[新对话](https://claude.ai/new)里输入「把『我们稍后会通知你』改成一句更具体的通知。时间未知，别编一个时间」。看到答复后，再检查它有没有捏造日期。这只验证聊天入口，不能证明你已开通 Claude Code。
+
+**过关标准**　你能说清楚这次使用的是哪个账号、哪个组织，以及费用记在哪里。不确定就先查[账单常见问题](https://support.claude.com/en/articles/8325618-paid-plan-billing-faqs)。
+
+<a id="lab"></a>
+
+## 02　拿到一份能动手的练习
+
+我们要修的是短篇试读页《雨停之前》。读者点「查看改写」，地址末尾变成了 `#rewrite`，页面却看不到第二段文字。这个问题不需要服务器、数据库或任何密钥。
+
+1. [在线打开有问题的页面](https://liaowu-alex.github.io/claude-stable-usage-guide/lab/start/)，点一下「查看改写」。先记下你看到的现象。
+2. [下载练习包](https://liaowu-alex.github.io/claude-stable-usage-guide/lab/reader.zip)，双击解压。打开 `reader` 文件夹，只会看到一个 `index.html`。想先读代码可以看[原始文件](docs/lab/start/index.html)。
+3. 双击本地 `index.html`，确认地址以 `file:` 开头。之后都刷新这个本地页面。改动不会自动出现在前面的在线示例里。
+4. 留好压缩包，想重来时解压到新目录。只给工具打开 `reader`，不用让它读取整个「下载」文件夹。
+
+![修复前，短篇下方只有查看改写按钮](docs/assets/before.png)
+
+*图 03　[练习页实拍](https://liaowu-alex.github.io/claude-stable-usage-guide/lab/start/#rewrite) · 正常复现故障时，点击后仍只有一段原文。*
+
+**过关标准**　能在本地稳定复现，并且知道要改哪一个文件。已装好 Claude Code 可以[直接开始修复](#fix)，没有账号也可以走同一节的手动路线。
+
+<a id="setup"></a>
+
+## 03　选一个入口安装和登录
+
+习惯鼠标和图形界面，选 A。习惯在终端里工作，选 B。**两条路线任选一条**，最后都打开刚才的 `reader` 文件夹。
+
+### A　用 VS Code 看着它改
+
+1. [下载 VS Code](https://code.visualstudio.com/download)，打开应用。按 `⌘⇧X` 搜索 `Claude Code`，或在 [官方扩展页](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code) 点 **Install**。确认发布者为 Anthropic。扩展可以独立使用，无须另装终端版。
+
+![扩展商店的 Claude Code for VS Code、Anthropic 发布者和绿色 Install 按钮](docs/assets/marketplace.png)
+
+*图 04　[扩展商店](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code) · Free 指扩展可以免费安装，模型用量按所选账户计算。*
+
+2. 在「文件 → 打开文件夹」选 `reader`。点开 `index.html`，再点编辑器右上角的橙色图标。没看到入口就按 `⌘⇧P` 搜索 `Claude Code`，参考[打开侧栏的几种方式](https://code.claude.com/docs/zh-CN/vs-code-guide#other-ways-to-open-claude-code)。
+3. 按[登录说明](https://code.claude.com/docs/zh-CN/vs-code#sign-in-and-check-usage)选订阅、Console 或组织指定入口，在浏览器核对账号并授权，回到编辑器。若已登录，先核对当前组织。
+4. 点输入框底部的模式名，选择 **Manual** 手动审批。组织可能限制了可选模式，按团队规则操作。现在去[修按钮](#fix)。
+
+![官方示例中间为文件，右侧为 Claude Code 面板，下方是输入区和权限模式](docs/assets/workspace.png)
+
+*图 05　[Claude Code 扩展示例](https://code.claude.com/docs/zh-CN/vs-code-guide) · 看右下角输入区，图中显示 Auto。本练习先手动切到 Manual。*
+
+### B　从 Mac 终端开始
+
+1. 对照[系统要求](https://code.claude.com/docs/zh-CN/setup#system-requirements)。按 `⌘空格` 搜索「终端」，打开后先运行下面这一行。有版本号就跳到第 3 步。第一次用命令行可读[终端入门](https://code.claude.com/docs/zh-CN/terminal-guide)。
+
+```bash
+claude --version
+```
+
+2. 若从未安装，先在[官方安装页](https://code.claude.com/docs/zh-CN/quickstart#step-1-install-claude-code)核对地址。下面是官方原生安装命令，会下载并执行安装脚本。安装结束后**新开一个终端窗口**，再运行 `claude --version`。已有其他安装方式时先查[安装冲突](https://code.claude.com/docs/zh-CN/troubleshoot-install#check-for-conflicting-installations)，不要叠装。
+
+```bash
+curl -fsSL https://claude.ai/install.sh | bash
+```
+
+![官方安装说明的不同系统标签和 macOS 命令](docs/assets/install.png)
+
+*图 06　[官方快速入门](https://code.claude.com/docs/zh-CN/quickstart#step-1-install-claude-code) · Mac 用 macOS 那一行。Windows 用户请按官方页面的 PowerShell 或 CMD 分支操作。*
+
+3. 在终端输入 `cd` 加一个空格，把 Finder 里的 `reader` 文件夹直接拖进终端，回车。依次执行下列命令。第一条的结尾应是 `/reader`，第二条应该列出 `index.html`。
+
+```bash
+pwd
+ls
+```
+
+4. 在这个目录启动[手动审批模式](https://code.claude.com/docs/zh-CN/permission-modes#available-modes)。它会在多数修改前询问，仍要核对当前目录和操作内容。
+
+```bash
+claude --permission-mode default
+```
+
+5. 跟随[首次登录](https://code.claude.com/docs/zh-CN/authentication#log-in-to-claude-code)在浏览器授权，看到成功提示后回终端按回车。已有有效登录时可能跳过这一步。若出现 API 密钥选择，先确认本次要使用哪张账单。
+6. 在 **Claude 的输入框**里输入 `/status` 看模型和账号。以 `/` 开头的[会话命令](https://code.claude.com/docs/zh-CN/commands)要在 Claude 里输入。`pwd` 和 `ls` 才是在普通终端里运行的命令。
+
+**过关标准**　打开的是练习文件夹，Claude 能收到下一节的第一条消息。没有账号或不方便授权，也可以直接走手动路线。
+
+<a id="fix"></a>
+
+## 04　只改一行，再亲手验收
+
+### 第一次只让它找原因
+
+在编辑器的 Claude 面板或终端会话里发这段话。先看它有没有找到两个具体的标识符。[官方首次提问示例](https://code.claude.com/docs/zh-CN/quickstart#step-3-ask-your-first-question)
+
+```text
+只读 index.html，不要改文件，也不要运行命令。
+我点「查看改写」，地址变了，页面却没有多出文字。
+请指出链接指向哪里，改写段落实际叫什么，解释两者如何关联。
+```
+
+预期会定位到 `href="#rewrite"` 和 `id="revision"`。浏览器用井号后面的文字找对应元素。这里名字没对上，显示改写段落的 [CSS :target 规则](https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Selectors/:target) 就不会生效。
+
+### 第二次给出最小修改范围
+
+```text
+只改「查看改写」链接的 href，让它指向现有的改写段落。
+保留段落 id、收起链接、原文和样式。不要新增文件、安装依赖或提交代码。
+完成后列出唯一变化的一行，等我手动验收。
+```
+
+在[编辑确认窗口](https://code.claude.com/docs/zh-CN/vs-code-guide#review-and-undo-edits)看文件名和红绿两行。下面就是本题的完整差异。只接受这一次修改。如果它还想重写 CSS 或新增脚本，选择拒绝，说明只允许改链接。
+
+```diff
+-  <a href="#rewrite">查看改写 ↓</a>
++  <a href="#revision">查看改写 ↓</a>
+```
+
+![VS Code 差异预览和右下角 Yes、No 的单次审批提示](docs/assets/review.png)
+
+*图 07　[官方审批界面示例](https://code.claude.com/docs/zh-CN/vs-code-guide#review-and-undo-edits) · 图中示范的是 Python。你的文件应为 index.html。选择前保持预览打开，不要提前保存。*
+
+**手动路线**　没有 Claude 账号时，用 VS Code 打开 `index.html`，搜索 `href="#rewrite"`，把这一处改成 `href="#revision"` 并保存。不要把示例里的加减号复制进文件。
+
+### 最后做一次来回测试
+
+1. 返回本地页面，刷新后点「查看改写」。地址末尾变成 `#revision`，出现第二段，开头为「末班车拐过街角」。
+2. 点「收起改写」，第二段隐藏。再展开一次，确认按钮仍然有效。
+3. 原文和标题应该与最初一致。比对[修好后的页面](https://liaowu-alex.github.io/claude-stable-usage-guide/lab/answer/#revision)或[答案源码](docs/lab/answer/index.html)。如果你看到的始终是旧页面，检查地址是否仍是在线示例，或打开了另一份副本。
+
+![修好后原文下方出现带橙色边线的改写段落，并可收起](docs/assets/after.png)
+
+*图 08　[修复结果实拍](https://liaowu-alex.github.io/claude-stable-usage-guide/lab/answer/#revision) · 新段落出现、按钮改成「收起改写」，原文仍在。*
+
+**过关标准**　展开、收起、再展开都成功。能说清是哪一行解决了问题，才把同样的工作方式带到自己的项目里。
+
+<a id="keep"></a>
+
+## 05　看懂用量，留好下一次的起点
+
+### 找到这次练习的账单
+
+刚才做了两轮对话。趁项目还小，看一次消耗，以后才知道长任务多用了多少。
+
+1. 终端版在会话里输入 `/usage`。先看使用的模型，再看 Session 的用量或套餐使用进度。扩展用户从[账户和用量](https://code.claude.com/docs/zh-CN/vs-code#sign-in-and-check-usage)进入。界面随版本和接入方式变化。
+2. 订阅用户登录后到[个人用量页](https://claude.ai/settings/usage)核对剩余额度和重置时间，检查是否开启另外收费的用量。API 用户在 [Console](https://platform.claude.com/) 核对当前组织的 Usage 和 Billing。使用公司云平台时以公司账单为准。
+3. 一次只试一项调整。例如下次把「看看整个仓库」改成「只读 index.html，找出按钮目标」，用同一模型、相似任务比较[输入和输出用量](https://code.claude.com/docs/zh-CN/costs#reduce-token-usage)。
+
+![官方会话用量示例显示估算费用、耗时和分模型用量](docs/assets/usage.png)
+
+*图 09　[官方用量示例](https://code.claude.com/docs/zh-CN/costs#track-your-costs) · 图中金额是文档示例。Estimated cost 是估算值，不能直接当成月订阅之外的扣款。*
+
+### 遇到中断，先确认文件状态
+
+假设 Claude 已经开始改文件，你的电脑突然断网。恢复连接后不用立刻重发原来的要求。先在编辑器里搜一次 `href="#revision"`，然后按下面三种情况处理。
+
+- **已经改好**　按[页面验收](#fix)再做一次展开与收起，避免让它重复编辑。
+- **还没修改**　在同一项目目录运行 [`claude --continue`](https://code.claude.com/docs/zh-CN/cli-reference)，核对恢复的确实是刚才的任务，再继续。如果原会话不可用，把下面四行交给新会话。
+- **改到一半**　先把当前文件另存到练习目录之外，再对照[答案源码](docs/lab/answer/index.html)找多改或漏改的行。只想撤销本次试验时，重新解压练习包，不要覆盖真实项目。
+
+### 给下一次会话留一张交接单
+
+把下面四行保存在自己的项目笔记里。新开会话，把它交给另一个人读，也应该能复现问题。
+
+```text
+目标　让试读页可以展开和收起改写。
+限制　只改 index.html 的查看链接，原文与排版保留。
+已做　链接目标已改为 #revision，和现有段落 id 一致。
+验收　桌面端展开、收起、再展开通过。手机端还需验证。
+```
+
+换到真实项目时，把长期适用的测试方法和改动边界放进 [CLAUDE.md](https://code.claude.com/docs/zh-CN/memory)，临时进展写在任务记录里。如果项目已有 Git 仓库，先用 [git status](https://git-scm.com/docs/git-status) 看文件列表，再用 [git diff](https://git-scm.com/docs/git-diff) 对照未暂存的改动。新文件内容不会自动出现在这份差异里，也要单独打开检查。确认没有凭证和用户数据后，再按团队流程备份。
+
+**过关标准**　即使关掉聊天窗口，你仍能找到修改过的文件、验收方法和用量记录。
+
+<a id="help"></a>
+
+## 06　按现象排错和申诉
+
+遇到错误，先抄下原文和发生时间。版本、账户权限、服务故障和付款分别检查，每次只改一个条件。
+
+### 先判断要不要等
+
+打开 [Claude 服务状态](https://status.claude.com/)，展开与你使用的服务对应的项目，核对异常时间。如果正在处理故障，先把已完成的文件保存好，等恢复后再试一条小请求。状态页全绿时仍可能有个人账号或配置问题。
+
+![Claude 服务状态页的总状态和各模型可用性历史](docs/assets/service.png)
+
+*图 10　[服务状态页](https://status.claude.com/) · 这是截图时的状态，判断当前故障请打开实时页面。*
+
+| 看到的提示 | 先做哪一步 | 怎么判断恢复 |
+| --- | --- | --- |
+| `command not found` | 新开终端运行 `claude --version`，再看[安装路径](https://code.claude.com/docs/zh-CN/troubleshoot-install#verify-your-path) | 能打印版本号 |
+| 反复登录、401 | 核对授权的是哪个账户，按[登录排查](https://code.claude.com/docs/zh-CN/troubleshoot-install#login-and-authentication)重新授权 | `/status` 显示预期账号，短问答成功 |
+| 403 或模型不可选 | 核对[地区资格](https://www.anthropic.com/legal/supported-regions)、团队席位与[模型权限](https://code.claude.com/docs/zh-CN/errors#authentication-errors) | 管理员确认对应授权，允许的模型能响应 |
+| 429 或用量上限 | 读清提示里的恢复时间或请求速率，查[限制说明](https://code.claude.com/docs/zh-CN/errors#usage-limits) | 等待指定窗口后重试一次 |
+| 529、5xx | 先查[服务事件](https://status.claude.com/)，看[服务端错误说明](https://code.claude.com/docs/zh-CN/errors#server-errors) | 事件结束后同一个简短请求能完成 |
+| 被拒付或账单不符 | 先到原购买渠道确认订单是否存在，再查[拒付说明](https://support.claude.com/en/articles/9402418-why-was-my-card-declined)或[账单帮助](https://support.claude.com/en/articles/8325618-paid-plan-billing-faqs) | 核对订单、金额和订阅状态，避免重复付款 |
+
+如果程序可以启动但设置异常，在会话里运行 [`/doctor`](https://code.claude.com/docs/zh-CN/commands) 查看诊断结果。先读清修复项再决定是否应用。不要一上来清空配置目录，里面可能有自己的规则和项目记录。
+
+### 如果页面明确说账号或组织被停用
+
+1. 打开[官方警告与申诉页](https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals)。个人账号用受影响的账号登录，选择 **Submit an appeal**。组织受限时，按页面提示查找对应组织的 **Request a review**。普通登录故障走[帮助中心](https://support.claude.com/en/articles/9015913-how-to-get-support)。
+2. 写下发生时间和时区、使用入口、收到的原始提示、能否复现。只提交与你实际经历相符的内容。截图先遮住无关的个人信息、令牌、付款资料和客户内容。
+3. 记录工单编号，有补充就在同一条工单回复。申诉结果由服务方决定。需要保留已有对话时，先查看申诉页里的数据导出说明。
+
+![官方申诉页面的 Submit an appeal 按钮和登录提示](docs/assets/appeals.png)
+
+*图 11　[申诉入口](https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals) · 表单需要登录。只在官方页面填写账户信息。*
+
+```text
+发生时间和时区　[按真实情况填写]
+使用入口和版本　[网页、扩展或终端版本]
+出现问题前的操作　[具体做了什么]
+原始提示　[去掉敏感信息后粘贴]
+已做的检查　[状态页结果、账号或团队权限核对结果]
+希望协助确认　[一个明确问题]
+```
+
+**过关标准**　你已经确定下一步由谁处理，是在本机修复、等服务恢复、找管理员，还是联系官方支持。
+
+<a id="routes"></a>
+
+## 07　八种环境的上手步骤
+
+如果刚才的练习在 Mac 上跑通了，可以先用 **03 本机**。只有当你遇到具体问题，再换其中一环。比如代码放在 Linux 服务器上，用 VS Code 编辑，模型调用由公司网关统一结算，这就是 04、06 和 08 一起用。
+
+### 01 Docker 开发容器
+
+同一份代码在你和同事的电脑上跑出不同结果，先把依赖固定下来。
+
+1. 按 [VS Code 容器教程](https://code.visualstudio.com/docs/devcontainers/tutorial) 装好 Docker 和 Dev Containers 扩展。打开可信项目，将 [Claude Code 官方配置](https://code.claude.com/docs/zh-CN/devcontainer) 中的 `features` 合并到 `.devcontainer/devcontainer.json`。没有这个文件时，复制完整示例。
+2. 按 `⌘⇧P`，首次选择 `Dev Containers: Reopen in Container`，已在容器中则选 `Dev Containers: Rebuild Container`。
+
+![VS Code 远程菜单中的容器操作列表](docs/assets/container.png)
+
+*图 12　[Dev Containers 菜单示例](https://code.visualstudio.com/docs/devcontainers/tutorial) · 已有项目配置时选重新打开，图中的 New Dev Container 用来新建环境。*
+
+**验收**　在新终端运行 `claude --version` 和项目的测试命令。容器能直接改动挂载的项目文件，检查差异后再提交，别把宿主机密钥目录一起挂进去。
+
+### 02 macOS 虚拟机
+
+想知道新用户第一次安装你的 Mac 应用会遇到什么，可以用一套干净的系统复现。
+
+1. 在 Apple 芯片 Mac 上打开 [Parallels 控制中心](https://kb.parallels.com/en/125561)，点右上角加号，继续到「免费系统（Free Systems）」，选择下载 macOS。
+2. 在虚拟机内新建用户，按 [快速入门](https://code.claude.com/docs/zh-CN/quickstart) 安装工具，只复制练习项目。
+
+**验收**　在虚拟机里运行 `sw_vers`，记下系统版本，再完整走一次安装。自动下载通常匹配宿主系统，测旧版前要先核对兼容性。
+
+### 03 原生 Mac 终端
+
+只想改一篇文档或修一个小问题，先用本机。
+
+1. 按 [官方安装步骤](https://code.claude.com/docs/zh-CN/quickstart) 完成安装，打开项目目录，执行 `pwd` 核对路径。
+2. 运行 `claude`，发出「只读 index.html，解释展开与收起分别触发什么，不要修改文件。」
+
+**验收**　对照原文检查回答。若项目已用 Git 管理，在另一个终端运行 `git status --short`，与操作前比较，应当没有新增改动。
+
+### 04 远程 Linux
+
+构建耗时长，或测试必须在 Linux 上执行，可以让远端承担编译和测试。
+
+1. 按 [Remote - SSH 教程](https://code.visualstudio.com/docs/remote/ssh) 连接获授权的主机。在 VS Code 命令面板选 `Remote-SSH: Connect to Host...`，打开远端项目目录。
+2. 在远端窗口的新终端运行 `hostname` 和 `pwd`，确认主机、目录都对，再按 [Linux 安装说明](https://code.claude.com/docs/zh-CN/quickstart) 启动 Claude Code。
+
+![VS Code 的远程主机选择框](docs/assets/remote.png)
+
+*图 13　[Remote SSH 示例](https://code.visualstudio.com/docs/remote/ssh) · 在这里选择管理员提供的主机。图中的用户名和地址是示例。*
+
+**验收**　在远端跑一条测试，核对报告生成位置。长任务交给项目的持续集成服务，别依赖笔记本一直连着。
+
+### 05 用云平台接入模型
+
+公司已经在 AWS 管理模型权限和预算，可以让本机调用 Amazon Bedrock。
+
+1. 请管理员进入 [Bedrock 控制台](https://console.aws.amazon.com/bedrock/)，打开「Model catalog」，确认模型访问权限、可用区域和用途登记。
+2. 按 [Bedrock 登录向导](https://code.claude.com/docs/zh-CN/amazon-bedrock) 选择第三方平台和 Amazon Bedrock，使用公司批准的 AWS 身份。已登录其他方式时，先确认是否要更改当前用户配置。需要时在会话中完整输入 `/setup-bedrock` 打开向导。
+
+**验收**　向导能列出批准的模型，并且简短问题能得到回复。模型调用计入云账户，构建仍在运行终端的机器上。
+
+### 06 在 VS Code 里看改动
+
+1. 用 [Anthropic 官方扩展](https://code.claude.com/docs/zh-CN/vs-code) 时，从命令面板打开 `Claude Code`，按提示登录，再打开一个练习文件。
+2. 如果你已用 Copilot，先看 [VS Code 的会话和模型说明](https://code.visualstudio.com/docs/agents/run/agent-harnesses#_claude)。在 Copilot 会话中选 Claude 模型，仍由 Copilot 管理会话。要使用 Claude Agent SDK，打开新聊天，在 Session Target 选择 Claude，再在模型列表里选 Copilot 提供的模型。入口可用性取决于版本和组织策略。查看模型所属的提供方，确认用量记在哪个账户。
+
+**验收**　让它只改一行标题，打开差异视图。确认文件名、旧标题和新标题，练习一次接受或拒绝。
+
+### 07 远程 Mac
+
+需要在另一台 Mac 上跑 Xcode 构建时，可以从笔记本连过去。
+
+1. 在同一可信网络的目标 Mac 上，按 [Apple 的共享说明](https://support.apple.com/zh-cn/guide/mac-help/mh11848/mac) 打开「系统设置 → 通用 → 共享 → 屏幕共享」，只允许指定用户。
+2. 在笔记本打开「屏幕共享」，点 [新建连接](https://support.apple.com/zh-cn/guide/mac-help/mh14066/mac)，输入目标主机名。连上后，在远程桌面打开项目。
+
+**验收**　在远端终端运行 `hostname` 和 `xcodebuild -version`，确认构建机和工具链。先跑一个测试，检查产物保存在远端哪个目录。
+
+### 08 团队统一网关
+
+团队需要按项目控制预算、限制可用模型时，先询问管理员是否已下发配置。
+
+1. 按 [网关接入说明](https://code.claude.com/docs/zh-CN/llm-gateway-connect) 启动 `claude`，若出现组织登录页，使用公司账户登录。
+2. 输入 `/status`，核对 `Anthropic base URL` 和认证方式。若仍显示个人登录，先找管理员确认，暂不发送公司资料。
+
+**验收**　发一句「只回复 OK」，确认收到回复，再请管理员核对这次调用是否记到了正确项目。不要把凭证写进仓库。
+
+<a id="comparison"></a>
+
+## 08　八种方案横评
+
+| 场景 | 优先解决的问题 | 额外代价 |
+| --- | --- | --- |
+| 01 容器 | 多人依赖不一致 | 构建镜像、维护配置 |
+| 02 虚拟机 | 复现全新 macOS 安装 | 授权、内存和磁盘 |
+| 03 本机 | 快速上手 | 自己管理依赖 |
+| 04 远程 Linux | 构建占满本机 | 主机、网络和运维 |
+| 05 云平台 | 统一模型权限和账单 | 云用量与权限审批 |
+| 06 编辑器 | 逐行审阅差异 | 核对模型入口和额度 |
+| 07 远程 Mac | 使用指定苹果工具链 | 硬件、维护和在线时间 |
+| 08 网关 | 按团队管理调用 | 网关维护与用量核对 |
+
+**两个例子**　两个人改同一个网站，只有一台机器测试失败，优先试 01，把运行时版本写进项目配置。做 iOS 应用，手边的笔记本装不了目标版本的 Xcode，优先找一台兼容的 Mac 用 07，租 Linux 服务器解决不了这个问题。
+
+### 把环境成本算进来
+
+先记一周真实数据。月现金支出包括订阅、另计的模型费用、主机、存储和流量。首年一次性购置的设备还要单独记录。比较方案时，把每月维护小时数乘以自己的小时成本，再加到现金支出上。订阅已包含的用量不要重复计费。
+
+举个假设的例子。两条路线的模型费用相同。一台远程主机每月 15 美元，另有 3 美元存储和 1 小时维护。你的时间按每小时 20 美元计，这条路线每月多花的综合成本是 38 美元。每月能省下两小时等待才值得进一步试。先用同一份任务做对比，重试时间也要算进去。
+
+**建议从一个小改动开始。** 能在本机把「查看改写」修好、说明原因、核对费用并保留结果，就有了一条可以继续用的工作流程。等具体瓶颈出现，再换对应的那一环。
 
 ---
 
-## 一、底层逻辑：2026 年底，Anthropic 到底在查什么？
+截图采集于 2026 年 12 月 25 日。图 03、08 来自本教程自带的练习。其余图片截自图注所链的公开网页或官方界面示例，保留了操作相关区域。不同版本的界面、价格与可用服务可能变化。文中的示例账单与审批画面不代表个人实测消费。
 
-很多人以为防封就是“换个干净机场节点”，结果换完照样活不过一周。复盘过去大半年的海量样本，Anthropic 的风控早已不是单纯的“封 IP”，而是一套**四维交叉打分机制**——单点异常通常不会立刻秒封，而是把账号送进风控队列，等异常分值累积到阈值后再集中清算。
-
-### 1. 本机环境与隐蔽遥测（主力机裸跑的最大死角）
-根据社区对 Claude Code 客户端的反编译与逆向分析，客户端在本机会进行多层环境探针检测：
-- **系统时区**：一旦命中 `Asia/Shanghai` 或 `Asia/Urumqi`，直接进入重点观察队列；
-- **系统代理与域名比对**：读取系统代理 URL（如 macOS 上的 `127.0.0.1:7890`），并与内置的上百个国内 AI 公司及中转服务域名名单做比对；
-- **主机名与硬件特征**：扫描 Hostname 关键词、读取设备硬件信息/Wi-Fi/蓝牙/本地配置目录（`~/.claude`、`~/.claude.json`），再把环境画像隐蔽编码进请求元数据中上报。
-
-这也是为什么很多人在主力电脑上直接裸装 Claude Desktop 或 Claude Code，即便挂了最贵的节点，依然逃不过封号。
-
-### 2. 网络出口与协议泄露
-- **IP 污染与乱跳**：万人共享的廉价机场 IP、短时间跨国切换节点；
-- **IPv6 泄露（极易忽略）**：绝大多数代理客户端默认只接管 IPv4 流量，如果系统开着 IPv6，部分底层请求会直接绕过代理，把国内真实 IP 裸露给官方；
-- **断线回落直连（Fallback to Direct）**：切 Wi-Fi、插拔网线或代理软件重启核心的瞬间，普通分流规则容易回落直连，导致真实出口在几秒内泄密。
-
-### 3. 支付身份与卡段（BIN）信誉
-通过 Stripe 收单时，Anthropic 能直接看到 `card_country`（发卡国）、`card_bin`（卡段）和 `card_issuer`（发卡行）。国内全币种卡、被刷烂的无门槛虚拟卡、生成器批量生成的假账单地址，不仅容易在付款页直接报 `Card declined`，还会连带拉低账号权重，甚至触发 Persona 实名认证（KYC）。
-
-### 4. 行为特征与新政红线
-- **高危行为**：同一台设备来回切换多个 Claude 账号；新注册的 \$20 Pro 账号突然一步跳升 \$200 Max（实测极易秒弹 KYC）；长期顶着额度上限高强度打满；高频触碰生物技术、攻防网安等敏感提示词。
-- **政策红线**：2026 年 11 月 12 日生效的新版政策明确划定了三类不支持情形——本人身处不支持地区、机构注册地/总部在不支持地区、以及由不支持地区个人或实体控股/控制的组织。
-
-### 看懂风控，就看懂了社区的三大路线分歧
-1. **本地轻量精细隔离派**：继续在主力 Mac 上原生运行，靠彻底洗净本地残留 + 独享静态住宅 IP + 严格单地区闭环 + 耐心养号过关。
-2. **本地“大脑与身体分离”硬隔离派**：用 Docker 双容器（GoldCage）或 Parallels 虚拟机把 Claude 关进一个全流量防漏、硬件指纹随机的“孤岛”当大脑，再通过 SSH 把重活发回物理 Mac 当身体，既躲过本机检测，又 100% 跑满本地算力。
-3. **环境海外迁移派**：彻底放弃在本地跟 AI 实验室玩“猫鼠游戏”，直接把运行环境搬到海外（独立 VPS / 北美真家宽物理 Mac mini），让机器、IP、时区名副其实；或者干脆放弃官号，转向大厂聚合网关 / IDE 官方订阅通道。
-
----
-
-## 二、所有直连官方号方案的共同底座（0 元必做 + 支付破局）
-
-只要你打算自己维护 Anthropic 官方账号，以下两套底座知识是无论选哪种方案都绕不开的必修课。
-
-### 底座 A：0 元环境卫生、五大隔离与“时区之争”
-
-#### 1. 本地彻底清残留（macOS 必查清单）
-如果这台 Mac 曾经裸跑过 Claude 或被封过号，再战之前必须逐项清零：
-- **弃用系统代理，全面改 TUN 模式**：终端运行 `scutil --proxy`，确保所有字段全部为 `0`（避免暴露 `127.0.0.1:7890` 等本地代理特征），让代理客户端以虚拟网卡（TUN）接管全系统流量。
-- **扫清 Shell 与工具链里的代理残留**：检查 `~/.zshrc`、`~/.bashrc`、`~/.npmrc`、`.gitconfig`，删掉历史遗留的代理配置，重启终端运行 `env | grep -i proxy`，输出必须为空。
-- **删除第三方中转变量**：如果以前接过中转站，务必删掉 `ANTHROPIC_BASE_URL`，防止官方客户端带着第三方 Host 头直连官号。
-- **删除本地凭证目录**：登录新号前删干净 `~/.claude` 和 `~/.claude.json`（更彻底的做法是新建 macOS 用户，或直接上容器/虚拟机隔离）。
-- **关闭 IPv6**：在 macOS 网络设置中将 IPv6 设为“仅本地链路”或关闭，彻底堵死 IPv6 旁路泄露。
-- **辅助工具**：不想纯手工排查的话，可以使用社区用 Rust + Tauri 开源的原生桌面工具 [CCBaga](https://github.com/liseami/CCBaga)（支持 macOS 12+ / Linux），把残留清理、独立浏览器指纹轮换、区域对齐与出口 IP 对比整合在了一起。
-
-#### 2. 必须守住的「五大隔离」原则
-- **设备隔离**：一台设备（或一个独立容器/虚拟机实例）只登一个账号，绝不来回切号。
-- **IP 隔离**：彻底告别万人共享机场节点。
-- **支付隔离**：优先选高门槛干净卡，远离低门槛共享黑卡。
-- **身份隔离**：严禁去电商平台买“代过 KYC”——一个人头绑几十个号，上游一查连坐团灭。
-- **场景隔离**：生科、渗透测试等高敏场景绝不用主力 Max 号硬刚。
-
-#### 3. 保留分歧：时区到底选“洛杉矶”、“台北”还是“新加坡”？
-社区资深玩家在时区策略上存在明确分歧，**核心铁律只有一条：严格对齐你的出口 IP 与支付地，绝不做东拼西凑的“缝合怪”！**
-- **美西派（`America/Los_Angeles` + `en_US.UTF-8`）**：最主流也最稳妥，适配美国 VPS、美西住宅 IP 与美区支付（GoldCage 容器默认锁死这一套）。
-- **台北派（`Asia/Taipei`）**：同属东八区不影响本机看时间，且台湾在 Anthropic 官方支持名单内；提出者特别劝阻不要轻易碰新加坡机房 VPS，因为新加坡聚集了大量国内大厂蒸馏盘与号商，误伤率偏高。
-- **新加坡派（`Asia/Singapore` + 英文系统）**：仅适合**全链路闭环都是新加坡**的用户（新加坡静态住宅 IP + 新加坡账单地 Gmail + 新加坡支付卡）。
-- **macOS 致命细节**：改完时区后，务必打开 macOS「系统设置 → 隐私与安全性 → 定位服务 → 系统服务」，**关掉“设置时区”**（并注意 iPhone 同步），否则 Mac 连上国内 Wi-Fi 后会被定位服务悄悄拉回上海时区，前功尽弃。
-
----
-
-### 底座 B：支付破局矩阵——搞定 `Card declined` 与 KYC 风险
-
-很多人折腾完网络，最后倒在付款页。社区实战总结出一条极值钱的经验：**付不了钱，很多时候不是卡不行，而是支付通道没走对。**
-
-以同一张**招商银行全币种 Visa 卡**为例，在不同通道的表现天差地别：
-- 网页直刷 / Safari 走 Apple Pay 订 Claude → ❌ 拒付（支付网关直接拦截大陆发卡国）
-- 绑进 Google Play，在安卓端 Claude App 内购 → ✅ 不少用户实测成功扣款
-- 通过 Apple Pay 在苹果官网买美区礼品卡 → 充进美区 Apple ID 内购 → ✅ 可用（但有附加条件）
-
-按信用等级与稳健度从低到高，目前可用的支付与配套基建分为四档：
-
-| 档位 | 具体组合 | 门槛与参考成本 | 优缺点与最新避坑提示 |
-| :--- | :--- | :--- | :--- |
-| **1. 入门零门槛** | 自注册美区 Apple ID（[account.apple.com](https://account.apple.com/)，可直接用 +86 手机注册）+ 招行外币卡 Apple Pay 买官网 \$25/\$50 礼品卡 | 几乎 \$0 门槛 | 信任度最弱（`欧美个人实体卡 > 有门槛虚拟卡 > 无门槛虚拟卡 >= 礼品卡`）。**避坑**：苹果已收紧纯余额订阅，美区 Apple ID 下通常必须同时绑卡或绑一个**美区 PayPal**（切忌往 PayPal 存余额）；近期社区反馈苹果礼品卡及绑国内全币种卡触发 KYC 的概率显著上升 |
-| **必备配套：美区固定手机号** | [eBay RedPocket 官方店](https://www.ebay.com/str/redpocketstore) 年费 eSIM 套餐（AT&T 线路） | 约 **\$30/年**（折合 \$2.5/月，远低于官网 \$45+/年、Ultra PayGo 紫卡 ~\$36/年、Tello ~\$60+/年） | 注册美区 PayPal 及过海外验证必备，远离接码平台；国内漫游收验证码免费（下单前核对最新漫游条款）；国行无 eSIM 手机可配实体写卡工具（如 xeSIM） |
-| **2. 进阶稳妥** | 港卡（肉身赴港开 **众安 ZA Bank** 拿实体 Visa，或 50 万资金达标开 **汇丰卓越 Pulse / HSBC US**）；**Wise**（护照）；**Infini**（需护照 + 近 6 个月境外地址证明，社区反馈 Lite Plus 卡段 `44821301` 成功率较高） | 中等门槛 | 稳定性明显高于礼品卡；账单地址务必填真实美国免税州（如 DE 特拉华、OR 俄勒冈），别用假地址生成器。**重要变动**：新加坡 **Starryblu** 万事达卡已于 **2026 年 11 月 26 日** 暂停大陆身份申请 |
-| **3. 终极底座** | **ITIN + Capital One 个人美卡**；或 **Stripe Atlas 美司 + Mercury 商业虚拟卡** | ITIN 代理约 **\$100**；Stripe Atlas 标准费 **\$500** | 支付信誉天花板；自带**强拒付保护（Dispute）**——社区已有真实记录，账号被封后通过 Mercury 发起交易争议，成功从 Anthropic 追回 **\$92.98** 扣款（国内卡与普通虚拟卡几乎不可能） |
-
----
-
-## 三、八大稳定使用 Claude 方案深度拆解
-
-按架构演进与预算梯度，我们将目前经过大量开发者实测的稳定方案完整梳理为八条路线（含主方案与关键变体）：
-
----
-
-### 方案 1：纯本地双容器硬隔离 + SSH 宿主机满血算力 —— **GoldCage（金丝笼）**
-*代表项目：B 站 UP 主吉豆茄 2026 年 12 月开源的 [github.com/jidouqie/goldcage](https://github.com/jidouqie/goldcage)*
-
-#### 核心设计思想
-传统做法要么在本机裸跑（快但躲不开环境检测），要么塞进完整虚拟机（干净但占 30–60GB 磁盘且浪费 Mac 芯片性能），要么一年花近万元租海外物理机。GoldCage 用 **Docker 双容器架构 + SSH 宿主机任务下发（`hostrun`）** 打破了“干净”与“性能”的二选一，实现 **“隔离大脑 + 满血宿主机身体”**。
-
-#### 关键技术架构
-1. **`net` 透明代理网关容器（`sing-box` TUN）**：
-   - 接管桌面容器的全部 TCP/UDP 出站流量，强制锁死 `/etc/resolv.conf` 经 `tun0` 走远端 DoH DNS，彻底消灭裸 DNS 和明文 `HTTP_PROXY` 环境变量。
-   - **硬断流保护（Kill-Switch）**：配置里没有 `direct` 兜底出站。一旦宿主机代理软件异常退出或切换网络重启，容器直接断网，绝不退回直连暴露真实 IP；内置 DNS 乐观缓存，代理恢复即连，改代理配置还支持 `docker kill -s HUP goldcage-net-1` 热加载不掉线。
-2. **`desktop` 降权隔离桌面容器（XFCE + Selkies WebRTC 60fps）**：
-   - 剥离了 `NET_ADMIN`、`SYS_ADMIN`、`SYS_TIME` 权限——即便容器内用 `sudo` 也无法改路由、绕过代理或篡改时钟。
-   - **随机化拟真硬件身份**：首次启动自动随机生成类似真实商用电脑的 `BOX_HOSTNAME`、DMI 硬件信息（厂商/型号/序列号/UUID）和 `machine-id`，持久化保存在设为 `external: true` 的外部数据卷中（哪怕误敲 `docker compose down -v` 也不会误删登录态和身份）。
-   - **纯英文环境锁死**：固定 `America/Los_Angeles` 与 `en_US.UTF-8`；通过 Chrome 托管策略强制预装官方 `Claude in Chrome` 扩展、锁死 `en-US` 并禁用 Google 偏好同步（防止登录 Google 账号后同步回中文）；开启 `--password-store=basic` 消除开机钥匙串弹窗。
-   - **macOS 专属体验优化**：预装 Claude Desktop + Claude Code CLI + Claude Duet + Chrome 全家桶并支持桌面一键 `Update Claude` 升级与 `box-check` 泄露自检；原生支持 macOS Retina 2x HiDPI 与 x264 4:4:4 60fps；自研轻量级 GTK 输入法模块 `keysync` 彻底修复了 WebRTC 远程桌面在 Claude 高频输出时**中文输入丢字/错字**的顽疾；浏览器把 `http://127.0.0.1:3000` 安装成独立 App 并重绑 `Cmd+W` 即可获得接近原生桌面的体验。
-3. **`hostrun` 宿主机性能直连与一机多开**：
-   - 宿主机 macOS 打开「远程登录（SSH）」，容器内跑 `box-hostrun-setup --host-user <用户名>` 即可打通免密 SSH + 宿主机 `tmux` 通道，把重型编译、测试、`ffmpeg` 硬件转码、本地推理交回物理 Mac 100% 满血跑，任务断线也不会丢；加上 `--keychain on` 还能通过 LaunchAgent 让宿主机 `tmux` 读取 macOS 钥匙串（让 `gh`、`lark-cli` 等工具免密生效）。
-   - 支持 **一机多开**（`mac/new-instance.command`）：每套实例拥有独立端口（3000、3100+）、独立数据卷、独立随机硬件身份与独立上游 SOCKS5 代理端口，可以一台 Mac 干净地同时跑多个账号。
-
-#### 资源门槛与边界限制
-- **必须自备干净的上游代理出口 IP**（如独享静态住宅 IP），并在代理软件开全局模式（规则模式会让国内域名直连）。GoldCage 解决的是“本机环境防探测 + 防漏流”，不是免费代理。
-- **硬件要求**：建议 Mac 内存 **16GB+**（镜像约 5.7GB，Docker 分配 8GB 内存、`MEM_LIMIT=6g` 动态按需占用；每多开一套建议多留 4–6GB）。
-- **三大限制**：① 开启 `hostrun` 后容器对宿主机有完整 Shell 权限，它**隔离的是环境而非安全权限**，不是防恶意代码沙箱（可用 `authorized_keys` 命令白名单收窄）；② Docker 内不支持嵌套 KVM，无法用 Claude Desktop 的 `Cowork` 功能（需用 Claude Code 替代）；③ 许可证为 `PolyForm Noncommercial 1.0.0`，**个人学习/自用免费开源，禁止任何商业用途或打包售卖代部署**。
-
----
-
-### 方案 2：Parallels macOS 虚拟机热插拔 + SSH 宿主机干活（`claude-vm-hostrun`）
-*代表项目：吉豆茄早期 MIT 开源方案 [github.com/jidouqie/claude-vm-hostrun](https://github.com/jidouqie/claude-vm-hostrun)*
-
-- **核心思路**：如果你不想用 Linux Docker 桌面，而是想要**纯血 macOS 虚拟机环境 + 随时快照回滚**，这套方案把思路抽象为 **“七条大脑与身体分离原则”**：
-  - **大脑（Parallels macOS 虚拟机）**：只放 Claude 应用、会话与各种实验，随时可回滚、重建、甚至像热插拔一样换另一台登录着不同账号的虚拟机；
-  - **身体（物理宿主机 Mac）**：保留唯一正本的项目文件、CLI 工具、登录态、Skills 库（`~/.agents/skills`）和全部算力，通过 Parallels 共享目录 + `hostrun` 路径自动换算 + `--shim` 命令转发 + `--link-skill` 符号链接 + `--keychain on` 与大脑连接。
-- **对比 GoldCage 的取舍**：
-  - **优势**：原生 macOS 体验、支持虚拟机快照一键回滚、MIT 许可证无商用限制。
-  - **短板**：传统完整 macOS 虚拟机磁盘占用动辄 **30–60GB**、内存开销远高于 Docker、Parallels Desktop 本身需付费授权；且网络隔离与环境纯净度（时区、中文输入法残留、裸 DNS/IPv6 防漏）需要手动配置，不像 GoldCage 一样出厂自带 `sing-box` Kill-Switch 硬断流；虚拟机挂起或拍快照后共享目录缓存可能短暂失效（需用自带的 `hostrun --heal` 修复）。
-
----
-
-### 方案 3：极客省钱流——本机清理 + 独享静态住宅 IP + 精细养号
-*代表路线：X 社区 `@wquguru` 0 到 1 完整路线*
-
-- **核心思路**：既不想吃 Docker/虚拟机内存，也不想花钱买 VPS，直接用最低边际成本（IP 仅约 **\$1.5/月**）在主力 Mac 上跑官方号，全靠极致的卫生纪律和耐心养号取胜。
-- **完整执行步骤**：
-  1. **买对 IP**：在 [Webshare](https://www.webshare.io/) 购买 **Static Residential（静态住宅）→ Private（最多 1–2 人独享）**，固定单一地区，选最低 250GB/月套餐即可（参考价约 \$1.5/月）。**严禁买成动态轮换（Rotating）IP**。
-  2. **配置链式固定出口**：用常规梯子做前置中转，Webshare 静态住宅 IP 作为唯一落地出口，分流 Claude、Gmail、Google Pay（Mac 用 Clash Party，iPhone 用 Shadowrocket，安卓用 FlClash，规则可直接抄开源仓库 [wquguru/one-exit](https://github.com/wquguru/one-exit)）。
-  3. **全端出口核验**：在 Mac 终端运行 `curl https://ipv4.webshare.io/` 并在所有浏览器打开该地址，确保 100% 返回你买的那条静态住宅 IP；如用安卓机养号和 Google Play 订阅，**务必拔掉国内 SIM 卡**。
-  4. **分阶段慢养号**：
-     - 干净 Gmail 登录 Free 版，只在手机 App 里用英文正常对话 **5–15 天**（底线 5 天）；
-     - 满 5 天后在 App 内只升 Pro（\$20/月），继续在 App 轻度使用 **3–5 天**；
-     - 彻底清干净 Mac 本机 `~/.claude` 后再接 Claude Code，日常用量控在 **50%–80%** 不打满，彻底稳住后再视需求逐步升级 Max 5x（\$100）或 Max 20x（\$200）。
-- **关于 Persona KYC 的实测提醒**：作者曾用大陆护照通过 `withpersona.com` 实名验证，但这绝不是免死金牌——结合 IP 与行为异常时仍可能直接拒审或封号；且原方案搭配的新加坡 Starryblu 卡已停办大陆身份，支付需改走前文底座 B 的港卡 / 虚拟卡 / 美卡替代。
-
----
-
-### 方案 4：海外 VPS + Orca + Tailscale 云端隔离（社区最推荐的综合主力）
-*代表路线：X 社区 `@app_sail` 2026 年 11 月实战版*
-
-- **核心思路**：放弃在本地假装自己是海外用户，直接租一台位于美国或日本的独立 Linux VPS，把注册、OAuth 登录、浏览器和 Claude Code **全链路搬到海外服务器**，你的 Mac 和 iPhone 只作为安全遥控器。
-- **完整执行步骤**：
-  1. **挑选不踩雷的 VPS**：
-     - 配置建议：Debian 13 系统，**8GB 内存起步**（轻量 4GB 勉强，跑 Docker 或多会话建议 16GB），时区设为机房当地（如 `America/New_York` 或 `Asia/Tokyo`）。
-     - **机房避坑红线**：避开香港机房；**严禁选阿里云国际、腾讯云海外、华为云、火山引擎海外机房**（哪怕 IP 在美国，ASN 和反查域名仍带明显中资云特征）；如担心新加坡蒸馏盘误伤，优先选美国或日本。
-     - **主流主机商参考**：追求性价比与干净反查域名可选老牌独立商 **Hostinger**；追求国内晚高峰 SSH 不卡顿、Orca 远程画面不掉帧可选 **搬瓦工（BandwagonHost）美西 CN2 GIA / CMIN2 优化线路**。
-  2. **Tailscale 私密内网 + 防火墙闭环**：VPS、Mac、iPhone 加入同一个 [Tailscale](https://tailscale.com/) 网络，VPS 上用 UFW 默认拒绝所有公网入站，仅放行 `tailscale0` 网卡（稳妥后甚至可关掉公网 22 端口，全走 Tailscale SSH）。
-  3. **VPS 跑 Orca + 开启服务端内置浏览器（灵魂一步）**：
-     - 在 VPS 上安装开源工作台 [Orca](https://github.com/stablyai/orca) 并通过 `systemd` 后台托管 `orca serve --port 6768`（绝不暴露到公网）。
-     - Mac 端 Orca 连上 VPS 后，进入 `Settings → Remote server workspaces`，将 `Where pages render` 从默认的 `This device` 改为 **`Server (streamed)`**。
-     - 直接在 Orca 的服务端内置浏览器里打开 `ipinfo.io` 核对 VPS 独享 IP，随后在里面完成 Claude 注册、登录和 Claude Code 初始化——本机网络和指纹一丁点都不沾边。
-  4. **手机联动与借道付款**：iPhone 若需 Apple Pay 订阅，临时把该 VPS 设为 Tailscale Exit Node，关掉其他代理、在 Safari 无痕窗核对 IP 后付款；日常在手机装 Orca App，合上 MacBook 也能 7×24 小时在云端跑测试、手机随时监工发指令。
-- **两个同源极客变体**：
-  - **Grok Bot 云电脑版**：白嫖 Grok Bot 自带的 16GB 美国云电脑跑 Orca + Tailscale。缺点是无 `systemd`、平台更新会重置 `/home` 以外目录，且出口是 Cloudflare 共享 IP，只适合尝鲜。
-  - **DHH 极简路由版**：直接用 Tailscale 把 Claude Code 流量路由到自己在海外家里/办公室已有的干净物理机做 Exit Node（前提是你本来就有海外实体机器）。
-
----
-
-### 方案 5：合规多模型聚合网关（如 ZenMux）—— 零折腾 / 必配 Plan B
-- **核心思路**：不自己折腾官方账号、美卡和住宅 IP，直接用大厂背景的正规聚合网关，按 Anthropic Messages 协议对接 Claude Code，开箱即用、彻底告别封号心智内耗。
-- **现状与配额真相**：
-  - 坚决远离市面上随时跑路、限速或掺假降智的“野鸡拼车/个人小中转站”。
-  - 相对稳妥的是背靠蚂蚁集团生态、聚合了 Anthropic 官方与 AWS Bedrock / Google Vertex 多重上游的 **ZenMux**，一套订阅可调 100+ 模型。
-  - **务必看清配额缩水**：早期（2026 年 2 月）测评曾称 ZenMux Ultra 月等价额度高达 \$5,024–\$6,280，但 2026 年 3 月起配额已大幅下调至约 **5–6 倍**（约等效 \$800–\$1,200/月），明显低于官号正常不封时的 20–30 倍。因此它不再是“超额薅羊毛神器”，而是**中轻度用户的省心主力**，以及所有重度官号玩家手里**最稳的防断流 Plan B**。
-  - **切回警告**：以后从任何中转/网关切回官号前，务必清空 `ANTHROPIC_BASE_URL`！
-
----
-
-### 方案 6：IDE 官方授权通道（VS Code 1.109+ + GitHub Copilot）
-*来源：X 评论区开发者 `@NoahBuilds_` 实战补充*
-
-- **核心思路**：放弃与 Anthropic 个人号风控硬刚，改走微软/GitHub 官方商业合作通道。
-- **具体方式**：从 VS Code 1.109 起，可以在 `Session Target` 中直接选择 **`Claude`**，运行的是 **Anthropic 官方原版 Agent Harness**（并非简单套壳聊天），而用量计费走你的 **GitHub Copilot 订阅**。
-- **定位**：无需逆向 API、无需海外代理、无需美卡和养号，完全没有封号风险；唯一短板是受 Copilot 高级请求额度约束，不是无限量畅刷，适合追求极致省心和合规的中轻度至中度开发场景。
-
----
-
-### 方案 7：顶配“钞能力”天花板 —— 北美真·家宽物理 Mac mini + 硬件 KVM
-*代表路线：X 社区 `@yucheng` / [MiniHaven](https://minihaven.dev)*
-
-- **核心思路**：如果海外 VPS 能拿 95 分，最后 5 分的差距就在“机房 IP（Datacenter ASN）”与“北美真实家庭宽带（Residential ISP）”的本质区别。这套方案直接把一台物理 Mac mini 放在北美普通民宅里，接入 Verizon Fios / AT&T / Comcast 等原生家宽，外挂 **GL.iNet Comet Pro 硬件级远程 KVM**（连系统重装、断网排错都能硬件接管）+ Flint 2 路由器 + UPS 不断电电源。
-- **实测效果**：IP 体检 `TRUST SCORE 100`、零代理、零数据中心特征、零 WebRTC 泄露，完整原生 macOS 生态，可顺畅叠加美卡与本地手机号。
-- **现实门槛**：托管服务参考量级约 **\$600/月**（相当于一年数万元），且房东通常**只做熟人生意**——绝不敢开放给陌生租客，怕一个人把整条家宽 IP 玩黑导致“一端一窝”。对普通人而言，如果北美有铁哥们，自己买一台二手 Mac mini + 硬件 KVM 寄过去插电托管，反而比租用便宜且可控得多。
-
----
-
-### 方案 8：高阶混合极客流 —— 本机 Harness + 美西 VPS 脱敏重写 + 美西真家宽出口
-*来源：X 评论区 `@koikedev` 实操架构*
-
-- **核心思路**：既想保留本地 Mac 的满血开发体验、不想远程敲代码，又想拥有北美真家宽的顶级 IP 信誉，甚至希望和亲朋好友安全共享额度。
-- **架构方式**：注册与开通订阅走隧道经由美西真家宽 + 美卡直开 Max（实测新号直开 Max 零 KYC）；日常使用时，Claude Code Harness 跑在本机，请求先发往自建的美西 VPS，由 VPS **抹除所有本地客户端指纹并填充美西家宽当地设备特征**，再经美西真家宽路由转发给 Claude。
-- **定位**：理论上同时拿到了“本机满血算力 + 真家宽信誉 + 无远程延迟”三项满分，但需要同时掌握代理脱敏改造能力与北美真家宽资源，属于硬核高阶玩家的定制玩法。
-
----
-
-## 四、八大方案全方位优缺点横评
-
-### 1. 核心指标对比总表
-
-| 方案 | 额外月成本（不含 Claude 订阅） | 防封稳健度 | 本机算力利用 | 折腾难度 | 移动端/多号体验 | 核心优势 | 核心短板与隐藏坑点 |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1. GoldCage 本地双容器 + hostrun** | **极低**（软件免费 + 自备 \$1.5–\$15/月 干净 IP） | ★★★★☆（本地硬隔离极强，上限看上游 IP 与支付卡） | **100%**（SSH 调宿主机原生算力） | 中等（Docker + 代理） | 支持一机多开；偏桌面端 | **低成本 + 强隔离 + 满血 Mac 算力**三者兼得；`sing-box` 断网保护 + `keysync` 修丢字 | 需 16GB+ 内存；仍需自备干净 IP；无 `Cowork`；非安全沙箱；禁商用 |
-| **2. Parallels 虚拟机热插拔** | **中低**（Parallels 授权 + 干净 IP） | ★★★★☆（原生 macOS 隔离，需手动防漏流） | **100%**（`hostrun` 调宿主机） | 中高（手动配网与同步） | 支持多 VM 换大脑；偏桌面 | 原生 macOS 界面 + 快照秒回滚 + MIT 可商用 | 吃 30–60GB 磁盘和大内存；无内置 Kill-Switch 易漏流；挂起后共享目录易断缓 |
-| **3. 本机清理 + 静态住宅 IP 养号** | **极低**（约 \$1.5/月 独享住宅 IP） | ★★★☆☆（成败全看自律与养号耐心） | **100%**（纯本机原生） | 中高（链式规则 + 养号周期长） | 严禁同机多号 | 边际成本最低，零虚拟化/容器内存开销，原生体验最顺滑 | 极易因定位回弹时区、忘清残留或代理断线翻车；新号要忍 1–2 周养号 |
-| **4. 海外 VPS + Orca + Tailscale** | **中低**（VPS 约 \$10–\$40/月） | ★★★★☆（环境物理在海外，选对非中资机房极稳） | **0%**（全吃 VPS 性能） | 中等（Linux + Tailscale + Orca） | **极佳**（手机 24h 监工） | 彻底脱离国内本机；不吃 Mac 内存；服务端浏览器闭环注册；跨端体验极爽 | 有网络延迟；VPS 属数据中心 ASN 仍有微弱被波及风险；重型构建要买大内存贵 VPS |
-| **5. 正规多模型网关（ZenMux 等）** | **免基建费**（按套餐/用量计费） | ★★★★★（无个人官号封禁风险） | **100%**（本地 CLI/IDE） | **极低**（填 Key 即用） | 极佳 | 零代理、零支付烦恼、多模型切换，**完美 Plan B** | 2026.3 起额度已缩水至约 5–6x，重度使用性价比不如官号 Max；切回官号易忘删 `BASE_URL` |
-| **6. VS Code + Copilot 官方通道** | **极低**（仅需 Copilot 订阅） | ★★★★★（大厂官方授权，零封号焦虑） | **100%**（本地 IDE） | **极低**（登录 GitHub） | 极佳 | 官方原版 Agent Harness，免代理免海外卡，彻底告别对抗 | 受 Copilot 高级请求额度限制，不适合重度无限量猛刷 |
-| **7. 北美真家宽物理 Mac mini + KVM** | **极高**（托管 ~\$600/月，或二手硬件+亲友电费） | ★★★★★（防封天花板） | **0%（本机）** / 100% 用海外真机 | 高（强依赖预算或北美熟人） | 极佳（硬件级 KVM 随时接管） | 真实原生家宽（TRUST SCORE 100）+ 完整 macOS，几乎无风控短板 | 太贵且仅限熟人圈；物理断电断网维护不便 |
-| **8. 本机 Harness + VPS 脱敏 + 家宽** | **中高**（VPS + 真家宽资源） | ★★★★☆–★★★★★（高阶定制） | **100%**（纯本机开发构建） | **极高**（需自研改包脱敏） | 可与亲友共享额度 | 同时拿满本机算力、无延迟与真家宽出口 | 极高技术与资源门槛，无现成开箱傻瓜包，长期稳定性仍需持续维护 |
-
----
-
-### 2. 四组最关键的路线正面 PK（帮你彻底想明白怎么选）
-
-#### PK 1：GoldCage 本地双容器 vs. 海外 VPS + Orca + Tailscale（最纠结的二选一）
-- **如果你是 16GB–64GB 内存的 Apple Silicon Mac 用户，且项目涉及重型本地编译、iOS/macOS 构建、本地音视频处理或大体积本地文件**：**GoldCage 完胜**。你不需要把几十 GB 代码同步到海外服务器，也不用每个月花 \$30–\$60 买高配大内存 VPS，花 10 块钱买一条静态住宅 IP 接进 GoldCage，就能 100% 榨干自己 Mac 的性能，还能一机多开。
-- **如果你的 Mac 只有 8GB/16GB 吃紧、经常出门拿手机/iPad 远程指挥 Claude 干活、或者完全不想在本地管代理软件和 Docker**：**海外 VPS + Orca 完胜**。环境物理上就在美国/日本，合上 MacBook 它照样 7×24 小时在云端帮你跑 CI 和写代码，心智负担最小。
-
-#### PK 2：GoldCage（Docker） vs. `claude-vm-hostrun`（Parallels macOS 虚拟机）
-- **日常防封与轻量化**：**GoldCage 全面领先**——镜像只占 ~5.7GB（对比 VM 的 30–60GB），内存按需占用，且自带 `sing-box` Kill-Switch 断网保护和全自动硬件身份随机化，彻底规避了虚拟机里手动配代理漏流、残留中文输入法的低级失误。
-- **必须用 macOS 原生应用 / 快照回滚 / 公司合规商用**：选 **`claude-vm-hostrun`**（MIT 开源可商用，且支持虚拟机快照一键时光倒流）。
-
-#### PK 3：本机 + 静态住宅 IP 养号 vs. GoldCage + 静态住宅 IP
-- 本质上，**把 Tier 1 的 Webshare 静态住宅 IP 喂给 GoldCage 当上游代理，就是 1+1>2 的最强低成本组合**。纯本机裸跑太考验人的记忆力和纪律性——哪天顺手切了个国内 Wi-Fi、忘关系统代理、或者开了 IPv6 就可能前功尽弃；套一层 GoldCage 相当于给本机加了一道自动化物理防呆锁。
-
-#### PK 4：折腾官方 Max 账号 vs. 直接上 ZenMux / VS Code Copilot
-- **算一笔时间账**：如果你每个月 Token 消耗量没到非 \$100/\$200 Max 不可的程度，或者你是靠写代码交付赚钱、没空折腾 IP/美卡/VPS 的忙碌开发者，**Copilot 官方通道或 ZenMux 的综合 ROI 反而更高**——虽然单位 Token 不如官号 Max 便宜，但把你从封号焦虑和环境排错里解放出来，本身就是巨大收益。
-
----
-
-## 五、五条血泪避坑红线与最终决策树
-
-### 绝对不要踩的 5 个坑
-1. **别信“聊自杀防封”的邪门偏方**：纯属谣言且极其不负责任，社区早有实测反例——刚弹完心理援助热线，账号照样秒变 `Organization disabled`。
-2. **新号切忌从 \$20 暴力跳升 \$200**：刚养没几天的 Pro 账号直接点升 Max 20x，实测大概率“喜提 KYC”，务必循序渐进。
-3. **别图便宜买阿里云国际 / 腾讯云海外机房**：ASN 和反查域名暴露得太明显，反蒸馏风控期极易被连坐误杀。
-4. **改完时区忘关 macOS 定位与 iCloud 同步**：系统悄悄切回 `Asia/Shanghai` 是无数人莫名被封的头号元凶。
-5. **远离“永久包不封”低价成品号与野鸡拼车**：成品号多为黑卡或同一个人头批量过审的共享 KYC，拼车站则随时跑路或掺假降智。
-
-### 按人群对号入座：一句话选型结论
-- **中轻度用户 / 追求彻底零折腾**：直接上 **VS Code 1.109+（Copilot 订阅跑 Claude Harness）** 或 **ZenMux 正规网关**。
-- **Mac 内存 16GB+、需要本地满血算力、追求极致性价比跑官号 Pro/Max**：首选 **GoldCage 本地双容器 + `hostrun` + 独享静态住宅 IP**（个人非商用）。
-- **Mac 内存紧张、极致极客、有强自律习惯**：走 **本机彻底清残留（CCBaga）+ Webshare 独享静态住宅 IP + 严格单地区对齐 + 耐心慢养号**。
-- **全职重度开发、希望环境彻底脱离本机、享受 7×24 手机远程监工**：首选 **海外非中资 VPS（Hostinger / 搬瓦工 CN2 GIA）+ Tailscale + Orca（开服务端浏览器）**。
-- **预算充裕的商业交付团队 / AI 工作室**：上 **北美真家宽物理 Mac mini + 硬件 KVM + 美司 Mercury 商卡**。
-
----
-
-## 六、写在最后：防封的最高境界，是不怕它封
-
-社区里有一句非常清醒的话：**“小白在研究怎么防封号，高手在研究怎么合规稳定地用工具，顶级高手研究的是——即使明天这个工具突然消失，我的整套系统依然能正常运转。”**
-
-把 IP、容器、时区、美卡折腾到 99 分，能帮你省去 90% 的折腾，但它永远不是你的护城河。搭好环境之后，顺手养成三条真正保命的工程习惯：
-1. **高频 `git push`**：代码进度随时落远端仓库，绝不把核心修改滞留在某一台远程 VPS 或容器里。
-2. **把工作流资产本地化**：将反复打磨的 `CLAUDE.md`、自定义 Skills、MCP 配置独立做 Git 版本管理——账号丢了可以重开，但积累下来的工程资产能 5 分钟无缝迁移。
-3. **永远留一条 Plan B**：主力跑官方号享受高额度，手里同时备好 ZenMux 或 Copilot 通道。哪天早上醒来真遇到极端误杀，切个配置 30 秒继续干活，账号可以失去，但你的交付能力绝不能跟着停摆。
-
----
-
-### 参考资料溯源
-1. **Anthropic 官方政策**：[Supported Regions Policy](https://www.anthropic.com/supported-countries)（2026-11-12 生效）。
-2. **相关开源工具**：[CCBaga](https://github.com/liseami/CCBaga)、[one-exit](https://github.com/wquguru/one-exit)、[Orca](https://github.com/stablyai/orca)、[Tailscale](https://tailscale.com/)、[GoldCage（金丝笼）](https://github.com/jidouqie/goldcage)、[claude-vm-hostrun](https://github.com/jidouqie/claude-vm-hostrun)。
+[回到第一步](#access) · [作者主页](https://alex-build.top/) · [报告错误或补充步骤](https://github.com/liaowu-alex/claude-stable-usage-guide/issues)
