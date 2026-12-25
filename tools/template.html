@@ -157,6 +157,12 @@ h4[id]{font-size:22px;border-top:1px solid #c8d4c4;padding-top:25px;margin-top:3
 #orca h3+h4[id]{scroll-margin-top:52px}
 #orca h4[id]+p a strong,#orca h4[id]+p strong a{color:#075d42}
 #orca figure:has(img[alt^="Claude 官方已遮挡"]){max-width:425px;margin-inline:auto}
+#orca p:has(>a:first-child[href="#pay-android"]){display:flex;gap:8px;flex-wrap:wrap;margin-block:16px 24px}
+#orca p:has(>a:first-child[href="#pay-android"]) a{padding:7px 11px;border:1px solid #c8d4c4;border-radius:6px;text-decoration:none;font:600 15px/1.65 system-ui;background:#f5faf4}
+#orca p:has(>a:first-child[href="#pay-android"]) a:hover{border-color:currentColor}
+#orca figure:has(img[alt^="App Store 账户页"]){max-width:355px;margin-inline:auto}
+#orca figure:has(img[alt^="iPhone 设置中"]),#orca figure:has(img[alt^="Google Play 中文"]){max-width:460px;margin-inline:auto}
+@media(max-width:640px){#orca p:has(>a:first-child[href="#pay-android"]){flex-direction:column}}
 #orca figure:has(img[alt^="Orca 发布页"]){max-width:625px}
 @media(max-width:950px){.shortcuts span{display:none}.shortcuts a:first-of-type{border:0}.shortcuts a{font-size:14px}}
 @media(max-width:800px){.shortcuts{gap:13px 0}.shortcuts a{flex:0 0 33.333%;font-size:13px}.shortcuts a:nth-of-type(4){border:0}.shortcuts a:after{display:none}#orca h3+h4[id]{font-size:16px;scroll-margin-top:78px}}

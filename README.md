@@ -59,7 +59,7 @@
 我会先登录 [Claude 账单页](https://claude.ai/settings/billing)，看看自己有没有可用的订阅或团队席位。**主机和模型分开结账。** 服务器开通后可以安装 Orca、传文件、预览网站，使用 Claude Code 还需要相应的模型权限。
 
 - **已经订了 Claude 或有团队席位。** 先确认包含 Claude Code、团队已开放权限。能用就直接登录，先别充值 API。
-- **第一次用。** 以 [Pro 月付](https://claude.com/pricing)标价 20 美元为例，配下面两台机器中的一台，合计每月约 56.90 或 59.99 美元，另计可能的税费和加购。先核对使用资格和付款条件，不确定时不要先买年付主机。
+- **第一次用。** 先看[所在地、发卡地和商店账号的要求](#claude-pay)。如果手头只有中国大陆发行的银行卡，别把网页刷卡算作可用方案，也先别充礼品卡。以网页 [Pro 月付](https://claude.com/pricing)标价 20 美元为例，配下面两台机器中的一台，合计每月约 56.90 或 59.99 美元，另计可能的税费和加购。手机内购按商店显示的价格算。
 - **Orca 和 Tailscale。** [Orca 桌面项目免费开源](https://github.com/stablyai/orca#license)。[Tailscale Personal](https://tailscale.com/pricing)适用于个人非商业使用。团队或商业项目需要把相应方案的费用算进去。
 
 [搬瓦工选购与支付](#buy-bwh) · [DMIT 选购与支付](#buy-dmit) · [买完如何查账](#vps-pay) · [已有机器，直接登录](#vps-login)
@@ -395,33 +395,108 @@ ls -l index.html
 
 <a id="claude-pay"></a>
 
-#### 已有订阅、第一次订阅、API 按量付费，选一条走
+#### 同一张招行 Visa，为什么网页刷不过，手机上却有人订成了？
 
-Orca 右侧已经能看到首页文件了。现在如果我输入 `claude`，该从哪个账号扣费？我会在第一次发请求前先确认这件事。以下涉及 Claude 的步骤限[本人和组织符合官方服务范围](https://www.anthropic.com/legal/supported-regions)时使用。
+[SagaSu 的 X 长文](https://x.com/sujingshen/status/2127646690446569646)（[博客版](https://www.sagasu.art/posts/claude-account-ban-prevention-guide)）引用了 [Asa 的支付经历](https://x.com/app_sail/status/2124804490977218852)。同一款招商银行全币种 Visa，网页直付和 Safari 里用 Apple Pay 订 Claude 都被拒了。安卓有人在 Google Play 付成了。苹果那边，卡上买到的其实是一张礼品卡。
 
-**已经有 Pro、Max、Ultra 或公司席位。** 先在 [Claude → Settings → Billing](https://claude.ai/settings/billing) 核对登录邮箱、套餐和工作区。有权使用 Claude Code 就直接去[安装和登录](#claude-login)。公司管理的工作区由管理员确认权限。通过手机内购的订阅，从原来的 [Apple](https://support.apple.com/zh-cn/118428) 或 [Google Play](https://play.google.com/store/account/subscriptions) 账号核对订单，不要在网页再买一遍。
+**差别在谁收钱。** [网页由 Claude 收款，手机内购由 Google Play 或 App Store 结算](https://support.claude.com/en/articles/8325618-paid-plan-billing-faqs)。三家接受的付款方式不同。下面会标明哪些是网友的个人经历，哪些是官方要求。
 
-**第一次在网页订阅。** 我会在自己的浏览器完成付款，之后只在 Orca 的远端终端做 Claude Code 授权。不要把支付资料发给 Agent。
+> **如果你人在中国大陆，先别为订 Claude 花钱办卡、充礼品卡或买主机。** 中国大陆目前不在 [Anthropic 支持地区](https://www.anthropic.com/legal/supported-regions)内。海外卡、美区 Apple 账户、商店扣款成功或海外 VPS 都不会改变使用资格。
 
-1. 用准备登录 Claude Code 的同一账号打开 [Upgrade plan](https://claude.ai/upgrade)。以 [Pro](https://support.claude.com/en/articles/8325609-how-do-i-sign-up-for-the-pro-plan) 为例，点 **Get Pro plan**，选月付或年付。示例标价是月付 20 美元，年付一次收 200 美元。需要 [Max](https://support.claude.com/en/articles/11049752-how-do-i-sign-up-for-the-max-plan) 时，在 Billing 找 **Upgrade to Max**。实际价格和税费看结账页。
-2. 按银行留档填写本人有权使用的信用卡或借记卡。核对发卡地和账单地一致，并且都受支持。确认本次扣款和下一次续费日期再点 **Subscribe**，按需完成银行的 3DS 验证。
-3. 回到 [Billing](https://claude.ai/settings/billing) 确认套餐已生效。打开 **Invoices → View**，核对账号、周期、实付金额和下次续费时间。银行弹出扣款通知后，别漏掉这一步。
+**刷国内卡会直接封号吗？** 大陆发行的卡不符合 Claude [网页直付的发卡地要求](https://support.claude.com/en/articles/9402418-why-was-my-card-declined)。`Card declined` 只能说明这笔付款被拒。官方在[停用说明](https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals)里列出了从不支持的地区创建账号等原因，没有说刷一次大陆卡就必然封号。收到停用通知时先申请复核。
+
+**本人和所在组织都符合使用条件，再选一条。** 已有订阅或公司席位，先到 [Claude 账单页](https://claude.ai/settings/billing)或原商店核对。有 Claude Code 权限就[直接去 Orca 登录](#claude-login)。
+
+[① Android · Google Play](#pay-android)  [② 海外银行卡 · 网页](#pay-web)  [③ iPhone · App Store](#pay-ios)
+
+<a id="pay-android"></a>
+
+#### ① Android　用 Google Play 订阅
+
+**还需要一张海外卡吗？** 要看你的 Play 商店接受什么。[Asa 说有群友](https://x.com/app_sail/status/2124875362693980216)用招行卡付成过。[卡兹克也写过自己的经历](https://x.com/Khazix0918/status/2105299706549096697)，他把中国发行的 Visa 绑到 Google Play 后完成订阅，发帖时新账号用了 6 天。这两个例子不能保证你的卡也能付，或下个月一定能续上。先看你自己的 **Google Play** 订单。
+
+1. **查商店地区。** 在 Play 商店点头像 → 设置 → 常规 → 账号和设备偏好设置 → 国家/地区和个人资料。[Google 要求](https://support.google.com/googleplay/answer/7431675?hl=zh-Hans)设置新地区时本人要在那里，并有当地可用的付款方式。
+2. **查能用什么付。** 回到头像 → 付款和订阅 → [付款方式](https://support.google.com/googleplay/answer/4646404?co=GENIE.Platform%3DAndroid&hl=zh-Hans)。查看本人可用的选项。手机上登了多个 Google 账号，先记住准备用来付钱的那一个。
+
+![Google Play 付款方式菜单中的 Add credit or debit card 选项](docs/assets/pay-play-method.png)
+
+*图 1.19　[Google 官方操作演示](https://support.google.com/googleplay/answer/4646404?co=GENIE.Platform%3DAndroid&hl=zh-Hans)截帧 · 图中这一项用来添加信用卡或借记卡。到这里还没订阅 Claude。*
+
+3. **在 Claude 里下单。** 从 [Google Play](https://play.google.com/store/apps/details?id=com.anthropic.claude) 打开 Anthropic 发布的 Claude，用以后在 Orca 里要用的 Claude 账号登录。展开侧栏，点底部头像或齿轮 → Settings → **Want more Claude? → Upgrade → Pro**。选月付或年付，点 **Get Pro plan**。看到 Claude Pro 卡片的版本可[直接从卡片进入](https://support.claude.com/en/articles/9612892-how-do-i-sign-up-for-claude-pro-on-claude-for-android)。
+4. **看清订单再确认。** 对照 [@suversal 提醒的多账号问题](https://x.com/suversal/status/2097245420397404529)，检查弹窗里的 Google 账号、付款方式、本次金额、币种和续费日。付完回到[订阅列表](https://play.google.com/store/account/subscriptions)找 Claude。支付失败时按 [Google 提示](https://support.google.com/googleplay/answer/1267137?hl=zh-Hans)处理。
+
+![Google Play 中文帮助页中的预算与历史记录入口](docs/assets/pay-play-orders.png)
+
+*图 1.20　[Google 订单查询说明](https://support.google.com/googleplay/answer/2850369?hl=zh-Hans) · 「预算与历史记录」查这笔钱有没有付成，「订阅」查下一次什么时候扣钱。*
+
+**续费前银行先冻结了一笔钱。** [@Xdoushu 的记录](https://x.com/Xdoushu/status/2117647131859447843)里，11 月 3 日才到期，11 月 1 日卡上已冻结 20 美元。[Google Play 可能提前暂扣预授权款项](https://support.google.com/googleplay/answer/2476088?hl=zh-Hans)。先查订单状态和银行是否正式入账，别看到冻结就再订一遍。
+
+**能扣款，账号就一定能继续用吗？** [Licoy 说自己通过 Google Play 开通了 Pro](https://x.com/licoycn/status/2120462622457999579)，但在下一次续费前收到了停用邮件。他还接入过第三方工具，单凭这条经历无法判断停用原因。
+
+已在商店看到订阅？[回到 Orca 核对账号](#pay-check)。
+
+<a id="pay-web"></a>
+
+#### ② 海外银行卡　在 Claude 网页直接订阅
+
+**有海外卡，还要核对哪两项？** 按[网页支付要求](https://support.claude.com/en/articles/9402418-why-was-my-card-declined)，发卡国家或地区、账单国家或地区都必须受支持，两者还要相符。地址要和银行留档一致。只看 Visa 或 Mastercard 标志，判断不了这张卡能否使用。网页接受信用卡和借记卡，不要求一定是美国卡。
+
+1. **选套餐。** 在自己的浏览器用准备登录 Claude Code 的账号打开 [Upgrade plan](https://claude.ai/upgrade)。以 [Pro](https://support.claude.com/en/articles/8325609-how-do-i-sign-up-for-the-pro-plan) 为例，点 **Get Pro plan**，选月付或年付。示例标价是月付 20 美元，年付一次收 200 美元。需要 [Max](https://support.claude.com/en/articles/11049752-how-do-i-sign-up-for-the-max-plan) 时，在 Billing 找 **Upgrade to Max**。
+2. **完成验证。** 填写本人有权使用的卡和真实账单地址。核对币种、税费、本次扣款和下次续费时间，再点 **Subscribe**，按发卡行要求完成验证。支付资料只填在结账页。
+3. **查发票。** 回到 [Billing](https://claude.ai/settings/billing) 确认套餐已生效。打开 **Invoices → View**，核对账号、周期和实付金额。被拒就对照发卡地、地址和银行验证结果，向发卡行查询原因。
 
 ![Claude 官方已遮挡的付款方式表单，展示姓名、国家或地区与账单地址的输入位置](docs/assets/pay-method.png)
 
-*图 1.19　[官方账单资料示例](https://support.claude.com/en/articles/8325618-paid-plan-billing-faqs#h_22c34a8a53) · 图中是修改已保存的付款方式，所以按钮叫 Update。首次订阅看 Subscribe。国家或地区按本人真实资料填写。*
+*图 1.21　[官方账单资料示例](https://support.claude.com/en/articles/8325618-paid-plan-billing-faqs#h_22c34a8a53) · 图中是修改已保存的付款方式，所以按钮叫 Update。首次订阅看 Subscribe。国家或地区按本人真实资料填写。*
 
 ![官方升级账单中旧套餐抵扣、税费、余额抵扣与实付金额](docs/assets/pay-invoice.png)
 
-*图 1.20　[官方发票示例](https://support.claude.com/en/articles/16607638-understanding-your-pro-max-or-ultra-plan-invoices#h_681c6c3327) · 这是一笔中途升级。100 美元减去 14.74 美元未使用的旧套餐，加税 6.82 美元，再抵扣 82.24 美元余额，最后应付 9.84 美元。读最后一行 Amount due。*
+*图 1.22　[官方发票示例](https://support.claude.com/en/articles/16607638-understanding-your-pro-max-or-ultra-plan-invoices#h_681c6c3327) · 这是一笔中途升级。100 美元减去 14.74 美元未使用的旧套餐，加税 6.82 美元，再抵扣 82.24 美元余额，最后应付 9.84 美元。读最后一行 Amount due。*
 
-遇到 `Card declined`，对照[官方拒付说明](https://support.claude.com/en/articles/9402418-why-was-my-card-declined)检查账单资料、发卡行验证和余额。如果已扣款但仍显示 Free，先核对收据邮箱和登录账户，再查是预授权还是已经入账。已入账仍无权益，就凭订单号联系[官方支持](https://support.claude.com/en/articles/9015913-how-to-get-support)。需要取消续费或退款时看[账单附录](#billing)。
+已在网页看到套餐？[回到 Orca 核对账号](#pay-check)。
 
-**明确要走 Console 按量付费。** 这是另一种结算选择。打开 [Claude Console → Billing](https://platform.claude.com/spending/billing)，核对组织。预付费组织由 Admin 或 Billing 角色点击 **Buy credits**，输入金额，确认后在同页核对可用余额。先看清是否启用了自动充值。签约按月开票的团队按组织约定执行。
+<a id="pay-ios"></a>
+
+#### ③ iPhone　用 App Store 订阅
+
+**原文为什么提到美区 Apple 账户？** [Asa 在另一篇 X 长文](https://x.com/app_sail/status/2011642544468434981)里写明了自己订阅 Claude 的过程。他用 Apple Pay 在苹果官网买了美区 Apple Gift Card，把金额兑到美区 Apple 账户（原 Apple ID），最后才在 Claude App 里通过 App Store 订阅。**Apple Pay 付的是礼品卡的钱，App Store 管的是 Claude 的订阅。**
+
+美区账户出现在这段经历里，是因为他买了美区礼品卡。[礼品卡不能跨区兑换](https://support.apple.com/zh-cn/108285)，中国大陆区的 Apple 账户无法兑换美区卡。其他支持地区的用户可查看[当地可用的付款方式](https://support.apple.com/zh-cn/111741)，无需为了订阅专门办美区账户。Apple 也说明[有些购买即使有余额也要登记信用卡](https://support.apple.com/zh-cn/118245)，有些订阅不能用余额支付。首次付款前先核对这些条件。
+
+1. **看商店账号。** 在 iPhone 上打开设置 → 姓名 → 媒体与购买项目，核对用于 App Store 的账号和[国家/地区](https://support.apple.com/zh-cn/118283)。回到姓名下的「[付款与配送](https://support.apple.com/zh-cn/118429)」，确认付款方式有效。已经有商店接受的付款方式，可以跳过兑换。
+
+![iPhone 设置中付款与配送和订阅两个相邻的入口](docs/assets/pay-ios-settings.png)
+
+*图 1.23　[Apple 设置示例](https://support.apple.com/zh-cn/118428)局部 · 付款前看上面一行「付款与配送」，付完看下一行「订阅」。*
+
+2. **可选，兑换同区礼品卡。** 在 App Store 点右上角头像 → [兑换代码](https://support.apple.com/zh-cn/118242)，按提示完成兑换。看到余额增加，只说明钱到了 Apple 账户。此时 Claude 仍可能是 Free。
+
+![App Store 账户页底部的兑换代码按钮](docs/assets/pay-ios-redeem.png)
+
+*图 1.24　[Apple 兑换示例](https://support.apple.com/zh-cn/118242)局部 · 中间的「兑换代码」用于已有礼品卡。左侧「充值」会发起另一笔操作。*
+
+3. **在 Claude 里确认订阅。** 在当地 App Store 找到 [Claude by Anthropic（链接为美区示例）](https://apps.apple.com/us/app/claude-by-anthropic/id6473753684)，登录准备用于 Claude Code 的账号。侧栏左下角头像或齿轮 → Settings → **Get more Claude → Upgrade → Get Pro plan**。按 [Claude 的 iOS 说明](https://support.claude.com/en/articles/9266495-how-do-i-sign-up-for-claude-pro-on-the-claude-app-for-ios)核对 App Store 确认单上的价格和周期再授权。
+4. **核对续费。** 设置 → 姓名 → [订阅](https://support.apple.com/zh-cn/118428) → Claude，查看到期或续费日。查已付款项可打开[购买记录](https://support.apple.com/zh-cn/118212)。
+
+**余额不够，下个月还会扣卡吗？** [@dingxiaopi 的续费记录](https://x.com/dingxiaopi/status/2134879321814909355)里，一笔 20 美元的 Pro 续费，先从账户余额扣了 2.01 美元，绑定的卡又扣了 17.99 美元。[Apple 的扣款顺序](https://support.apple.com/zh-cn/118244)说明，余额不足时可能继续尝试主要付款方式。想停订要去「订阅」里取消，别靠余额耗尽来停。
+
+<a id="pay-check"></a>
+
+#### 付完以后，Orca 里到底登哪个账号？
+
+我会先在 Claude App 或网页确认套餐已生效，记下 **Claude 账号和工作区**。比如用 Google 账号 A 付了钱，当时登录 Claude 用的是账号 B，那就用 A 查订单，用 B 登录 Claude Code。苹果内购也是同理。回到 [Orca 的远端终端](#claude-login)，用刚才开通权益的 [同一 Claude 账号](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan)授权，输入 `/status` 核对。订阅用户可以跳过下面的 API 充值。
+
+如果商店已显示订阅，Claude 仍显示 Free，先核对当时登录的是哪个 Claude 账号。确认已入账仍无权益，保留订单号联系[官方支持](https://support.claude.com/en/articles/9015913-how-to-get-support)。不要换个入口再付一次。[查账、取消和退款](#billing)
+
+<a id="api-billing"></a>
+
+#### 只有选择按 API 用量结算，才看这段
+
+打开 [Claude Console → Billing](https://platform.claude.com/spending/billing)，核对组织。预付费组织由 Admin 或 Billing 角色点击 **Buy credits**，输入金额，确认后在同页核对可用余额。先看清是否启用了自动充值。签约按月开票的团队按组织约定执行。
 
 ![Claude Console 官方文档的 Buy credits 操作顺序](docs/assets/pay-credits.png)
 
-*图 1.21　[官方充值说明](https://support.claude.com/en/articles/8977456-how-do-i-pay-for-my-claude-api-usage#h_577017c8b8) · 这是操作说明截图。自行购买的预付费额度和某些套餐赠送的[每月 API 额度](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans)用途不同，后者不抵扣交互式 Claude Code 会话。*
+*图 1.25　[官方充值说明](https://support.claude.com/en/articles/8977456-how-do-i-pay-for-my-claude-api-usage#h_577017c8b8) · 这是操作说明截图。自行购买的预付费额度和某些套餐赠送的[每月 API 额度](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans)用途不同，后者不抵扣交互式 Claude Code 会话。*
 
 <a id="claude-login"></a>
 
@@ -485,7 +560,7 @@ cd "$HOME/work/site-review" &&
 
 ![Orca 远端工作区的网页渲染方式选项](docs/assets/orca-rendering.png)
 
-*图 1.22　[Orca 浏览器设置](https://orca.dev/docs/browser/overview#remote-workspaces) · 切换只对新标签页生效。本文使用配对服务器，这两种模式下网页请求都经过远端，选项决定由哪台机器绘制页面。*
+*图 1.26　[Orca 浏览器设置](https://orca.dev/docs/browser/overview#remote-workspaces) · 切换只对新标签页生效。本文使用配对服务器，这两种模式下网页请求都经过远端，选项决定由哪台机器绘制页面。*
 
 为什么同一个地址放到 Mac 自带的 Safari 里可能打不开？`127.0.0.1` 指向发起访问的那台机器。在配对的 Orca 工作区里能访问 VPS 自己的预览服务，直接粘到本机 Safari 通常找的是 Mac 自己。
 
@@ -501,7 +576,7 @@ cd "$HOME/work/site-review" &&
 
 ![Orca 官方文档中的远程文件 Download 和目录 Download Folder](docs/assets/orca-download.png)
 
-*图 1.23　[Orca 下载说明](https://orca.dev/docs/editing/file-explorer#download-ssh--remote) · 找不到按钮时先确认用的是桌面版、打开的是远端文件。如果菜单里仍然没有，就用下一种办法。*
+*图 1.27　[Orca 下载说明](https://orca.dev/docs/editing/file-explorer#download-ssh--remote) · 找不到按钮时先确认用的是桌面版、打开的是远端文件。如果菜单里仍然没有，就用下一种办法。*
 
 #### 方法二，用同一个 SSH 别名取回并对比
 
@@ -552,7 +627,7 @@ orca-ide serve service status
 
 ![Orca 后台服务的安装与状态检查](docs/assets/orca-service.png)
 
-*图 1.24　[后台服务](https://orca.dev/docs/remote-servers#orca-serve-as-a-service) · 确认状态是运行中。服务日志不会显示配对链接，Linux 上命令名仍用 orca-ide。*
+*图 1.28　[后台服务](https://orca.dev/docs/remote-servers#orca-serve-as-a-service) · 确认状态是运行中。服务日志不会显示配对链接，Linux 上命令名仍用 orca-ide。*
 
 在 Mac 的 Orca 重新连接 `dev-vps`。若要新增自己的客户端，在 VPS 的窗口里用 `orca-ide pair --address "$TS_IP"` 生成新链接。若刚换过窗口，先执行 `TS_IP="$(tailscale ip -4)"`。参见[重新配对](https://orca.dev/docs/remote-servers#pair-without-restarting-the-server)和[服务参数](https://github.com/stablyai/orca/blob/main/src/cli/server/serve-service.ts#L258-L276)。
 
@@ -1223,7 +1298,7 @@ bash -c '
 | 费用是谁收的 | 到哪里核对 | 它买到了什么 |
 | --- | --- | --- |
 | Claude 网页订阅 | [Settings → Billing](https://claude.ai/settings/billing) | 该账号的订阅权益和周期 |
-| iPhone 或 Android 内购 | [Apple 订阅](https://support.apple.com/zh-cn/118428)或[Google Play 订阅](https://play.google.com/store/account/subscriptions) | 对应商店的订单与续费安排 |
+| iPhone 或 Android 内购 | [Apple 订阅](https://support.apple.com/zh-cn/118428)或[Google Play 订阅](https://play.google.com/store/account/subscriptions) | 下单时登录的 Claude 账号获得订阅权益，原商店管理续费 |
 | 开发者 API | [Claude Console](https://platform.claude.com/) 的 Usage、Billing | 当前组织的 API 额度和消耗 |
 | 团队网关或云平台 | 公司分配的项目和云账单 | 公司采购的模型用量，费用归属由接入方式决定 |
 | VPS 主机商 | 主机商的 Billing 页面 | 计算、磁盘、流量等资源，不包含 Claude 订阅 |
@@ -1234,7 +1309,7 @@ bash -c '
 
 ### 已经付过钱，怎么排查
 
-第一次购买请先看[订阅与 API 支付步骤](#claude-pay)。不确定当前走哪条账单，按[登录检查](#claude-login)核对。
+第一次订阅先看[地区与发卡要求](#claude-pay)，然后选 [Google Play](#pay-android)、[网页银行卡](#pay-web)或 [App Store](#pay-ios)。开发者走 [API 账单](#api-billing)。查不到权益，先对照[订阅账号与登录账号](#pay-check)。
 
 ![Claude 官方帮助页标注从 Billing 进入 Upgrade plan 的位置](docs/assets/billing.png)
 
