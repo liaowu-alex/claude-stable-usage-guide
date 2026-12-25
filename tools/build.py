@@ -10,11 +10,15 @@ assets = docs / 'assets'
 repo = 'https://github.com/liaowu-alex/claude-stable-usage-guide'
 public = 'https://liaowu-alex.github.io/claude-stable-usage-guide/'
 source = (root / 'README.md').read_text(encoding='utf-8')
+# Markdown keeps the other seven walkthroughs and troubleshooting notes
+# inside native disclosures. Wrap them around the rendered sections on Pages.
+summary_pattern = r'<details>\n<summary>([^<]+)</summary>'
+notes = dict(re.findall(r'<a id="([a-z]+)"></a>\n'+summary_pattern,source))
+source = re.sub(summary_pattern,'',source).replace('</details>','')
 parts = re.split(r'<a id="([a-z]+)"></a>\s*',source)
 ids = parts[1::2]
 sections = {
     'orca': ('01', '我的七步搭建方法'),
-    'comparison': ('横评', '八种方案怎么选'),
     'goldcage': ('02', 'GoldCage 双容器'),
     'parallels': ('03', 'Parallels 虚拟机'),
     'native': ('04', '本机与静态 IP'),
@@ -24,9 +28,11 @@ sections = {
     'hybrid': ('08', '自建网关与家宽'),
     'billing': ('A', '订阅与付款'),
     'help': ('B', '排错与申诉'),
+    'comparison': ('横评', '八种方案怎么选'),
 }
 assert ids == list(sections)
-main_steps = ['选服务器，登录 VPS','让两台设备连上私网','装好两端的 Orca','启动服务，获取链接','配对并启动 Claude Code','在远端预览网页','断开重连，验证任务']
+assert list(notes) == ids[1:-1]
+main_steps = ['选购和登录 VPS','让两台设备连上私网','装好两端的 Orca','启动服务，获取链接','配对并启动 Claude Code','在远端预览网页','后台服务与项目备份']
 def b64(raw,mime):
     return 'data:'+mime+';base64,'+base64.b64encode(raw).decode()
 def markup(text):
@@ -48,7 +54,7 @@ def rich(name,raw):
         'goldcage':['拿到项目','端口与目录','启动容器','打开桌面','连接 Mac'],
         'parallels':['安装系统','共享代码','SSH 授权','验证真机'],
         'native':['查旧配置','选地址','填代理','查出口'],
-        'orca':['选 VPS','连私网','装 Orca','启动服务','打开项目','预览网页','断开重连'],
+        'orca':['选 VPS','连私网','装 Orca','启动服务','打开项目','预览网页','验证备份'],
         'zenmux':['查模型','选账单','设上限','命令行','接入网关','核对扣费'],
         'copilot':['登录','查权限','建会话','选 Agent','选模型','查用量'],
         'macmini':['接线','本地登录','连私网','异地测试'],
@@ -64,6 +70,18 @@ def rich(name,raw):
         h.set('id',name+'-'+str(i+1))
         a=E.SubElement(h,'a',href='#'+h.get('id'),attrib={'class':'anchor','aria-label':'链接到'+h.text_content()})
         a.text='#'
+    # Put the links on their visible headings instead of empty lines.
+    for a in doc.xpath('./p/a[@id]'):
+        p=a.getparent()
+        if len(p)==1 and not p.text_content().strip():
+            key=a.get('id')
+            target=p.getnext()
+            if key=='step-one':
+                doc.remove(p)
+                doc.find('h3').insert(0,E.Element('span',id=key))
+            elif target is not None and target.tag=='h4':
+                target.set('id',key)
+                doc.remove(p)
     for a in doc.xpath('.//a[@href]'):
         target=a.get('href')
         if target.startswith(public):
@@ -106,7 +124,7 @@ def rich(name,raw):
         terminal='终端'
         if name=='orca':
             step=wrap.xpath('preceding-sibling::h3[1]')[0].get('id')
-            terminal = 'Orca · 远端项目终端' if step=='orca-5' or 'sleep 60' in pre.text_content() else 'VPS · SSH 窗口'
+            terminal = 'Orca · 远端项目终端' if step=='orca-5' or 'git status --short' in pre.text_content() else 'VPS · SSH 窗口'
         legend.text={'bash':terminal,'text':'工单提纲' if name=='help' else '配置示例','caddy':'Caddyfile','ini':'服务配置','json':'配置片段'}.get(lang,lang)
         if pre[0].text_content().strip():
             E.SubElement(legend,'button',{'class':'copy','type':'button'}).text='复制'
@@ -115,6 +133,11 @@ def rich(name,raw):
         if p.text_content().startswith('检查结果'):
             p.set('class','check')
             p[0].text='检查结果'
+    if name in notes:
+        fold=E.Element('details', {'class':'annex'})
+        E.SubElement(fold,'summary').text=notes[name]
+        fold.append(doc)
+        doc=fold
     return H.tostring(doc,encoding='unicode')
 def chapter_link(name):
     num,label=sections[name]
@@ -122,17 +145,24 @@ def chapter_link(name):
 
 toc=chapter_link('orca')+'<div class="outline">'
 toc+=''.join(f'<a href="#orca-{i}"><span>{i}</span>{label}</a>' for i,label in enumerate(main_steps,1))
-toc+='</div>'+chapter_link('comparison')
+toc+='</div><div class="stores"><a href="#buy-bwh">搬瓦工</a><a href="#buy-dmit">DMIT</a></div>'+chapter_link('comparison')
 toc+='<details id="others"><summary>另外七种方法</summary>'
-toc+=''.join(chapter_link(k) for k in ids[2:9])+'</details>'
+toc+=''.join(chapter_link(k) for k in ids[1:8])+'</details>'
 toc+='<div class="appendix">常见问题</div>'+chapter_link('billing')+chapter_link('help')
 body=''.join(rich(name,text) for name,text in zip(ids,parts[2::2]))
 lead=H.fragment_fromstring(markup(parts[0]),create_parent='div')
 headline=lead.find('h1').text_content()
-opening=''.join(H.tostring(x,encoding='unicode') for x in lead.findall('p')[:2])
+paras=lead.findall('p')
+opening=''.join(H.tostring(x,encoding='unicode') for x in paras[:3])
+# The trailing Markdown shortcuts and byline already live in the website navigation.
+intro=''.join(H.tostring(x,encoding='unicode') for x in paras[3:-2])
+body='<div class="preface">'+intro+'</div>'+body
 layout=(root/'tools/template.html').read_text()
 def build(offline=False):
     out=layout.replace('<!-- toc -->',toc).replace('<!-- body -->',body)
+    lines=headline.split('，')
+    display=''.join('<span>'+line+('，' if n<len(lines)-1 else '')+'</span>' for n,line in enumerate(lines))
+    out=out.replace('<!-- display title -->',display)
     out=out.replace('<!-- headline -->',headline).replace('<!-- opening -->',opening)
     out=out.replace('<!-- artwork -->',(assets/'route.svg').read_text())
     if offline:
@@ -144,7 +174,7 @@ def build(offline=False):
     if not offline:
         used={Path(img).name for img in tree.xpath('//figure//img/@src')}
         assert used=={p.name for p in assets.glob('*.png')},used.symmetric_difference({p.name for p in assets.glob('*.png')})
-    for sec in tree.xpath('//article/section'):
+    for sec in tree.xpath('//article//section'):
         for h in sec.xpath('./h3'):
             node=h.getnext()
             found=False
@@ -154,8 +184,10 @@ def build(offline=False):
                 linked |= any(url.startswith('https://') for url in node.xpath('.//a/@href'))
                 node=node.getnext()
             assert found and linked, h.text_content()
+    assert tree.xpath('//article//section/@id') == ids
     assert len(tree.xpath('//section[@id="orca"]/h3'))==len(main_steps)
-    assert tree.xpath('//section[@id="comparison"]//tbody/tr/td[1]/a/@href')==['#'+k for k in ['orca']+ids[2:9]]
+    assert tree.xpath('//section[@id="orca"]/h4/@id') == ['buy-bwh','buy-dmit','vps-login']
+    assert tree.xpath('//section[@id="comparison"]//tbody/tr/td[1]/a/@href')==['#'+k for k in ['orca']+ids[1:8]]
     assert len(tree.xpath('//*[@id]'))==len(set(tree.xpath('//@id')))
     return out
 (docs/'index.html').write_text(build(),encoding='utf-8')

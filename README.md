@@ -1,54 +1,148 @@
-# Claude Code 稳定使用指南
+# 为了稳定使用 Claude，我折腾了 8 种方案，最终选择了这一套
 
-用 Claude Code 做项目，我最怕的是它干到一半，电脑突然掉线。再连上时，刚才那条指令到底要不要重发？万一它还在改同一批文件呢？
+对于国内的 Claude 用户来说，最让人头疼的事情，恐怕就是封号了。
 
-为了让 Claude 用起来更稳，我翻了不少教程，前后试了 **8 种方案**。如果你也常用它写代码、改产品，我最推荐 **VPS + Orca + Tailscale**。
+好不容易注册了账号，解决了支付问题，花了 [100 美元订 Max，甚至花 200 美元订 Ultra](https://claude.com/pricing)，结果用了没几天，突然收到一封账号停用的邮件。
 
-[跟我一步步搭好](#orca) · [八种方案横评](#comparison) · [打开网页版](https://liaowu-alex.github.io/claude-stable-usage-guide/)
+尤其是当你已经习惯用 Claude Code 开发产品，手里还有几个正在进行的项目时，账号突然用不了，整个开发进度都会受到影响。这也是我开始研究如何稳定使用 Claude 的原因。
+
+这段时间，我翻了大量国内外的教程，看了不少 X 上开发者分享的经验，也亲自尝试了各种各样的方案。从本地环境隔离、虚拟机，到海外 VPS、远程工作站，再到独立的模型网关，前后整理出了 **8 种不同的使用方案**。
+
+有些方案成本很低，但维护起来比较麻烦。有些方案体验很好，但每个月的费用实在有点高。综合考虑使用体验、搭建成本、环境隔离和后期维护，我个人目前最推荐的是 **海外 VPS + Orca + Tailscale**。
+
+[从第一步开始](#step-one) · [搬瓦工购买流程](#buy-bwh) · [DMIT 购买流程](#buy-dmit) · [直接看横评](#comparison) · [打开网页版](https://liaowu-alex.github.io/claude-stable-usage-guide/)
 
 [Alex](https://alex-build.top/) · 2026 年 12 月 25 日更新 · 以 Mac 和 Ubuntu 为例
 
 <a id="orca"></a>
 
-## 01　七步搭好远程工作区
+## 01　我为什么选海外 VPS + Orca + Tailscale
 
-有时候，项目的测试还得跑十几分钟，我却得带着电脑出门了。我希望到下一个地方，打开电脑就能回到原来的终端，直接看结果。
+我在研究这些方案时，发现大家经常把几个问题混在一起。比如昨天还能用，今天终端突然报了一个 `403`，我第一反应也会是「是不是又封号了？」可如果网页还能正常对话，出错的只有公司网关下的一个模型，我就会先去查这个项目有没有调用它的权限。
 
-这套组合好用的地方就在这里。**我把项目和 Claude Code 留在一台一直开着的服务器上。** Mac 合盖以后，测试还能在远端继续跑。换个网络连回去，我就能先看日志，再决定要不要重新执行。
+这两种情况，处理起来完全不同。**我希望能把账号、网络和项目分开管理。** 真出了问题，我知道先查哪里。即使暂时用不了 Claude，代码、测试和上次做的决定也还在手里。
 
-- **VPS** 是我租的云服务器。项目文件、开发工具和跑到一半的任务都在这里。
-- **Tailscale** 把 Mac 和服务器连进同一个私有网络，Orca 的连接端口可以留在私网里。
-- **Orca** 是我在 Mac 上用的工作台。点开远端项目，就能看到文件、终端和网页预览。
+- **VPS** 是我租的一台海外服务器。我把项目文件、开发工具和 Claude Code 装在这里。
+- **[Orca](https://orca.dev/docs/remote-servers)** 是我在电脑上打开的工作台。选中服务器，就能看文件、用终端、预览网页。
+- **[Tailscale](https://tailscale.com/docs/how-to/connect-to-devices)** 在我的电脑和服务器之间建一条加密的私网连接，Orca 的服务端口只在这张私网里使用。
 
-![Orca 文档列出本机和服务端各自负责的操作](docs/assets/orca-topology.png)
+![Mac 上的 Orca 客户端经 Tailscale 私网连接到海外 VPS，项目与 Claude Code 运行在服务器上](docs/assets/workspace-map.png)
 
-*图 1.1　[Orca 运行位置](https://orca.dev/docs/remote-servers#what-runs-where) · 左边是手里的电脑，右边是服务器。读这张图时，先找仓库和终端进程在哪一边。*
+*图 1.1　我这套工作区的连接方式。按 [Orca 的运行位置说明](https://orca.dev/docs/remote-servers#what-runs-where)绘制。项目在右边，操作它的窗口在左边。*
 
-这套方法需要付服务器月租。如果你只偶尔问几句话，或者项目规定代码必须留在本机，可以直接看[后面的横评](#comparison)，先别急着买服务器。
+#### 这套方案最吸引我的五个地方
 
-接下来我用一台 Mac 和一台 Ubuntu 服务器，从选机器、连私网开始，一步步把 Claude Code 跑起来。最后我们会主动断开一次连接，再回来看看任务到底有没有继续。
+1. **开发环境独立。** 本机要装新版本的 Node.js，远端老项目仍能沿用它原来的依赖。
+2. **成本相对可控。** 先租一个月，跑过自己的项目再决定要不要加内存。前期不用先买一台 Mac mini。
+3. **换设备方便。** 换到另一台获准使用的电脑，装好客户端、重新配对，就能打开同一份项目。
+4. **适合长任务。** 编译、跑测试和 Agent 任务都在服务器里执行。进度和日志可以留在项目旁边。
+5. **备份和迁移更容易。** 代码进 Git，重要决策写进项目文档，未纳入版本管理的数据另做备份。换开发工具也能接着干。
 
-> **购买前先确认**　服务器费和 Claude 费用分开算。中国大陆目前不在 [Anthropic 支持地区](https://www.anthropic.com/legal/supported-regions)内，租服务器不会改变账号的使用资格。本文处理的是开发过程中的连接和任务中断。收到停用通知、付款异常或用量提示时，请先看[账号排查](#help)和[账单说明](#billing)。
+> **买之前请先看这一条。** 中国大陆目前不在 [Anthropic 官方支持地区](https://www.anthropic.com/legal/supported-regions)内。海外服务器、VPN 和第三方网关都不能改变实际使用资格。我没有可靠的数据证明这套组合能降低封号概率。如果你已经收到停用通知，先走[官方复核](https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals)，别为了解封去买服务器。下文的 Claude 操作以本人及所在组织符合使用条件为前提。
 
-### 第一步　选一台 VPS，先从 Mac 登录
+#### 接下来，我会用七步带你搭好这套环境
 
-**已经有服务器？** 直接从本步的「登录服务器」开始。第一次租用，我建议先看项目需要多少内存、能不能放到远端，再决定买哪一档。
+我用 Mac 连一台装了 Ubuntu 的海外 VPS。我们先选机器、连私网，再装 Orca、打开已有项目，最后用项目里的一条实际任务验证整套环境。有服务器的朋友可以从[登录服务器](#vps-login)开始。只想解决扣款或网关问题，可以直接看[订阅与付款](#billing)和[排错与申诉](#help)。
 
-我用 DigitalOcean 的界面举例。打开[创建主机说明](https://docs.digitalocean.com/products/droplets/how-to/create/)，在项目里点 **Create → Droplets**，选择机房和 **Ubuntu LTS** 镜像。下面的命令按这个系统来写。
+<a id="step-one"></a>
 
-![DigitalOcean 的操作系统选择](docs/assets/chooseos.png)
+### 第一步　选一台合适的海外 VPS
 
-*图 1.2　[创建主机](https://docs.digitalocean.com/products/droplets/how-to/create/) · 看 Choose an image 这一栏，选 Ubuntu。已有其他系统时，先核实安装包是否兼容。*
+我通常先看项目跑起来要多少内存。只编辑文件、跑小脚本，可以先比 4 GB 档。要同时开浏览器、跑前端构建和测试，我会先看 **8 GB 内存、160 GB SSD** 这一档。下面用两家服务商的洛杉矶机房举例，方便对照。两家选一家就够了。
 
-如果要同时开远程浏览器和跑构建，可以先拿 8 GB 内存这一档做预算，按项目的实际内存占用调整。选 **Authentication → SSH Keys**，添加自己的 SSH 公钥。再看一眼备份、磁盘和流量费用，确认总价后再创建。只关机仍可能产生费用。
+| 同为 8 GB 内存 | CPU 与磁盘 | 流量标法 | 主机月费参考 |
+| --- | --- | --- | --- |
+| [搬瓦工 Basic](https://bandwagonhost.com/order/basic/Los%20Angeles/USCA_2) | 5 CPU，160 GB SSD | 每月 4 TB | 39.99 美元 |
+| [DMIT 洛杉矶 G4C8G](https://www.dmit.io/pages/location/los-angeles) | 4 vCore，160 GB SSD | 8000 GB，入站与出站取大值 | 36.90 美元 |
 
-![DigitalOcean 的主机规格与价格](docs/assets/vmtypes.png)
+**我怎么选？** 如果手里已经有搬瓦工的机器，优先复用。新买这两档的话，DMIT 每月少 3.09 美元，但我会先看自己常用网络到机房的延迟和丢包。远程敲字、拖动网页时，操作跟不跟手比端口标着多少 Gbps 更直观。别把机房所在城市、线路和账号资格当成一回事。
 
-*图 1.3　[主机计费](https://docs.digitalocean.com/products/droplets/details/pricing/) · 比较同档内存包含的 CPU、磁盘和流量。这里的报价只包含云主机相关服务。*
+这两笔报价都只算主机。库存、续费、税费和加购项看最终结算页。下面的购买截图分别引自[瓦工中国](https://bwhchina.net/blog/tutorials/how-to-buy-bandwagonhost/)和 [DMIT 中文指南](https://dmitvps.github.io/buying-guide/)。两家结账页都有访问验证，所以这里用公开的历史实图标出按钮位置，图中的套餐与金额不代表本次报价。
 
-**登录服务器。** 按[防火墙说明](https://docs.digitalocean.com/products/networking/firewalls/how-to/create/)把管理入口限定给可信来源，保留云控制台恢复通道。在 Mac 打开「终端」，按 [OpenSSH 连接说明](https://docs.digitalocean.com/products/droplets/how-to/connect-with-ssh/openssh/)登录。命令格式是 `ssh 用户名@服务器地址`，把两项都换成你的实际信息。
+[走搬瓦工流程](#buy-bwh) · [走 DMIT 流程](#buy-dmit) · [已有机器，直接登录](#vps-login)
 
-登录后，这个窗口里输入的命令就会在 VPS 上执行。以下用有 sudo 权限的普通开发用户操作。先在这个窗口运行下面几行。
+<a id="buy-bwh"></a>
+
+#### A　搬瓦工 BandwagonHost 怎么买
+
+**1．选地区、机房和配置。** 打开[搬瓦工 Basic VPS](https://www.bandwagonhost.com/order/basic)，在 **Choose Location** 点 **Los Angeles**，再选 **USCA_2**。往下看 **VPS Configurations**，把 **Billing cycle** 切到 **1 Month**。在 8 GB 那一行核对金额和周期，再点 **Order**。如果只看到半年付或年付，先想清楚能否接受一次付这么多。
+
+![搬瓦工 Basic VPS 页面中的 Los Angeles、USCA_2 和 Billing cycle](docs/assets/bwh-region.png)
+
+*图 1.2　[瓦工中国，2026 年 10 月更新版](https://bwhchina.net/blog/tutorials/how-to-buy-bandwagonhost/#方法二从官网页面选择) · 图中右下角勾了 1 Year。想先试一个月，改选同一排最左侧的 1 Month。*
+
+**2．再确认一次购买周期。** 在配置页展开 **Billing Cycle**。Monthly 是月付，Quarterly 是季付，Semi-Annually 是半年付，Annually 是年付。接着检查 [Location 下拉菜单](https://bwhchina.net/blog/tutorials/how-to-buy-bandwagonhost/#选择数据中心location)，确保机房没变，再点 **Add to Cart**。
+
+![搬瓦工配置页的四种账单周期、Location 和 Add to Cart](docs/assets/bwh-cycle.png)
+
+*图 1.3　[瓦工中国，账单周期实图](https://bwhchina.net/blog/tutorials/how-to-buy-bandwagonhost/#选择账单周期billing-cycle) · 这张示例的 Location 是温哥华。选洛杉矶的读者在这里重新核对 USCA_2。*
+
+**3．对一下今天扣多少，下次扣多少。** 到 **Order Summary** 看 **Total Due Today** 和 **Total Recurring**，分别是本次应付和后续周期的续费。看错规格就点 **Edit Configuration**。确认购物车里只有需要的机器，再点 **Checkout**。
+
+![搬瓦工订单摘要中的本次付款、续费金额与 Checkout](docs/assets/bwh-review.png)
+
+*图 1.4　[瓦工中国，订单摘要](https://bwhchina.net/blog/tutorials/how-to-buy-bandwagonhost/#核对订单信息) · 绿色行看本次，粉色行看续费。这是另一笔年付订单，注意价格末尾的 Annually。*
+
+**4．填账单资料并付款。** 老用户点 **Already Registered?**，新用户在 [Your Details](https://bwhchina.net/blog/tutorials/how-to-buy-bandwagonhost/#登录或填写账单地址) 填本人常用邮箱、姓名、电话和真实账单地址。如果有 Public SSH Keys 一栏，只填自己的公钥。到 **Payment Method** 选择本次可用的方式。核对币种、总价和条款，决定购买再点 **Complete Order**。收到验证邮件先验证邮箱。如果生成了未支付账单，从客户中心打开对应账单完成付款。
+
+![搬瓦工结账页的付款方式、条款和 Complete Order](docs/assets/bwh-payment.png)
+
+*图 1.5　[瓦工中国，付款区域](https://bwhchina.net/blog/tutorials/how-to-buy-bandwagonhost/#选择支付方式) · 提交订单和付款成功是两件事。已扣款却仍显示未付时，先核对订单号，避免重复支付。*
+
+**5．取回服务器信息。** 从[客户中心](https://bandwagonhost.com/clientarea.php?action=products)进 **Services → My Services → KiwiVM Control Panel**。在 **Main Controls** 记下 IP 和 **SSH Port**，端口以面板显示为准。新空机需要选择系统时，选可用的 Ubuntu LTS。已有数据的机器别点重装。可对照[官方控制面板图解的第 3、4、16 步](https://bandwagonhost.com/kb.php?action=displayarticle&id=30)和[续费设置](https://bandwagonhost.com/kb.php?action=displayarticle&id=21)。
+
+到这里，搬瓦工就选好了。直接跳到[登录服务器](#vps-login)，不用再买第二台。
+
+<a id="buy-dmit"></a>
+
+#### B　DMIT 怎么买
+
+**1．找对产品线。** 打开 [DMIT 洛杉矶机房](https://www.dmit.io/pages/location/los-angeles)，用浏览器的页面搜索找 `LAX.AN5.T1 (GENERAL)`，再找 **G4C8G**。看清 4 vCore、8 GB、160 GB SSD 和 **Monthly**，点该行的 **Order Now**。同一页可能有金额相同的年付小套餐，别只看数字。找不到这档时，从[产品列表](https://www.dmit.io/pages/cloud-instance)核对当前供应。
+
+![DMIT 旧版套餐列表右侧的 Order Now 按钮](docs/assets/dmit-plans.png)
+
+*图 1.6　[DMIT 中文指南，2025 年 8 月 7 日](https://dmitvps.github.io/buying-guide/) · 蓝色按钮在每行最右侧。这张图是旧版 LAX.Pro 产品线，第一行 TINY 只有 2 GB。*
+
+**2．把周期、登录方式和系统一次选好。** 在 **Choose Billing Cycle** 选 **Monthly**。在 **SSH Key** 选择下单后生成密钥，或选择自己[已经导入的公钥](https://docs.dmit.io/zh/guide/sshkeys/apply-ssh-key)。在 **VM Template** 选择 Ubuntu 24.04 LTS（若可选），后文以它为例。
+
+![DMIT 配置页从上到下的周期、SSH Key 和 VM Template](docs/assets/dmit-config.png)
+
+*图 1.7　[DMIT 中文指南，实例配置](https://dmitvps.github.io/buying-guide/#第三步配置-vps-参数) · 旧图默认选中 Debian，右侧 9.99 美元是旧 TINY 的金额。照本教程操作时，要自行核对 Ubuntu 和实际规格。*
+
+**3．检查加购项，进入购物车。** 下拉到[额外 IP、内存和磁盘](https://dmitvps.github.io/buying-guide/#第三步配置-vps-参数)。没有额外需求就把加购数量留在 0，看清 **Total Due Today** 再点 **Continue**。进入 **Review & Checkout** 后，逐项确认套餐、系统、加购项、周期和应付金额。要改就点 **Edit**，全都对了再点 **Checkout**。
+
+![DMIT 购物车中的 Edit、Total Due Today 和 Checkout](docs/assets/dmit-cart.png)
+
+*图 1.8　[DMIT 中文指南，购物车](https://dmitvps.github.io/buying-guide/#第四步添加到购物车并使用优惠码) · 核对左侧的 VM Template 和附加项，再看右侧小计与下方的应付金额。*
+
+**4．登录或注册，核对付款。** 已有账号点 [Already Registered?](https://dmitvps.github.io/buying-guide/#第五步账号登录或注册)，首次购买用本人真实资料注册。在 **Payment Details** 选可用的支付方式，按[官方计费说明](https://docs.dmit.io/zh/guide/faq/billing)核实账单资料。阅读条款，确认续费周期和总价后再点 **Complete Order**，按账单指引支付。新用户按提示验证邮箱。回到客户中心核对账单是否已付、实例是否已开通。
+
+![DMIT 结账页面上的 Payment Details 付款选择区域](docs/assets/dmit-payment.png)
+
+*图 1.9　[DMIT 中文指南，支付选项局部](https://dmitvps.github.io/buying-guide/#第六步选择支付方式并完成支付) · 以自己结账时实际出现的渠道为准。*
+
+**5．先拿到 SSH 密钥。** 打开[实例列表](https://www.dmit.io/clientarea.php?action=services)，点实例名称。选了自动生成密钥的用户，进入 **Access**，点 **Download**。下载机会只有一次，妥善保管压缩包。Mac 用里面的 `.pem` 私钥登录。选了自有公钥的用户继续用与它配对的私钥。
+
+![DMIT 官方示例中 New SSH Keys 下的 Download 按钮和一次性下载提示](docs/assets/dmit-key-download.png)
+
+*图 1.10　[DMIT 官方取密钥说明](https://docs.dmit.io/zh/guide/instance/get-ssh-keys) · 先确认本地能打开下载包。私钥只留在自己控制的设备上，不要贴到聊天、仓库或表单里。*
+
+<a id="vps-login"></a>
+
+#### 两家都从这里继续，第一次登录服务器
+
+先打开 Mac 的「终端」。把下面格式中的用户名、端口和地址换成控制台给你的值。第一次连接前，用服务商控制台或可信渠道核对主机指纹。
+
+- **搬瓦工**　按 [KiwiVM 的 SSH Port](https://bandwagonhost.com/kb.php?action=displayarticle&id=30) 填 `ssh -p 实际端口 用户名@服务器地址`。若使用密钥，还要加上 `-i 私钥路径`。
+- **DMIT**　[默认禁止 root 密码远程登录](https://docs.dmit.io/zh/guide/faq/instance)。假设你把私钥保存在 `~/.ssh/dmit.pem`，先执行 `chmod 600 ~/.ssh/dmit.pem`，再执行 `ssh -i ~/.ssh/dmit.pem -p 22 root@服务器地址`。实际用户与端口以[实例面板](https://docs.dmit.io/zh/guide/instance/connect/termius)为准。
+
+**第一次进来是 root 怎么办？** 我会把管理员和日常开发分开。已经有能使用 `sudo` 的普通用户，直接跳过下面三小步。
+
+1. 在新装的 Ubuntu 上，用 root 登录后按 [Ubuntu 用户管理](https://documentation.ubuntu.com/server/how-to/security/user-management/)运行 `adduser dev`，依提示为自己的开发用户设置密码，再用 `usermod -aG sudo dev` 授予管理权限。
+2. 如果用密钥登录，按 [OpenSSH 指南](https://documentation.ubuntu.com/server/how-to/security/openssh-server/)在服务器创建 `/home/dev/.ssh` 目录，把本机对应的 `.pub` 公钥整行加入该目录的 `authorized_keys`。目录和文件都应归 dev 用户所有，权限分别设为 `700` 和 `600`。切勿把 `.pem` 私钥传到服务器上。
+3. 保留原来的窗口，另开一个终端。沿用刚才的端口、地址和密钥，把用户名换成 `dev`。登录后运行 `whoami` 应显示 `dev`。等 `sudo -v` 验证成功再关掉管理员窗口。
+
+在刚登录的 **VPS 普通用户窗口** 运行下面四行。后文说的「SSH 窗口」就是它。
 
 ```bash
 hostname
@@ -57,15 +151,17 @@ sudo apt update
 sudo apt install curl git xvfb
 ```
 
-记下前两行输出。**主机名**留到第五步核对，**服务器架构**（`amd64` 或 `arm64`）留到第三步选安装包。后文提到「SSH 窗口」，指的就是刚刚登录服务器的这个窗口。
+**检查结果**　记下第一行的主机名和第二行的架构。第三步用 `amd64` 或 `arm64` 选安装包，第五步用主机名确认打开的是同一台机器。
 
 ### 第二步　让 Mac 和 VPS 在私网里找到彼此
+
+在第一步，我们用的是主机商提供的公网地址。接下来，我要让自己的电脑能访问 Orca，同时把它的服务端口留在私网里。这里用 Tailscale 建设备之间的 VPN，按默认方式连接就够了。它不会自动接管整台电脑的上网流量，本文也用不到[出口节点](https://tailscale.com/docs/features/exit-nodes)。
 
 先在 **Mac** 按[安装指引](https://tailscale.com/docs/install/mac)安装 Tailscale，登录你要用的账户。
 
 ![Tailscale 下载页的 macOS 和 Linux 平台选项](docs/assets/tailscale.png)
 
-*图 1.4　[客户端下载](https://tailscale.com/download/mac) · Mac 安装 macOS 版。另一端是 Linux 服务器，在刚才的 SSH 窗口里安装。*
+*图 1.11　[客户端下载](https://tailscale.com/download/mac) · Mac 安装 macOS 版。另一端是 Linux 服务器，在刚才的 SSH 窗口里安装。*
 
 再回到 **VPS 的 SSH 窗口**，按 [Linux 安装说明](https://tailscale.com/docs/install/linux#mainstream-distributions)下载脚本。用 `less` 查看内容，按 `q` 退出。
 
@@ -82,9 +178,11 @@ tailscale status
 tailscale ip -4
 ```
 
-**这一步怎么看算连上了？** 最后一行会给出 VPS 的 Tailscale IPv4 地址，第四步要用。打开 Mac 菜单栏的 Tailscale，找第一步记下的主机名，确认它在线。装过命令行工具的读者还可以在 Mac 本地运行 `tailscale ping 服务器私网地址`。收到 `pong` 就说明两端可达。找不到机器时，先查[两端的私网和访问规则](https://tailscale.com/docs/reference/tailscale-cli#ping)。
+**检查结果**　最后一行会给出 VPS 的 Tailscale IPv4 地址，第四步要用。打开 Mac 菜单栏的 Tailscale，找第一步记下的主机名，确认它在线。装过命令行工具的读者还可以在 Mac 本地运行 `tailscale ping 服务器私网地址`。收到 `pong` 就说明两端可达。找不到机器时，先查[两端的私网和访问规则](https://tailscale.com/docs/reference/tailscale-cli#ping)。
 
 ### 第三步　装好两端的 Orca，别选错服务器安装包
+
+先看第一步记下的架构。我要装两份 Orca，一份负责显示工作台，另一份负责在 VPS 上打开项目。
 
 **Mac 上**打开 [Orca 下载页](https://orca.dev/docs/install#download)，根据这台 Mac 的芯片选择客户端。
 
@@ -92,7 +190,7 @@ tailscale ip -4
 
 ![在 Orca 官方安装页找到 Mac 和 Linux 两组下载入口](docs/assets/orca-install.png)
 
-*图 1.5　[官方完整包](https://orca.dev/docs/install#download) · 选 Linux 包时只看第一步记下的服务器架构。即使用的是 Apple 芯片 Mac，VPS 也可能要选 amd64。*
+*图 1.12　[官方完整包](https://orca.dev/docs/install#download) · 选 Linux 包时只看第一步记下的服务器架构。即使用的是 Apple 芯片 Mac，VPS 也可能要选 amd64。*
 
 打开 [GitHub Releases](https://github.com/stablyai/orca/releases/latest)，展开 **Assets**，找到文件名末尾带 `_amd64.deb` 或 `_arm64.deb` 的对应版本。复制下载链接，先暂存在文本编辑器里。
 
@@ -111,24 +209,24 @@ tailscale ip -4
 )
 ```
 
-最后一行应显示 `orca-ide` 的安装路径，例如 `/usr/bin/orca-ide`。后面的命令请保留 `-ide`，在 Linux 上单独输入 `orca` 可能打开[同名的屏幕阅读器](https://orca.dev/docs/install#the-cli-command-is-orca-ide)。
+**检查结果**　最后一行应显示 `orca-ide` 的安装路径，例如 `/usr/bin/orca-ide`。后面的命令请保留 `-ide`，在 Linux 上单独输入 `orca` 可能打开[同名的屏幕阅读器](https://orca.dev/docs/install#the-cli-command-is-orca-ide)。
 
 ### 第四步　在 VPS 启动 Orca，拿到配对链接
 
-在原来的 **SSH 窗口**运行 `tailscale ip -4`，确认地址和第二步一致。按[服务启动说明](https://orca.dev/docs/remote-servers#alternative-orca-serve)执行下面这段命令。这里让 Orca 只监听私网地址，云平台无需向公网开放 6768 端口。私网内也只允许获授权的设备连接。
+在原来的 **SSH 窗口**运行 `tailscale ip -4`，确认地址和第二步一致。按[服务启动说明](https://orca.dev/docs/remote-servers#alternative-orca-serve)执行下面这段命令。这里让 Orca 只监听私网地址，云平台无需向公网开放 6768 端口。如果私网中有其他人，先请管理员在 [Tailscale 访问规则](https://tailscale.com/docs/reference/examples/acls)中将这台机器上的服务限制给需要的设备。
 
 ```bash
 TS_IP="$(tailscale ip -4)" && test -n "$TS_IP" &&
   orca-ide serve --port 6768 --bind "$TS_IP" --pairing-address "$TS_IP" --refuse-public
 ```
 
-**看到配对链接后，先别关这个窗口。** 此时 Orca 还在前台运行。下一步把链接粘贴到自己的 Mac 客户端里。它带有访问权限，别发到群里，也别把完整链接截进图里。
+**检查结果**　看到配对链接后，先别关这个窗口。 此时 Orca 还在前台运行。下一步把链接粘贴到自己的 Mac 客户端里。它带有访问权限，别发到群里，也别把完整链接截进图里。
 
 ![Orca 官方文档解释 Linux 命令名与监听地址，复制命令请用正文中的私网写法](docs/assets/orca-linux-serve.png)
 
-*图 1.6　[Linux 监听设置](https://orca.dev/docs/remote-servers#alternative-orca-serve) · 图里是通用示例。复制正文中的命令，保留 --bind、--pairing-address 和 --refuse-public。*
+*图 1.13　[Linux 监听设置](https://orca.dev/docs/remote-servers#alternative-orca-serve) · 图里是通用示例。复制正文中的命令，保留 --bind、--pairing-address 和 --refuse-public。*
 
-这里容易混淆两个选项。`--bind` 决定服务在哪个地址接收连接，`--pairing-address` 决定客户端拿到哪个地址。只改第二个不会限制监听范围。连不上时可以对照[网络和访问说明](https://orca.dev/docs/remote-servers#access-and-security)。
+如果上面显示地址已被占用，先确认同一用户是否已经启动服务。这里容易混淆两个选项。`--bind` 决定服务在哪个地址接收连接，`--pairing-address` 决定客户端拿到哪个地址。只改第二个不会限制监听范围。连不上时可以对照[网络和访问说明](https://orca.dev/docs/remote-servers#access-and-security)。
 
 ### 第五步　在 Mac 配对，打开远端项目并启动 Claude Code
 
@@ -136,9 +234,9 @@ TS_IP="$(tailscale ip -4)" && test -n "$TS_IP" &&
 
 ![Orca 官方客户端配对示例，右上角填入链接后点 Add Server](docs/assets/remote-server-add-client.png)
 
-*图 1.7　[官方配对图](https://orca.dev/docs/remote-servers#2-add-the-server-on-your-laptop) · 旧版图里的 Pairing code 对应新版 Access link。Connected 只说明机器连上了，还要确认项目开在哪台机器上。*
+*图 1.14　[官方配对图](https://orca.dev/docs/remote-servers#2-add-the-server-on-your-laptop) · 旧版图里的 Pairing code 对应新版 Access link。Connected 只说明机器连上了，还要确认项目开在哪台机器上。*
 
-**新买的 VPS 是空的。** 如果项目已经在服务器上，直接打开它。否则保留第四步的窗口，在 Mac 另开一个终端，像第一步那样登录同一台 VPS。在服务器上用 `git clone 你的仓库地址` 取回获准放在这台机器上的代码。本机还没有提交的改动不会随仓库一起过来。
+**下一步把项目放到 VPS 上。** 如果项目已经在服务器上，直接打开它。否则保留第四步的窗口，在 Mac 另开一个终端，像第一步那样登录同一台 VPS。在服务器上按 [GitHub 的克隆说明](https://docs.github.com/zh/repositories/creating-and-managing-repositories/cloning-a-repository)用 `git clone 你的仓库地址` 取回获准放在这台机器上的代码。本机还没有提交的改动不会随仓库一起过来。
 
 回到 Orca，在添加项目的菜单中选择刚才的 `dev-vps`，再打开服务器上的项目目录。按[远端工作区说明](https://orca.dev/docs/remote-servers#use-the-remote-server)在项目里新建终端，运行下面两行。
 
@@ -149,11 +247,25 @@ pwd
 
 第一行应当是第一步记下的主机名，第二行应当是服务器上的项目路径。若看到 Mac 的名字，回到项目列表重新选择远端主机。
 
-**现在再启动 Claude Code。** 在刚核对过的远端终端里，按 [Claude Code 官方快速入门](https://code.claude.com/docs/en/quickstart)完成安装和本人授权。运行 `claude --version`，看到版本号后再输入 `claude`。也可以在 [Orca 的 Agent 列表](https://orca.dev/docs/agents/claude-code)里选择 Claude Code。第一次使用时我建议先问一个不用改文件的问题。
+**在远端装 Claude Code。** 先执行 `claude --version`。已经有版本号就跳过安装。全新的 Ubuntu 上，我会从[官方快速入门](https://code.claude.com/docs/en/quickstart)下载 Linux 安装脚本，先看一遍，按 `q` 退出。
+
+```bash
+curl -fsSL https://claude.ai/install.sh -o claude-install.sh && less claude-install.sh
+```
+
+确认脚本来源和内容后，在同一个远端终端运行下面的命令。如果安装器提示命令不在 PATH，按[安装排错说明](https://code.claude.com/docs/en/troubleshoot-install)处理，重新打开远端终端再查版本。
+
+```bash
+bash claude-install.sh && "$HOME/.local/bin/claude" --version
+```
+
+**用自己的账号授权。** 在远端项目目录里输入 `claude`，按[首次登录指引](https://code.claude.com/docs/en/quickstart#step-2-start-your-first-session)选择本人有权使用的订阅、Console 或组织入口。按终端提示在浏览器完成授权。登录链接和验证码只用于这次授权，不要分享给其他人。
+
+进入对话后输入 `/status`，看当前账户、组织和调用来源。订阅费用和 API 用量可能分开计算。如果你原本要用个人订阅，却发现当前走的是另一个网关，先看[认证与计费排查](#gateway)。确认无误后，我会发出第一条请求。
 
 > 请只读这个项目的 README，告诉我本地预览或测试该用哪条命令，标出它所在的小节。找不到就直接告诉我，不要运行命令或修改文件。
 
-看一眼回答和 README 是否一致。这样做也能发现自己是不是打开了错误的项目。
+**检查结果**　对照 README 看它引用的小节和命令。如果工作台显示 Connected，模型却没有回应，先查 [Claude 服务状态](https://status.claude.com/)和授权提示。遇到额度提示，到[用量页](https://claude.ai/settings/usage)查重置时间。
 
 ### 第六步　让服务器预览网页，确认看到的是这份代码
 
@@ -161,17 +273,19 @@ pwd
 
 ![Orca 官方文档中 Remote workspaces 的浏览器渲染选项](docs/assets/orca-rendering.png)
 
-*图 1.8　[浏览器设置](https://orca.dev/docs/browser/overview#remote-workspaces) · 更改只对新页面生效。原来已经打开的标签页会继续沿用之前的设置。*
+*图 1.15　[浏览器设置](https://orca.dev/docs/browser/overview#remote-workspaces) · 更改只对新页面生效。原来已经打开的标签页会继续沿用之前的设置。*
 
-在同一远端工作区另开一个终端，运行你核对过的项目预览命令。然后在 Orca 里**新开浏览器标签**，粘贴终端给出的预览地址。试着在一个开发分支里改一行页面文字，保存并刷新。对照新文字确认打开的是当前项目，核对后撤回这行测试改动。
+在同一远端工作区另开一个终端，运行你核对过的项目预览命令。然后在 Orca 里**新开浏览器标签**，粘贴终端给出的预览地址。对照页面标题、刚完成的功能和终端里的访问记录，确认打开的是当前项目。
 
-这里有个容易误判的地方。对已配对的远程服务器，两种模式都会经过远端网络。`This device` 由 Mac 绘制网页，`Server (streamed)` 则由 VPS 绘制并把画面传回来。要确认选中的模式，回到[浏览器设置](https://orca.dev/docs/browser/overview#remote-workspaces)核对选项，并确认这个标签页是在切换之后才打开的。
+**检查结果**　网页能打开，远端项目的日志里也能看到刚才这次访问。对已配对的远程服务器，两种模式都会经过远端网络。`This device` 由 Mac 绘制网页，`Server (streamed)` 则由 VPS 绘制并把画面传回来。要确认选中的模式，回到[浏览器设置](https://orca.dev/docs/browser/overview#remote-workspaces)核对选项，并确认这个标签页是在切换之后才打开的。
 
-### 第七步　改成后台服务，断开一次看看任务还在不在
+如果遇到空白页，先回到远端终端，确认预览进程还在，地址和端口跟日志一致。再查是否装了第三步说的 Linux 完整包。不要为了预览把开发端口开放到公网。
+
+### 第七步　设成后台服务，再给项目留一条退路
 
 第四步的 SSH 窗口现在可以派上用场了。先等手头的任务结束，保存文件。回到**第四步的原窗口**，按 Ctrl+C 停止前台 Orca。这时 Mac 上短暂显示断开是正常的。接下来仍用同一个 VPS 普通用户操作。
 
-先预览后台服务的配置。看 `ExecStart` 那一行，确认监听地址是第二步记下的私网 IP，端口是 6768。
+先预览后台服务的配置。看 `ExecStart` 那一行，确认 `--bind` 和 `--pairing-address` 后面都是第二步记下的私网 IP，端口是 6768。若当前版本不支持这些参数，先更新 Orca，或继续用第四步的前台模式。
 
 ```bash
 TS_IP="$(tailscale ip -4)" && test -n "$TS_IP" &&
@@ -179,7 +293,7 @@ TS_IP="$(tailscale ip -4)" && test -n "$TS_IP" &&
     --pairing-address "$TS_IP" --refuse-public --dry-run
 ```
 
-确认后再安装。Linux 上如果提示 `lingering is off`，退出登录后用户服务可能停止。需要登出后继续运行且有相应权限时，用同一用户执行 `loginctl enable-linger`，再检查服务状态。
+确认后再安装。Linux 上如果提示 `lingering is off`，退出登录后用户服务可能停止。需要登出后继续运行且有相应权限时，用同一用户执行 `loginctl enable-linger`，再检查服务状态。这个设置会影响该用户的所有 systemd 用户服务。
 
 ```bash
 TS_IP="$(tailscale ip -4)" && test -n "$TS_IP" &&
@@ -190,57 +304,37 @@ orca-ide serve service status
 
 ![Orca 后台服务的安装与状态检查](docs/assets/orca-service.png)
 
-*图 1.9　[后台服务](https://orca.dev/docs/remote-servers#orca-serve-as-a-service) · 确认状态是运行中。服务日志不会显示配对链接，Linux 上命令名仍用 orca-ide。*
+*图 1.16　[后台服务](https://orca.dev/docs/remote-servers#orca-serve-as-a-service) · 确认状态是运行中。服务日志不会显示配对链接，Linux 上命令名仍用 orca-ide。*
 
 在 Mac 的 Orca 重新连接 `dev-vps`。若要新增自己的客户端，在 VPS 的窗口里用 `orca-ide pair --address "$TS_IP"` 生成新链接。若刚换过窗口，先执行 `TS_IP="$(tailscale ip -4)"`。参见[重新配对](https://orca.dev/docs/remote-servers#pair-without-restarting-the-server)和[服务参数](https://github.com/stablyai/orca/blob/main/src/cli/server/serve-service.ts#L258-L276)。
 
-**最后，试一次真正的断开重连。** 在 Orca 的远端项目中新开一个普通终端，运行这条命令。它会打印一次时间，等一分钟，再打印一次。
+**最后，我会做一次不依赖 Claude 的交接。** 在 Orca 里打开远端项目，另开一个普通终端，先执行下面两条只读命令。它们只看工作区和最近一次提交。
 
 ```bash
-date && sleep 60 && date
+git status --short
+git log -1 --oneline
 ```
 
-看到第一个时间就断开 Mac 的 Orca 客户端，退出刚才的 SSH 连接。保留远端终端，别点结束任务。等一分钟后，回到同一台服务器、同一个工作区，打开刚才那个终端。
+1. **看代码。** 第一条如果列出了改动，我会逐个看哪些应该提交，哪些是本地配置或敏感文件。把确认过的代码按项目约定提交、推送到获准使用的仓库。重新运行第二条命令，到仓库里核对最新提交号。数据库和上传文件另做备份，并验证备份能恢复。
+2. **留一份接手说明。** 把「已完成什么、测试命令是什么、还有哪一步没过」写进项目文档。只记录必要结论，别把整段私密对话、授权链接或 Key 复制进去。还要保留 Claude 的对话时，按[官方导出指引](https://support.claude.com/en/articles/9450526-export-your-claude-data)另行保存。
+3. **不用模型跑一次。** 关闭 Claude 对话，保留项目终端。照着刚才的文档，亲手运行已经核对过的项目测试或预览命令。能复现结果，才说明下一个接手的人不用翻聊天记录也能继续。
 
-**检查结果**　如果看到了相隔约一分钟的两个时间，就说明这次电脑断开时，远端命令还在运行。若只看到一个，先确认回到了原来的终端，再检查服务状态和退出登录后的运行设置。这个测试验证的是任务能否继续，账号权限、模型额度和上游服务状态仍需单独确认。
+**检查结果**　Orca 的服务状态为运行中，远端仓库有可取回的提交，重要数据有独立备份，单靠项目说明能重现最近一次测试。哪天再看到「用不了」，我会按下面这张表先分清是哪一步出了问题。
 
-<a id="comparison"></a>
+| 你看到的情况 | 我会先去哪里看 |
+| --- | --- |
+| 只有工作台连不上 | [Tailscale 设备清单](https://login.tailscale.com/admin/machines)和 VPS 上的 `orca-ide serve service status` |
+| 工作台正常，只有模型报错 | 先看 `/status`，然后查[网关、权限和用量](#gateway)与[服务状态](https://status.claude.com/) |
+| 已扣费却没有相应权益 | 看[订单归属](#billing)，分清主机、Claude 订阅、API 或第三方平台 |
+| 收到明确的停用通知 | 保存提示和请求编号，按[官方申诉流程](https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals)处理 |
 
-## 横评　试过八种方法，我会怎么选？
+这就是我推荐这套组合的原因。即使账号暂时用不了，今天改过的代码在哪里、哪项测试没通过、下一步要做什么，我都能说清楚。
 
-这就是我平时用得最顺手的一套。我愿意每月多付一笔服务器费，主要是为了能合上电脑就走，回来还接得上刚才的工作。
-
-可如果你一天只用 Claude 改几段文字，或者公司要求代码留在本机，我就会给你另一个建议。**算上刚才这套，我一共试过八种做法。** 下面把各自省心和费心的地方放在一起，点方案名就能看具体步骤。
-
-| 方案 | 我最喜欢的一点 | 要接受的代价 | 主要费用 | 笔记本休眠后 |
-| --- | --- | --- | --- | --- |
-| [01 VPS + Orca + Tailscale](#orca) | 换网络后还能回到服务器上的项目和终端 | 代码要放到远端，得管好服务器和备份 | 主机、磁盘和流量 | 远端任务可以继续 |
-| [02 GoldCage 双容器](#goldcage) | 工作桌面单独放，还能借用 Mac 编译 | 要配代理端口、目录权限，留意非商业许可 | 本机资源和网络服务 | 本地任务会受影响 |
-| [03 Parallels + hostrun](#parallels) | 保留原生 macOS 环境，编译工具只装一份 | 共享目录、SSH 权限和路径需要自己维护 | 虚拟机授权、内存和磁盘 | 真机休眠会影响虚拟机 |
-| [04 本机 + 静态 IP](#native) | 沿用自己的电脑，少维护一套系统 | 终端和浏览器可能走不同配置，静态也未必独享 | 按需购买地址和流量 | 本地任务会受影响 |
-| [05 ZenMux](#zenmux) | 方便给不同项目分配调用预算 | 要确认可用模型、限额和第三方数据处理 | 按量或订阅，注意超额费用 | 网关在线，本地工具受影响 |
-| [06 VS Code + Copilot](#copilot) | 有合适的团队席位，就能在编辑器里用 | 组织权限、会话目标和模型来源都得核对 | 席位、AI credits 和额外用量 | 本地工作区受影响 |
-| [07 Mac mini + KVM](#macmini) | 能远程用实体 Mac，重启时也有机会接管画面 | 断电、断网和硬件故障可能要人到现场 | 设备、托管、宽带和维护 | 远端 Mac 保持运行就能继续 |
-| [08 本机 + VPS + 家宽](#hybrid) | 代码在本机，自己管网关和日志 | 维护三台设备，还得处理网络和日志隐私 | API、主机、宽带和运维 | 网关在线，本地工具受影响 |
-
-**如果你还在两套方案之间犹豫，我会先问这几个问题。**
-
-- **出门以后还要继续跑任务吗？** 要，我会选 [VPS + Orca](#orca)。只想把工作环境分开，手上这台 Mac 又够用，就先看 [GoldCage](#goldcage)。
-- **项目依赖 macOS 吗？** 如果只是要调用 Mac 上的编译工具，GoldCage 能借用宿主机。工作区里还得打开原生应用，就看 [Parallels](#parallels)。还希望笔记本合盖后继续跑，才值得考虑[独立 Mac mini](#macmini)。
-- **日常究竟要隔开什么？** 如果只是浏览器登录和终端配置混在一起，先做[本机检查](#native)的第一步。这个问题有可能一分钱都不用花。
-- **费用谁来管？** 已有 Copilot 席位，先看 [VS Code 的模型权限](#copilot)。希望给项目分别设额度，再比较 [ZenMux](#zenmux) 的按量和订阅模式。确实需要自己审查日志、控制网络路径时，再考虑[自建网关](#hybrid)。
-
-**这笔月租到底值不值？**
-
-我会把每个月要付的钱和自己花在维护上的时间分开算。下面只是一个算账例子，每个人的账单会不同。
-
-假设云主机每月 12 美元，备份 3 美元，模型调用 20 美元，合计每月 35 美元。如果原来在本机也要花同样的 20 美元调用模型，搬到 VPS **每月多花的是 15 美元**。这才是我要拿来和合盖、换设备、重新启动项目的麻烦比较的数字。
-
-再假设每月维护两小时，每小时按 15 美元算，维护时间折合 30 美元。计入这部分以后，总成本是 65 美元。若用实体机器，还要把硬件净购置成本分摊到预计使用月数里。核对价格可看[云主机](https://docs.digitalocean.com/products/droplets/details/pricing/)、[Claude](https://claude.com/pricing)、[ZenMux](https://zenmux.ai/pricing/subscription)和 [Copilot](https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing)。
-
-**另外七种方法怎么搭？** 下面按表格顺序逐一写了步骤。只想处理扣款、网关报错或账号问题，可以直接跳到[订阅与付款](#billing)或[排错与申诉](#help)。
+**还有哪些选择？** 把刚才这套算在内，我一共试过八种。下面留了另外七套的详细步骤和两份排查说明，按需展开即可。想先比较优缺点，直接看[文末的八种方案横评](#comparison)。
 
 <a id="goldcage"></a>
+<details>
+<summary>02　GoldCage 双容器，隔开桌面与开发工具</summary>
 
 ## 02　GoldCage 双容器，按需调用 Mac 算力
 
@@ -345,7 +439,11 @@ hostrun uname -s
 
 [回到八种方案横评](#comparison) · [回到七步主教程](#orca)
 
+</details>
+
 <a id="parallels"></a>
+<details>
+<summary>03　Parallels + hostrun，保留原生 macOS 工作流</summary>
 
 ## 03　Parallels 里用 macOS，hostrun 把任务送回真机
 
@@ -415,7 +513,11 @@ bash "$REPO/scripts/verify.sh"
 
 [回到八种方案横评](#comparison) · [回到七步主教程](#orca)
 
+</details>
+
 <a id="native"></a>
+<details>
+<summary>04　本机与静态 IP，理清应用和终端各自的设置</summary>
 
 ## 04　本机环境清理与独享静态 IP
 
@@ -473,7 +575,11 @@ HTTPS_PROXY=http://127.0.0.1:7890 claude
 
 [回到八种方案横评](#comparison) · [回到七步主教程](#orca)
 
+</details>
+
 <a id="zenmux"></a>
+<details>
+<summary>05　ZenMux，给模型调用设预算</summary>
 
 ## 05　用 ZenMux 给 Claude Code 单独设一个预算
 
@@ -580,7 +686,11 @@ bash -c '
 
 [回到八种方案横评](#comparison) · [回到七步主教程](#orca)
 
+</details>
+
 <a id="copilot"></a>
+<details>
+<summary>06　VS Code + Copilot，用现有团队席位开发</summary>
 
 ## 06　在 VS Code 里使用 Claude Agent，由 Copilot 计费
 
@@ -662,7 +772,11 @@ bash -c '
 
 [回到八种方案横评](#comparison) · [回到七步主教程](#orca)
 
+</details>
+
 <a id="macmini"></a>
+<details>
+<summary>07　Mac mini + KVM，远程操作实体 Mac</summary>
 
 ## 07　北美家宽里的 Mac mini，接入硬件 KVM
 
@@ -714,7 +828,11 @@ bash -c '
 
 [回到八种方案横评](#comparison) · [回到七步主教程](#orca)
 
+</details>
+
 <a id="hybrid"></a>
+<details>
+<summary>08　本机 + VPS + 自有家宽，管理模型网关</summary>
 
 ## 08　本机 Harness + 美西 VPS + 自有家宽出口
 
@@ -844,7 +962,11 @@ bash -c '
 
 [回到八种方案横评](#comparison) · [回到七步主教程](#orca)
 
+</details>
+
 <a id="billing"></a>
+<details>
+<summary>A　购买订阅、核对扣款和退款</summary>
 
 ## A　付款、续费与退款
 
@@ -898,9 +1020,15 @@ bash -c '
 
 **检查结果**　能找到唯一对应的订单、实际付款渠道、权益状态与下一次续费日期。发现异常时先暂停重复购买。
 
-<a id="help"></a>
+[回到八种方案横评](#comparison) · [回到七步主教程](#orca)
 
-## B　断线、网关报错和账号申诉
+</details>
+
+<a id="help"></a>
+<details>
+<summary>B　网关报错、用量排查和账号申诉</summary>
+
+## B　服务故障、网关报错和账号申诉
 
 ### 一分钟内先做三件事
 
@@ -979,8 +1107,35 @@ bash -c '
 
 *图 B.4　[数据导出路径](https://support.claude.com/en/articles/9450526-export-your-claude-data) · 建议平时就保存重要结果，避免到停用时才第一次导出。*
 
+[回到八种方案横评](#comparison) · [回到七步主教程](#orca)
+
+</details>
+
+<a id="comparison"></a>
+
+## 横评　八种方案用下来，我会怎么选？
+
+如果让我再选一次，我还是会把日常开发放在海外 VPS 上。但要是你只想把工作和生活分开，或者团队已经买了 Copilot，照着我的配置再花一笔钱，可能就不合算了。
+
+我把每种方案帮我解决的问题、用起来最麻烦的地方和长期费用列在一起。点第一列能回到对应步骤。**我没有给「封号概率」打分。** 个人使用经历不能代替可靠的账号风险数据。
+
+| 方案 | 好用的地方 | 要接受的代价 | 主要费用 | 更适合谁 |
+| --- | --- | --- | --- | --- |
+| [01 VPS + Orca + Tailscale](#orca) | 项目集中在一台机器，换电脑也能接着做 | 要管理服务器、权限和备份，先确认代码允许放到远端 | 本例主机每月 36.90 或 39.99 美元，模型另计 | 每天开发、经常换设备的人 |
+| [02 GoldCage 双容器](#goldcage) | 桌面和工具独立，还能调用 Mac 编译 | 要管端口、挂载和宿主机权限，留意非商业许可 | 本机资源和网络服务 | 有空闲 Mac 算力，想分开工作环境的人 |
+| [03 Parallels + hostrun](#parallels) | 虚拟机里保留原生 Mac 应用，编译工具可以复用 | 共享目录和 SSH 权限需要维护，也占内存 | 虚拟机授权、内存和磁盘 | 依赖 macOS 应用又想隔开系统的人 |
+| [04 本机 + 静态 IP](#native) | 原来的编辑器和工具都能保留 | 浏览器和终端可能走不同配置，静态地址也未必独享 | 按需购买网络服务和流量 | 代码需留在本机，网络配置较简单的人 |
+| [05 ZenMux](#zenmux) | 能给不同项目分别控制模型开销 | 得查模型可用性、超额规则和数据处理条款 | 按量或订阅，可能有额外用量 | 要在多个模型间分配预算的人 |
+| [06 VS Code + Copilot](#copilot) | 可用团队现有席位，从编辑器里开始 | 可选模型和额度由组织策略与计划决定 | 席位、AI credits 和额外用量 | 已有 Copilot 权限的团队 |
+| [07 Mac mini + KVM](#macmini) | 用实体 Mac 跑原生任务，系统出问题时还能看屏幕 | 断电和硬件故障可能需要现场处理 | 设备、托管、宽带和维护 | 长期做苹果平台开发的人 |
+| [08 本机 + VPS + 家宽](#hybrid) | 代码留在本机，网关和日志自己管 | 要同时维护多台设备、网络和日志隐私 | API、主机、宽带和运维 | 有明确网关审计需求和维护能力的团队 |
+
+**最后算一笔我真正关心的账。** 假设原本每月已经花 20 美元使用模型服务，搬到服务器后这部分费用不变。按上面两个 8 GB 示例，选 [DMIT](#buy-dmit) 是每月 56.90 美元，选 [搬瓦工](#buy-bwh) 是 59.99 美元。换句话说，我每月多付的是那台主机的钱。如果还要备份、额外流量或付费软件，再把这些费用加进去。实际价格可以分别查 [Claude](https://claude.com/pricing)、[ZenMux](https://zenmux.ai/pricing/subscription) 和 [Copilot](https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing)。
+
+如果项目必须留在本机，我会先把本地工作环境分开。如果每天都要在几台电脑之间切换，项目又允许放到远端，这笔月租对我就值得。至于担心封号的朋友，我最建议你今天就做一件事。**关掉对话窗口，试试看，只靠仓库和项目文档，你能不能把昨天的工作接下去。**
+
 ---
 
-[回到七步主教程](#orca) · [八种方案横评](#comparison) · [延伸阅读，SagaSu 的原文](https://x.com/sujingshen/status/2127646690446569646) · [作者主页](https://alex-build.top/) · [反馈失效链接或界面变化](https://github.com/liaowu-alex/claude-stable-usage-guide/issues)
+[从第一步开始](#step-one) · [订阅与付款](#billing) · [排错与申诉](#help) · [延伸阅读，SagaSu 原文](https://x.com/sujingshen/status/2127646690446569646) · [作者主页](https://alex-build.top/) · [反馈失效链接或界面变化](https://github.com/liaowu-alex/claude-stable-usage-guide/issues)
 
-文中的 55 张图来自公开项目和厂商文档，各图下方附有出处。界面与套餐可能更新，请以打开时的页面为准。
+架构图为本文绘制。界面截图引自各图下方标注的项目文档、厂商和公开图文教程，原图权利归各自作者所有。购买示例仅用于说明界面，服务范围、库存和账单以官方页面为准。

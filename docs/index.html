@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Claude Code 稳定使用指南 · Alex’s Studio</title>
-<meta name="description" content="试过八种方法后，我最常用 VPS + Orca + Tailscale。跟我用七步搭好 Claude Code 远程工作区，断开一次再看任务有没有继续，最后对照八种方法的优缺点和成本。">
+<title>为了稳定使用 Claude，我折腾了 8 种方案，最终选择了这一套 · Alex’s Studio</title>
+<meta name="description" content="从账号被停用的担忧说起。对照搬瓦工和 DMIT 的购买截图，用七步搭起 VPS、Orca 和 Tailscale 工作区，最后比较八种方法的成本、局限和适用场景。">
 <meta name="theme-color" content="#faf8f1">
 <link rel="icon" href="assets/route.svg" type="image/svg+xml">
 <style>
@@ -91,8 +91,7 @@ article h2 .index{flex-shrink:0}
 section .step-links + h3{margin-top:26px}
 @media(max-width:600px){.step-links{gap:8px 13px}}
 .hero p+p{margin-top:12px}
-.hero strong{font-weight:670;white-space:nowrap}.hero p{text-wrap:pretty}
-.hero h1{font-size:clamp(34px,3.52vw,51px);line-height:1.3;letter-spacing:-.04em}
+.hero p{text-wrap:pretty}
 #orca .index{display:none}
 #orca>h2{display:block}
 #comparison .index{font:600 14px/1.45 system-ui;letter-spacing:.06em;border:1px solid #cfad96;padding:4px 8px;border-radius:4px;align-self:center}
@@ -122,23 +121,47 @@ nav a[href="#comparison"] span{font:600 12px/1.3 system-ui;color:var(--orange)}
 #comparison td:nth-child(2):before{content:"好用的地方"}
 #comparison td:nth-child(3):before{content:"取舍"}
 #comparison td:nth-child(4):before{content:"主要费用"}
-#comparison td:nth-child(5):before{content:"笔记本休眠后"}}
+#comparison td:nth-child(5):before{content:"更适合谁"}}
 @media(max-width:380px){.hero h1{font-size:clamp(22px,7.2vw,28px)}.links{gap:13px;font-size:13px}.links a:first-child{padding:8px 10px;gap:8px}.art svg{max-height:132px}}
+
+.hero h1 span{display:block}
+.hero h1{text-wrap:balance;font-size:clamp(32px,3.14vw,45px);line-height:1.34}
+.hero p{line-height:1.8;font-size:16.5px}
+@media(max-width:365px){.hero h1 span{font-size:7.5vw}}
+.hero p:first-of-type{font-weight:600;color:var(--ink)}
+.preface p:first-child{margin-top:0}.preface{padding-bottom:17px}
+h4{font:650 19px/1.55 system-ui;color:var(--ink);margin:34px 0 12px}
+h4[id]{font-size:22px;border-top:1px solid #c8d4c4;padding-top:25px;margin-top:36px}
+.stores{display:flex;gap:20px;margin:0 0 12px 21px}
+.stores a{font:550 13px/1.5 system-ui;color:#096750;border-bottom:1px solid #87ac9f;padding:2px;border-radius:0}
+.annex{border-bottom:1px solid #d0d8cb}
+.annex:first-of-type{border-top:1px solid #d0d8cb;margin-top:28px}
+.annex>summary{display:flex;align-items:baseline;gap:16px;cursor:pointer;list-style:none;color:var(--ink);font:550 16px/1.7 system-ui;padding:15px 2px}
+.annex>summary::-webkit-details-marker{display:none}
+.annex>summary:before{content:"+";color:var(--orange);font:normal 21px/1 var(--mono)}
+.annex[open]>summary:before{content:"−"}
+.annex[open]>summary,.annex>summary:hover{color:var(--orange)}
+.annex section{padding:22px 0}
+#comparison{margin-top:52px}
+@media(max-width:800px){.hero h1{font-size:clamp(28px,7.55vw,40px)}.hero p{font-size:15.5px}.annex>summary{font-size:15px;gap:10px}h4[id]{font-size:19px}h4{font-size:17px}.stores{margin-bottom:5px}.links{gap:14px 17px}}
+@media(max-width:470px){#orca .matrix:first-of-type table{font-size:12px}#orca .matrix:first-of-type td,#orca .matrix:first-of-type th{padding:9px 6px}#orca .matrix:first-of-type th{width:25%}}
+@media print{.annex summary{display:none}.annex::details-content{content-visibility:visible}}
 </style>
 </head>
 <body id="top">
 <header class="mast"><div class="shell bar">
 <a class="identity" href="#top"><svg viewBox="0 0 36 36" class="logo" fill="none" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" fill="currentColor"/><path d="M6 27L19 7 26 27M9 22L30 14" stroke="#fff9ec" stroke-width="2.6" stroke-linejoin="round"/><circle cx="26" cy="8" r="2.1" fill="#fff9ec"/></svg>Alex’s Studio</a>
-<div class="menu"><a href="#orca">七步教程</a><a href="#comparison">八种方案横评</a><a href="#help">故障排查</a><a class="repo" aria-label="GitHub 代码仓库" href="https://github.com/liaowu-alex/claude-stable-usage-guide"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21v-4.1C4 18 4 15 2.5 14M16 21v-4.1c0-1.3-.4-1.9-1-2.6 3.2-.4 6-1.6 6-6 0-1.4-.5-2.5-1.5-3.4.2-.8.4-2.3-.2-3.5-1.6 0-3.3 1-4.3 1.7a15 15 0 0 0-6 0C8 2.4 6.3 1.4 4.7 1.4c-.6 1.2-.4 2.7-.2 3.5C3.5 5.8 3 6.9 3 8.3c0 4.4 2.8 5.6 6 6-.6.7-1 1.3-1 2.6"/></svg><span>GitHub ↗</span></a><button id="chapters" aria-controls="sidebar" aria-expanded="false">目录 ☰</button></div>
+<div class="menu"><a href="#orca-1">七步教程</a><a href="#comparison">八种方案横评</a><a href="#help">故障排查</a><a class="repo" aria-label="GitHub 代码仓库" href="https://github.com/liaowu-alex/claude-stable-usage-guide"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21v-4.1C4 18 4 15 2.5 14M16 21v-4.1c0-1.3-.4-1.9-1-2.6 3.2-.4 6-1.6 6-6 0-1.4-.5-2.5-1.5-3.4.2-.8.4-2.3-.2-3.5-1.6 0-3.3 1-4.3 1.7a15 15 0 0 0-6 0C8 2.4 6.3 1.4 4.7 1.4c-.6 1.2-.4 2.7-.2 3.5C3.5 5.8 3 6.9 3 8.3c0 4.4 2.8 5.6 6 6-.6.7-1 1.3-1 2.6"/></svg><span>GitHub ↗</span></a><button id="chapters" aria-controls="sidebar" aria-expanded="false">目录 ☰</button></div>
 </div><div id="rail"></div></header>
 <main class="shell">
 <div class="hero">
 <div><div class="kicker">Alex 的开发笔记 &nbsp; / &nbsp; 2026.12</div>
-<h1>Claude Code 稳定使用指南</h1>
-<p>用 Claude Code 做项目，我最怕的是它干到一半，电脑突然掉线。再连上时，刚才那条指令到底要不要重发？万一它还在改同一批文件呢？</p>
-<p>为了让 Claude 用起来更稳，我翻了不少教程，前后试了 <strong>8 种方案</strong>。如果你也常用它写代码、改产品，我最推荐 <strong>VPS + Orca + Tailscale</strong>。</p>
+<h1><span>为了稳定使用 Claude，</span><span>我折腾了 8 种方案，</span><span>最终选择了这一套</span></h1>
+<p>对于国内的 Claude 用户来说，最让人头疼的事情，恐怕就是封号了。</p>
+<p>好不容易注册了账号，解决了支付问题，花了 <a href="https://claude.com/pricing">100 美元订 Max，甚至花 200 美元订 Ultra</a>，结果用了没几天，突然收到一封账号停用的邮件。</p>
+<p>尤其是当你已经习惯用 Claude Code 开发产品，手里还有几个正在进行的项目时，账号突然用不了，整个开发进度都会受到影响。这也是我开始研究如何稳定使用 Claude 的原因。</p>
 
-<div class="links"><a href="#orca">跟我一步步搭好 <span>↓</span></a><a href="#comparison">八种方案横评 ↓</a></div></div>
+<div class="links"><a href="#orca-1">从第一步开始 <span>↓</span></a><a href="#comparison">八种方案横评 ↓</a></div></div>
 <div class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 345" role="img" aria-label="山径沿着松林蜿蜒通向山顶的工作室">
 <defs>
  <clipPath id="ridge"><path d="M10 313C20 222 63 115 175 102C223 12 432-19 501 72C549 130 568 210 565 313Z"/></clipPath>
@@ -178,42 +201,116 @@ nav a[href="#comparison"] span{font:600 12px/1.3 system-ui;color:var(--orange)}
 </div>
 <div class="layout">
 <aside id="sidebar"><div class="toc-title">阅读目录 <small>Claude Code</small></div>
-<nav aria-label="章节"><a class="chapter" href="#orca"><span>01</span>我的七步搭建方法</a><div class="outline"><a href="#orca-1"><span>1</span>选服务器，登录 VPS</a><a href="#orca-2"><span>2</span>让两台设备连上私网</a><a href="#orca-3"><span>3</span>装好两端的 Orca</a><a href="#orca-4"><span>4</span>启动服务，获取链接</a><a href="#orca-5"><span>5</span>配对并启动 Claude Code</a><a href="#orca-6"><span>6</span>在远端预览网页</a><a href="#orca-7"><span>7</span>断开重连，验证任务</a></div><a class="chapter" href="#comparison"><span>横评</span>八种方案怎么选</a><details id="others"><summary>另外七种方法</summary><a class="chapter" href="#goldcage"><span>02</span>GoldCage 双容器</a><a class="chapter" href="#parallels"><span>03</span>Parallels 虚拟机</a><a class="chapter" href="#native"><span>04</span>本机与静态 IP</a><a class="chapter" href="#zenmux"><span>05</span>ZenMux 网关</a><a class="chapter" href="#copilot"><span>06</span>VS Code 与 Copilot</a><a class="chapter" href="#macmini"><span>07</span>Mac mini 与 KVM</a><a class="chapter" href="#hybrid"><span>08</span>自建网关与家宽</a></details><div class="appendix">常见问题</div><a class="chapter" href="#billing"><span>A</span>订阅与付款</a><a class="chapter" href="#help"><span>B</span>排错与申诉</a></nav>
-<p class="meta">作者 &nbsp; <a href="https://alex-build.top/">Alex</a><br>更新于 2026 年 12 月 25 日<br>独立教程 · 以 macOS 为例<br><a href="https://x.com/sujingshen/status/2127646690446569646">参考阅读 · SagaSu 原文 ↗</a></p></aside>
-<article><section id="orca" aria-labelledby="head-orca"><span id="network"></span><h2 id="head-orca"><span class="index">01</span>七步搭好远程工作区</h2>
-<p>有时候，项目的测试还得跑十几分钟，我却得带着电脑出门了。我希望到下一个地方，打开电脑就能回到原来的终端，直接看结果。</p>
-<p>这套组合好用的地方就在这里。<strong>我把项目和 Claude Code 留在一台一直开着的服务器上。</strong> Mac 合盖以后，测试还能在远端继续跑。换个网络连回去，我就能先看日志，再决定要不要重新执行。</p>
+<nav aria-label="章节"><a class="chapter" href="#orca"><span>01</span>我的七步搭建方法</a><div class="outline"><a href="#orca-1"><span>1</span>选购和登录 VPS</a><a href="#orca-2"><span>2</span>让两台设备连上私网</a><a href="#orca-3"><span>3</span>装好两端的 Orca</a><a href="#orca-4"><span>4</span>启动服务，获取链接</a><a href="#orca-5"><span>5</span>配对并启动 Claude Code</a><a href="#orca-6"><span>6</span>在远端预览网页</a><a href="#orca-7"><span>7</span>后台服务与项目备份</a></div><div class="stores"><a href="#buy-bwh">搬瓦工</a><a href="#buy-dmit">DMIT</a></div><a class="chapter" href="#comparison"><span>横评</span>八种方案怎么选</a><details id="others"><summary>另外七种方法</summary><a class="chapter" href="#goldcage"><span>02</span>GoldCage 双容器</a><a class="chapter" href="#parallels"><span>03</span>Parallels 虚拟机</a><a class="chapter" href="#native"><span>04</span>本机与静态 IP</a><a class="chapter" href="#zenmux"><span>05</span>ZenMux 网关</a><a class="chapter" href="#copilot"><span>06</span>VS Code 与 Copilot</a><a class="chapter" href="#macmini"><span>07</span>Mac mini 与 KVM</a><a class="chapter" href="#hybrid"><span>08</span>自建网关与家宽</a></details><div class="appendix">常见问题</div><a class="chapter" href="#billing"><span>A</span>订阅与付款</a><a class="chapter" href="#help"><span>B</span>排错与申诉</a></nav>
+<p class="meta">作者 &nbsp; <a href="https://alex-build.top/">Alex</a><br>更新于 2026 年 12 月 25 日<br>独立教程 · Mac 与 Ubuntu<br><a href="https://x.com/sujingshen/status/2127646690446569646">参考阅读 · SagaSu 原文 ↗</a></p></aside>
+<article><div class="preface"><p>这段时间，我翻了大量国内外的教程，看了不少 X 上开发者分享的经验，也亲自尝试了各种各样的方案。从本地环境隔离、虚拟机，到海外 VPS、远程工作站，再到独立的模型网关，前后整理出了 <strong>8 种不同的使用方案</strong>。</p>
+<p>有些方案成本很低，但维护起来比较麻烦。有些方案体验很好，但每个月的费用实在有点高。综合考虑使用体验、搭建成本、环境隔离和后期维护，我个人目前最推荐的是 <strong>海外 VPS + Orca + Tailscale</strong>。</p>
+</div><section id="orca" aria-labelledby="head-orca"><span id="network"></span><h2 id="head-orca"><span class="index">01</span>我为什么选海外 VPS + Orca + Tailscale</h2>
+<p>我在研究这些方案时，发现大家经常把几个问题混在一起。比如昨天还能用，今天终端突然报了一个 <code>403</code>，我第一反应也会是「是不是又封号了？」可如果网页还能正常对话，出错的只有公司网关下的一个模型，我就会先去查这个项目有没有调用它的权限。</p>
+<p>这两种情况，处理起来完全不同。<strong>我希望能把账号、网络和项目分开管理。</strong> 真出了问题，我知道先查哪里。即使暂时用不了 Claude，代码、测试和上次做的决定也还在手里。</p>
 <ul>
-<li><strong>VPS</strong> 是我租的云服务器。项目文件、开发工具和跑到一半的任务都在这里。</li>
-<li><strong>Tailscale</strong> 把 Mac 和服务器连进同一个私有网络，Orca 的连接端口可以留在私网里。</li>
-<li><strong>Orca</strong> 是我在 Mac 上用的工作台。点开远端项目，就能看到文件、终端和网页预览。</li>
+<li><strong>VPS</strong> 是我租的一台海外服务器。我把项目文件、开发工具和 Claude Code 装在这里。</li>
+<li><strong><a href="https://orca.dev/docs/remote-servers" target="_blank" rel="noopener noreferrer">Orca</a></strong> 是我在电脑上打开的工作台。选中服务器，就能看文件、用终端、预览网页。</li>
+<li><strong><a href="https://tailscale.com/docs/how-to/connect-to-devices" target="_blank" rel="noopener noreferrer">Tailscale</a></strong> 在我的电脑和服务器之间建一条加密的私网连接，Orca 的服务端口只在这张私网里使用。</li>
 </ul>
-<figure><button type="button" class="zoom" aria-label="放大图片 Orca 文档列出本机和服务端各自负责的操作"><img alt="Orca 文档列出本机和服务端各自负责的操作" src="assets/orca-topology.png" width="936" height="430" loading="eager" decoding="async"></button><figcaption><span>图 1.1　<a href="https://orca.dev/docs/remote-servers#what-runs-where" target="_blank" rel="noopener noreferrer">Orca 运行位置</a> · 左边是手里的电脑，右边是服务器。读这张图时，先找仓库和终端进程在哪一边。</span></figcaption>
+<figure><button type="button" class="zoom" aria-label="放大图片 Mac 上的 Orca 客户端经 Tailscale 私网连接到海外 VPS，项目与 Claude Code 运行在服务器上"><img alt="Mac 上的 Orca 客户端经 Tailscale 私网连接到海外 VPS，项目与 Claude Code 运行在服务器上" src="assets/workspace-map.png" width="1800" height="720" loading="eager" decoding="async"></button><figcaption><span>图 1.1　我这套工作区的连接方式。按 <a href="https://orca.dev/docs/remote-servers#what-runs-where" target="_blank" rel="noopener noreferrer">Orca 的运行位置说明</a>绘制。项目在右边，操作它的窗口在左边。</span></figcaption>
 </figure>
-<p>这套方法需要付服务器月租。如果你只偶尔问几句话，或者项目规定代码必须留在本机，可以直接看<a href="#comparison">后面的横评</a>，先别急着买服务器。</p>
-<p>接下来我用一台 Mac 和一台 Ubuntu 服务器，从选机器、连私网开始，一步步把 Claude Code 跑起来。最后我们会主动断开一次连接，再回来看看任务到底有没有继续。</p>
+<h4>这套方案最吸引我的五个地方</h4>
+<ol>
+<li><strong>开发环境独立。</strong> 本机要装新版本的 Node.js，远端老项目仍能沿用它原来的依赖。</li>
+<li><strong>成本相对可控。</strong> 先租一个月，跑过自己的项目再决定要不要加内存。前期不用先买一台 Mac mini。</li>
+<li><strong>换设备方便。</strong> 换到另一台获准使用的电脑，装好客户端、重新配对，就能打开同一份项目。</li>
+<li><strong>适合长任务。</strong> 编译、跑测试和 Agent 任务都在服务器里执行。进度和日志可以留在项目旁边。</li>
+<li><strong>备份和迁移更容易。</strong> 代码进 Git，重要决策写进项目文档，未纳入版本管理的数据另做备份。换开发工具也能接着干。</li>
+</ol>
 <blockquote>
-<p><strong>购买前先确认</strong>　服务器费和 Claude 费用分开算。中国大陆目前不在 <a href="https://www.anthropic.com/legal/supported-regions" target="_blank" rel="noopener noreferrer">Anthropic 支持地区</a>内，租服务器不会改变账号的使用资格。本文处理的是开发过程中的连接和任务中断。收到停用通知、付款异常或用量提示时，请先看<a href="#help">账号排查</a>和<a href="#billing">账单说明</a>。</p>
+<p><strong>买之前请先看这一条。</strong> 中国大陆目前不在 <a href="https://www.anthropic.com/legal/supported-regions" target="_blank" rel="noopener noreferrer">Anthropic 官方支持地区</a>内。海外服务器、VPN 和第三方网关都不能改变实际使用资格。我没有可靠的数据证明这套组合能降低封号概率。如果你已经收到停用通知，先走<a href="https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals" target="_blank" rel="noopener noreferrer">官方复核</a>，别为了解封去买服务器。下文的 Claude 操作以本人及所在组织符合使用条件为前提。</p>
 </blockquote>
-<div class="step-links" role="group" aria-label="本章步骤"><a href="#orca-1">1 选 VPS</a><a href="#orca-2">2 连私网</a><a href="#orca-3">3 装 Orca</a><a href="#orca-4">4 启动服务</a><a href="#orca-5">5 打开项目</a><a href="#orca-6">6 预览网页</a><a href="#orca-7">7 断开重连</a></div><h3 id="orca-1">第一步　选一台 VPS，先从 Mac 登录<a href="#orca-1" class="anchor" aria-label="链接到第一步　选一台 VPS，先从 Mac 登录">#</a></h3>
-<p><strong>已经有服务器？</strong> 直接从本步的「登录服务器」开始。第一次租用，我建议先看项目需要多少内存、能不能放到远端，再决定买哪一档。</p>
-<p>我用 DigitalOcean 的界面举例。打开<a href="https://docs.digitalocean.com/products/droplets/how-to/create/" target="_blank" rel="noopener noreferrer">创建主机说明</a>，在项目里点 <strong>Create → Droplets</strong>，选择机房和 <strong>Ubuntu LTS</strong> 镜像。下面的命令按这个系统来写。</p>
-<figure><button type="button" class="zoom" aria-label="放大图片 DigitalOcean 的操作系统选择"><img alt="DigitalOcean 的操作系统选择" src="assets/chooseos.png" width="1000" height="699" loading="lazy" decoding="async"></button><figcaption><span>图 1.2　<a href="https://docs.digitalocean.com/products/droplets/how-to/create/" target="_blank" rel="noopener noreferrer">创建主机</a> · 看 Choose an image 这一栏，选 Ubuntu。已有其他系统时，先核实安装包是否兼容。</span></figcaption>
+<h4>接下来，我会用七步带你搭好这套环境</h4>
+<p>我用 Mac 连一台装了 Ubuntu 的海外 VPS。我们先选机器、连私网，再装 Orca、打开已有项目，最后用项目里的一条实际任务验证整套环境。有服务器的朋友可以从<a href="#vps-login">登录服务器</a>开始。只想解决扣款或网关问题，可以直接看<a href="#billing">订阅与付款</a>和<a href="#help">排错与申诉</a>。</p>
+<div class="step-links" role="group" aria-label="本章步骤"><a href="#orca-1">1 选 VPS</a><a href="#orca-2">2 连私网</a><a href="#orca-3">3 装 Orca</a><a href="#orca-4">4 启动服务</a><a href="#orca-5">5 打开项目</a><a href="#orca-6">6 预览网页</a><a href="#orca-7">7 验证备份</a></div><h3 id="orca-1">第一步　选一台合适的海外 VPS<span id="step-one"></span><a href="#orca-1" class="anchor" aria-label="链接到第一步　选一台合适的海外 VPS">#</a></h3>
+<p>我通常先看项目跑起来要多少内存。只编辑文件、跑小脚本，可以先比 4 GB 档。要同时开浏览器、跑前端构建和测试，我会先看 <strong>8 GB 内存、160 GB SSD</strong> 这一档。下面用两家服务商的洛杉矶机房举例，方便对照。两家选一家就够了。</p>
+<div class="matrix" role="region" aria-label="01我为什么选海外 VPS + Orca + Tailscale" tabindex="0"><table>
+<thead>
+<tr>
+<th>同为 8 GB 内存</th>
+<th>CPU 与磁盘</th>
+<th>流量标法</th>
+<th>主机月费参考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://bandwagonhost.com/order/basic/Los%20Angeles/USCA_2" target="_blank" rel="noopener noreferrer">搬瓦工 Basic</a></td>
+<td>5 CPU，160 GB SSD</td>
+<td>每月 4 TB</td>
+<td>39.99 美元</td>
+</tr>
+<tr>
+<td><a href="https://www.dmit.io/pages/location/los-angeles" target="_blank" rel="noopener noreferrer">DMIT 洛杉矶 G4C8G</a></td>
+<td>4 vCore，160 GB SSD</td>
+<td>8000 GB，入站与出站取大值</td>
+<td>36.90 美元</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>我怎么选？</strong> 如果手里已经有搬瓦工的机器，优先复用。新买这两档的话，DMIT 每月少 3.09 美元，但我会先看自己常用网络到机房的延迟和丢包。远程敲字、拖动网页时，操作跟不跟手比端口标着多少 Gbps 更直观。别把机房所在城市、线路和账号资格当成一回事。</p>
+<p>这两笔报价都只算主机。库存、续费、税费和加购项看最终结算页。下面的购买截图分别引自<a href="https://bwhchina.net/blog/tutorials/how-to-buy-bandwagonhost/" target="_blank" rel="noopener noreferrer">瓦工中国</a>和 <a href="https://dmitvps.github.io/buying-guide/" target="_blank" rel="noopener noreferrer">DMIT 中文指南</a>。两家结账页都有访问验证，所以这里用公开的历史实图标出按钮位置，图中的套餐与金额不代表本次报价。</p>
+<p><a href="#buy-bwh">走搬瓦工流程</a> · <a href="#buy-dmit">走 DMIT 流程</a> · <a href="#vps-login">已有机器，直接登录</a></p>
+<h4 id="buy-bwh">A　搬瓦工 BandwagonHost 怎么买</h4>
+<p><strong>1．选地区、机房和配置。</strong> 打开<a href="https://www.bandwagonhost.com/order/basic" target="_blank" rel="noopener noreferrer">搬瓦工 Basic VPS</a>，在 <strong>Choose Location</strong> 点 <strong>Los Angeles</strong>，再选 <strong>USCA_2</strong>。往下看 <strong>VPS Configurations</strong>，把 <strong>Billing cycle</strong> 切到 <strong>1 Month</strong>。在 8 GB 那一行核对金额和周期，再点 <strong>Order</strong>。如果只看到半年付或年付，先想清楚能否接受一次付这么多。</p>
+<figure><button type="button" class="zoom" aria-label="放大图片 搬瓦工 Basic VPS 页面中的 Los Angeles、USCA_2 和 Billing cycle"><img alt="搬瓦工 Basic VPS 页面中的 Los Angeles、USCA_2 和 Billing cycle" src="assets/bwh-region.png" width="1024" height="786" loading="lazy" decoding="async"></button><figcaption><span>图 1.2　<a href="https://bwhchina.net/blog/tutorials/how-to-buy-bandwagonhost/#%E6%96%B9%E6%B3%95%E4%BA%8C%E4%BB%8E%E5%AE%98%E7%BD%91%E9%A1%B5%E9%9D%A2%E9%80%89%E6%8B%A9" target="_blank" rel="noopener noreferrer">瓦工中国，2026 年 10 月更新版</a> · 图中右下角勾了 1 Year。想先试一个月，改选同一排最左侧的 1 Month。</span></figcaption>
 </figure>
-<p>如果要同时开远程浏览器和跑构建，可以先拿 8 GB 内存这一档做预算，按项目的实际内存占用调整。选 <strong>Authentication → SSH Keys</strong>，添加自己的 SSH 公钥。再看一眼备份、磁盘和流量费用，确认总价后再创建。只关机仍可能产生费用。</p>
-<figure><button type="button" class="zoom" aria-label="放大图片 DigitalOcean 的主机规格与价格"><img alt="DigitalOcean 的主机规格与价格" src="assets/vmtypes.png" width="1098" height="1154" loading="lazy" decoding="async"></button><figcaption><span>图 1.3　<a href="https://docs.digitalocean.com/products/droplets/details/pricing/" target="_blank" rel="noopener noreferrer">主机计费</a> · 比较同档内存包含的 CPU、磁盘和流量。这里的报价只包含云主机相关服务。</span></figcaption>
+<p><strong>2．再确认一次购买周期。</strong> 在配置页展开 <strong>Billing Cycle</strong>。Monthly 是月付，Quarterly 是季付，Semi-Annually 是半年付，Annually 是年付。接着检查 <a href="https://bwhchina.net/blog/tutorials/how-to-buy-bandwagonhost/#%E9%80%89%E6%8B%A9%E6%95%B0%E6%8D%AE%E4%B8%AD%E5%BF%83location" target="_blank" rel="noopener noreferrer">Location 下拉菜单</a>，确保机房没变，再点 <strong>Add to Cart</strong>。</p>
+<figure><button type="button" class="zoom" aria-label="放大图片 搬瓦工配置页的四种账单周期、Location 和 Add to Cart"><img alt="搬瓦工配置页的四种账单周期、Location 和 Add to Cart" src="assets/bwh-cycle.png" width="873" height="393" loading="lazy" decoding="async"></button><figcaption><span>图 1.3　<a href="https://bwhchina.net/blog/tutorials/how-to-buy-bandwagonhost/#%E9%80%89%E6%8B%A9%E8%B4%A6%E5%8D%95%E5%91%A8%E6%9C%9Fbilling-cycle" target="_blank" rel="noopener noreferrer">瓦工中国，账单周期实图</a> · 这张示例的 Location 是温哥华。选洛杉矶的读者在这里重新核对 USCA_2。</span></figcaption>
 </figure>
-<p><strong>登录服务器。</strong> 按<a href="https://docs.digitalocean.com/products/networking/firewalls/how-to/create/" target="_blank" rel="noopener noreferrer">防火墙说明</a>把管理入口限定给可信来源，保留云控制台恢复通道。在 Mac 打开「终端」，按 <a href="https://docs.digitalocean.com/products/droplets/how-to/connect-with-ssh/openssh/" target="_blank" rel="noopener noreferrer">OpenSSH 连接说明</a>登录。命令格式是 <code>ssh 用户名@服务器地址</code>，把两项都换成你的实际信息。</p>
-<p>登录后，这个窗口里输入的命令就会在 VPS 上执行。以下用有 sudo 权限的普通开发用户操作。先在这个窗口运行下面几行。</p>
+<p><strong>3．对一下今天扣多少，下次扣多少。</strong> 到 <strong>Order Summary</strong> 看 <strong>Total Due Today</strong> 和 <strong>Total Recurring</strong>，分别是本次应付和后续周期的续费。看错规格就点 <strong>Edit Configuration</strong>。确认购物车里只有需要的机器，再点 <strong>Checkout</strong>。</p>
+<figure><button type="button" class="zoom" aria-label="放大图片 搬瓦工订单摘要中的本次付款、续费金额与 Checkout"><img alt="搬瓦工订单摘要中的本次付款、续费金额与 Checkout" src="assets/bwh-review.png" width="1024" height="471" loading="lazy" decoding="async"></button><figcaption><span>图 1.4　<a href="https://bwhchina.net/blog/tutorials/how-to-buy-bandwagonhost/#%E6%A0%B8%E5%AF%B9%E8%AE%A2%E5%8D%95%E4%BF%A1%E6%81%AF" target="_blank" rel="noopener noreferrer">瓦工中国，订单摘要</a> · 绿色行看本次，粉色行看续费。这是另一笔年付订单，注意价格末尾的 Annually。</span></figcaption>
+</figure>
+<p><strong>4．填账单资料并付款。</strong> 老用户点 <strong>Already Registered?</strong>，新用户在 <a href="https://bwhchina.net/blog/tutorials/how-to-buy-bandwagonhost/#%E7%99%BB%E5%BD%95%E6%88%96%E5%A1%AB%E5%86%99%E8%B4%A6%E5%8D%95%E5%9C%B0%E5%9D%80" target="_blank" rel="noopener noreferrer">Your Details</a> 填本人常用邮箱、姓名、电话和真实账单地址。如果有 Public SSH Keys 一栏，只填自己的公钥。到 <strong>Payment Method</strong> 选择本次可用的方式。核对币种、总价和条款，决定购买再点 <strong>Complete Order</strong>。收到验证邮件先验证邮箱。如果生成了未支付账单，从客户中心打开对应账单完成付款。</p>
+<figure><button type="button" class="zoom" aria-label="放大图片 搬瓦工结账页的付款方式、条款和 Complete Order"><img alt="搬瓦工结账页的付款方式、条款和 Complete Order" src="assets/bwh-payment.png" width="1023" height="611" loading="lazy" decoding="async"></button><figcaption><span>图 1.5　<a href="https://bwhchina.net/blog/tutorials/how-to-buy-bandwagonhost/#%E9%80%89%E6%8B%A9%E6%94%AF%E4%BB%98%E6%96%B9%E5%BC%8F" target="_blank" rel="noopener noreferrer">瓦工中国，付款区域</a> · 提交订单和付款成功是两件事。已扣款却仍显示未付时，先核对订单号，避免重复支付。</span></figcaption>
+</figure>
+<p><strong>5．取回服务器信息。</strong> 从<a href="https://bandwagonhost.com/clientarea.php?action=products" target="_blank" rel="noopener noreferrer">客户中心</a>进 <strong>Services → My Services → KiwiVM Control Panel</strong>。在 <strong>Main Controls</strong> 记下 IP 和 <strong>SSH Port</strong>，端口以面板显示为准。新空机需要选择系统时，选可用的 Ubuntu LTS。已有数据的机器别点重装。可对照<a href="https://bandwagonhost.com/kb.php?action=displayarticle&amp;id=30" target="_blank" rel="noopener noreferrer">官方控制面板图解的第 3、4、16 步</a>和<a href="https://bandwagonhost.com/kb.php?action=displayarticle&amp;id=21" target="_blank" rel="noopener noreferrer">续费设置</a>。</p>
+<p>到这里，搬瓦工就选好了。直接跳到<a href="#vps-login">登录服务器</a>，不用再买第二台。</p>
+<h4 id="buy-dmit">B　DMIT 怎么买</h4>
+<p><strong>1．找对产品线。</strong> 打开 <a href="https://www.dmit.io/pages/location/los-angeles" target="_blank" rel="noopener noreferrer">DMIT 洛杉矶机房</a>，用浏览器的页面搜索找 <code>LAX.AN5.T1 (GENERAL)</code>，再找 <strong>G4C8G</strong>。看清 4 vCore、8 GB、160 GB SSD 和 <strong>Monthly</strong>，点该行的 <strong>Order Now</strong>。同一页可能有金额相同的年付小套餐，别只看数字。找不到这档时，从<a href="https://www.dmit.io/pages/cloud-instance" target="_blank" rel="noopener noreferrer">产品列表</a>核对当前供应。</p>
+<figure><button type="button" class="zoom" aria-label="放大图片 DMIT 旧版套餐列表右侧的 Order Now 按钮"><img alt="DMIT 旧版套餐列表右侧的 Order Now 按钮" src="assets/dmit-plans.png" width="1024" height="385" loading="lazy" decoding="async"></button><figcaption><span>图 1.6　<a href="https://dmitvps.github.io/buying-guide/" target="_blank" rel="noopener noreferrer">DMIT 中文指南，2025 年 8 月 7 日</a> · 蓝色按钮在每行最右侧。这张图是旧版 LAX.Pro 产品线，第一行 TINY 只有 2 GB。</span></figcaption>
+</figure>
+<p><strong>2．把周期、登录方式和系统一次选好。</strong> 在 <strong>Choose Billing Cycle</strong> 选 <strong>Monthly</strong>。在 <strong>SSH Key</strong> 选择下单后生成密钥，或选择自己<a href="https://docs.dmit.io/zh/guide/sshkeys/apply-ssh-key" target="_blank" rel="noopener noreferrer">已经导入的公钥</a>。在 <strong>VM Template</strong> 选择 Ubuntu 24.04 LTS（若可选），后文以它为例。</p>
+<figure><button type="button" class="zoom" aria-label="放大图片 DMIT 配置页从上到下的周期、SSH Key 和 VM Template"><img alt="DMIT 配置页从上到下的周期、SSH Key 和 VM Template" src="assets/dmit-config.png" width="1024" height="457" loading="lazy" decoding="async"></button><figcaption><span>图 1.7　<a href="https://dmitvps.github.io/buying-guide/#%E7%AC%AC%E4%B8%89%E6%AD%A5%E9%85%8D%E7%BD%AE-vps-%E5%8F%82%E6%95%B0" target="_blank" rel="noopener noreferrer">DMIT 中文指南，实例配置</a> · 旧图默认选中 Debian，右侧 9.99 美元是旧 TINY 的金额。照本教程操作时，要自行核对 Ubuntu 和实际规格。</span></figcaption>
+</figure>
+<p><strong>3．检查加购项，进入购物车。</strong> 下拉到<a href="https://dmitvps.github.io/buying-guide/#%E7%AC%AC%E4%B8%89%E6%AD%A5%E9%85%8D%E7%BD%AE-vps-%E5%8F%82%E6%95%B0" target="_blank" rel="noopener noreferrer">额外 IP、内存和磁盘</a>。没有额外需求就把加购数量留在 0，看清 <strong>Total Due Today</strong> 再点 <strong>Continue</strong>。进入 <strong>Review &amp; Checkout</strong> 后，逐项确认套餐、系统、加购项、周期和应付金额。要改就点 <strong>Edit</strong>，全都对了再点 <strong>Checkout</strong>。</p>
+<figure><button type="button" class="zoom" aria-label="放大图片 DMIT 购物车中的 Edit、Total Due Today 和 Checkout"><img alt="DMIT 购物车中的 Edit、Total Due Today 和 Checkout" src="assets/dmit-cart.png" width="1024" height="483" loading="lazy" decoding="async"></button><figcaption><span>图 1.8　<a href="https://dmitvps.github.io/buying-guide/#%E7%AC%AC%E5%9B%9B%E6%AD%A5%E6%B7%BB%E5%8A%A0%E5%88%B0%E8%B4%AD%E7%89%A9%E8%BD%A6%E5%B9%B6%E4%BD%BF%E7%94%A8%E4%BC%98%E6%83%A0%E7%A0%81" target="_blank" rel="noopener noreferrer">DMIT 中文指南，购物车</a> · 核对左侧的 VM Template 和附加项，再看右侧小计与下方的应付金额。</span></figcaption>
+</figure>
+<p><strong>4．登录或注册，核对付款。</strong> 已有账号点 <a href="https://dmitvps.github.io/buying-guide/#%E7%AC%AC%E4%BA%94%E6%AD%A5%E8%B4%A6%E5%8F%B7%E7%99%BB%E5%BD%95%E6%88%96%E6%B3%A8%E5%86%8C" target="_blank" rel="noopener noreferrer">Already Registered?</a>，首次购买用本人真实资料注册。在 <strong>Payment Details</strong> 选可用的支付方式，按<a href="https://docs.dmit.io/zh/guide/faq/billing" target="_blank" rel="noopener noreferrer">官方计费说明</a>核实账单资料。阅读条款，确认续费周期和总价后再点 <strong>Complete Order</strong>，按账单指引支付。新用户按提示验证邮箱。回到客户中心核对账单是否已付、实例是否已开通。</p>
+<figure><button type="button" class="zoom" aria-label="放大图片 DMIT 结账页面上的 Payment Details 付款选择区域"><img alt="DMIT 结账页面上的 Payment Details 付款选择区域" src="assets/dmit-payment.png" width="466" height="102" loading="lazy" decoding="async"></button><figcaption><span>图 1.9　<a href="https://dmitvps.github.io/buying-guide/#%E7%AC%AC%E5%85%AD%E6%AD%A5%E9%80%89%E6%8B%A9%E6%94%AF%E4%BB%98%E6%96%B9%E5%BC%8F%E5%B9%B6%E5%AE%8C%E6%88%90%E6%94%AF%E4%BB%98" target="_blank" rel="noopener noreferrer">DMIT 中文指南，支付选项局部</a> · 以自己结账时实际出现的渠道为准。</span></figcaption>
+</figure>
+<p><strong>5．先拿到 SSH 密钥。</strong> 打开<a href="https://www.dmit.io/clientarea.php?action=services" target="_blank" rel="noopener noreferrer">实例列表</a>，点实例名称。选了自动生成密钥的用户，进入 <strong>Access</strong>，点 <strong>Download</strong>。下载机会只有一次，妥善保管压缩包。Mac 用里面的 <code>.pem</code> 私钥登录。选了自有公钥的用户继续用与它配对的私钥。</p>
+<figure><button type="button" class="zoom" aria-label="放大图片 DMIT 官方示例中 New SSH Keys 下的 Download 按钮和一次性下载提示"><img alt="DMIT 官方示例中 New SSH Keys 下的 Download 按钮和一次性下载提示" src="assets/dmit-key-download.png" width="698" height="322" loading="lazy" decoding="async"></button><figcaption><span>图 1.10　<a href="https://docs.dmit.io/zh/guide/instance/get-ssh-keys" target="_blank" rel="noopener noreferrer">DMIT 官方取密钥说明</a> · 先确认本地能打开下载包。私钥只留在自己控制的设备上，不要贴到聊天、仓库或表单里。</span></figcaption>
+</figure>
+<h4 id="vps-login">两家都从这里继续，第一次登录服务器</h4>
+<p>先打开 Mac 的「终端」。把下面格式中的用户名、端口和地址换成控制台给你的值。第一次连接前，用服务商控制台或可信渠道核对主机指纹。</p>
+<ul>
+<li><strong>搬瓦工</strong>　按 <a href="https://bandwagonhost.com/kb.php?action=displayarticle&amp;id=30" target="_blank" rel="noopener noreferrer">KiwiVM 的 SSH Port</a> 填 <code>ssh -p 实际端口 用户名@服务器地址</code>。若使用密钥，还要加上 <code>-i 私钥路径</code>。</li>
+<li><strong>DMIT</strong>　<a href="https://docs.dmit.io/zh/guide/faq/instance" target="_blank" rel="noopener noreferrer">默认禁止 root 密码远程登录</a>。假设你把私钥保存在 <code>~/.ssh/dmit.pem</code>，先执行 <code>chmod 600 ~/.ssh/dmit.pem</code>，再执行 <code>ssh -i ~/.ssh/dmit.pem -p 22 root@服务器地址</code>。实际用户与端口以<a href="https://docs.dmit.io/zh/guide/instance/connect/termius" target="_blank" rel="noopener noreferrer">实例面板</a>为准。</li>
+</ul>
+<p><strong>第一次进来是 root 怎么办？</strong> 我会把管理员和日常开发分开。已经有能使用 <code>sudo</code> 的普通用户，直接跳过下面三小步。</p>
+<ol>
+<li>在新装的 Ubuntu 上，用 root 登录后按 <a href="https://documentation.ubuntu.com/server/how-to/security/user-management/" target="_blank" rel="noopener noreferrer">Ubuntu 用户管理</a>运行 <code>adduser dev</code>，依提示为自己的开发用户设置密码，再用 <code>usermod -aG sudo dev</code> 授予管理权限。</li>
+<li>如果用密钥登录，按 <a href="https://documentation.ubuntu.com/server/how-to/security/openssh-server/" target="_blank" rel="noopener noreferrer">OpenSSH 指南</a>在服务器创建 <code>/home/dev/.ssh</code> 目录，把本机对应的 <code>.pub</code> 公钥整行加入该目录的 <code>authorized_keys</code>。目录和文件都应归 dev 用户所有，权限分别设为 <code>700</code> 和 <code>600</code>。切勿把 <code>.pem</code> 私钥传到服务器上。</li>
+<li>保留原来的窗口，另开一个终端。沿用刚才的端口、地址和密钥，把用户名换成 <code>dev</code>。登录后运行 <code>whoami</code> 应显示 <code>dev</code>。等 <code>sudo -v</code> 验证成功再关掉管理员窗口。</li>
+</ol>
+<p>在刚登录的 <strong>VPS 普通用户窗口</strong> 运行下面四行。后文说的「SSH 窗口」就是它。</p>
 <div class="codeblock"><div class="legend">VPS · SSH 窗口<button class="copy" type="button">复制</button></div><pre><code class="language-bash">hostname
 dpkg --print-architecture
 sudo apt update
 sudo apt install curl git xvfb
 </code></pre>
-</div><p>记下前两行输出。<strong>主机名</strong>留到第五步核对，<strong>服务器架构</strong>（<code>amd64</code> 或 <code>arm64</code>）留到第三步选安装包。后文提到「SSH 窗口」，指的就是刚刚登录服务器的这个窗口。</p>
+</div><p class="check"><strong>检查结果</strong>　记下第一行的主机名和第二行的架构。第三步用 <code>amd64</code> 或 <code>arm64</code> 选安装包，第五步用主机名确认打开的是同一台机器。</p>
 <h3 id="orca-2">第二步　让 Mac 和 VPS 在私网里找到彼此<a href="#orca-2" class="anchor" aria-label="链接到第二步　让 Mac 和 VPS 在私网里找到彼此">#</a></h3>
+<p>在第一步，我们用的是主机商提供的公网地址。接下来，我要让自己的电脑能访问 Orca，同时把它的服务端口留在私网里。这里用 Tailscale 建设备之间的 VPN，按默认方式连接就够了。它不会自动接管整台电脑的上网流量，本文也用不到<a href="https://tailscale.com/docs/features/exit-nodes" target="_blank" rel="noopener noreferrer">出口节点</a>。</p>
 <p>先在 <strong>Mac</strong> 按<a href="https://tailscale.com/docs/install/mac" target="_blank" rel="noopener noreferrer">安装指引</a>安装 Tailscale，登录你要用的账户。</p>
-<figure><button type="button" class="zoom" aria-label="放大图片 Tailscale 下载页的 macOS 和 Linux 平台选项"><img alt="Tailscale 下载页的 macOS 和 Linux 平台选项" src="assets/tailscale.png" width="1756" height="747" loading="lazy" decoding="async"></button><figcaption><span>图 1.4　<a href="https://tailscale.com/download/mac" target="_blank" rel="noopener noreferrer">客户端下载</a> · Mac 安装 macOS 版。另一端是 Linux 服务器，在刚才的 SSH 窗口里安装。</span></figcaption>
+<figure><button type="button" class="zoom" aria-label="放大图片 Tailscale 下载页的 macOS 和 Linux 平台选项"><img alt="Tailscale 下载页的 macOS 和 Linux 平台选项" src="assets/tailscale.png" width="1756" height="747" loading="lazy" decoding="async"></button><figcaption><span>图 1.11　<a href="https://tailscale.com/download/mac" target="_blank" rel="noopener noreferrer">客户端下载</a> · Mac 安装 macOS 版。另一端是 Linux 服务器，在刚才的 SSH 窗口里安装。</span></figcaption>
 </figure>
 <p>再回到 <strong>VPS 的 SSH 窗口</strong>，按 <a href="https://tailscale.com/docs/install/linux#mainstream-distributions" target="_blank" rel="noopener noreferrer">Linux 安装说明</a>下载脚本。用 <code>less</code> 查看内容，按 <code>q</code> 退出。</p>
 <div class="codeblock"><div class="legend">VPS · SSH 窗口<button class="copy" type="button">复制</button></div><pre><code class="language-bash">curl -fsSL https://tailscale.com/install.sh -o tailscale-install.sh &amp;&amp; less tailscale-install.sh
@@ -224,11 +321,12 @@ sudo tailscale up
 tailscale status
 tailscale ip -4
 </code></pre>
-</div><p><strong>这一步怎么看算连上了？</strong> 最后一行会给出 VPS 的 Tailscale IPv4 地址，第四步要用。打开 Mac 菜单栏的 Tailscale，找第一步记下的主机名，确认它在线。装过命令行工具的读者还可以在 Mac 本地运行 <code>tailscale ping 服务器私网地址</code>。收到 <code>pong</code> 就说明两端可达。找不到机器时，先查<a href="https://tailscale.com/docs/reference/tailscale-cli#ping" target="_blank" rel="noopener noreferrer">两端的私网和访问规则</a>。</p>
+</div><p class="check"><strong>检查结果</strong>　最后一行会给出 VPS 的 Tailscale IPv4 地址，第四步要用。打开 Mac 菜单栏的 Tailscale，找第一步记下的主机名，确认它在线。装过命令行工具的读者还可以在 Mac 本地运行 <code>tailscale ping 服务器私网地址</code>。收到 <code>pong</code> 就说明两端可达。找不到机器时，先查<a href="https://tailscale.com/docs/reference/tailscale-cli#ping" target="_blank" rel="noopener noreferrer">两端的私网和访问规则</a>。</p>
 <h3 id="orca-3">第三步　装好两端的 Orca，别选错服务器安装包<a href="#orca-3" class="anchor" aria-label="链接到第三步　装好两端的 Orca，别选错服务器安装包">#</a></h3>
+<p>先看第一步记下的架构。我要装两份 Orca，一份负责显示工作台，另一份负责在 VPS 上打开项目。</p>
 <p><strong>Mac 上</strong>打开 <a href="https://orca.dev/docs/install#download" target="_blank" rel="noopener noreferrer">Orca 下载页</a>，根据这台 Mac 的芯片选择客户端。</p>
 <p><strong>VPS 上</strong>我用 <a href="https://orca.dev/docs/install#linux" target="_blank" rel="noopener noreferrer">Linux 完整版</a>的 <code>.deb</code> 安装包。第六步要用浏览器预览网页，<a href="https://orca.dev/docs/remote-servers#install-only-the-server-on-linux" target="_blank" rel="noopener noreferrer">仅含服务器的压缩包</a>没有浏览器面板。</p>
-<figure><button type="button" class="zoom" aria-label="放大图片 在 Orca 官方安装页找到 Mac 和 Linux 两组下载入口"><img alt="在 Orca 官方安装页找到 Mac 和 Linux 两组下载入口" src="assets/orca-install.png" width="952" height="506" loading="lazy" decoding="async"></button><figcaption><span>图 1.5　<a href="https://orca.dev/docs/install#download" target="_blank" rel="noopener noreferrer">官方完整包</a> · 选 Linux 包时只看第一步记下的服务器架构。即使用的是 Apple 芯片 Mac，VPS 也可能要选 amd64。</span></figcaption>
+<figure><button type="button" class="zoom" aria-label="放大图片 在 Orca 官方安装页找到 Mac 和 Linux 两组下载入口"><img alt="在 Orca 官方安装页找到 Mac 和 Linux 两组下载入口" src="assets/orca-install.png" width="952" height="506" loading="lazy" decoding="async"></button><figcaption><span>图 1.12　<a href="https://orca.dev/docs/install#download" target="_blank" rel="noopener noreferrer">官方完整包</a> · 选 Linux 包时只看第一步记下的服务器架构。即使用的是 Apple 芯片 Mac，VPS 也可能要选 amd64。</span></figcaption>
 </figure>
 <p>打开 <a href="https://github.com/stablyai/orca/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>，展开 <strong>Assets</strong>，找到文件名末尾带 <code>_amd64.deb</code> 或 <code>_arm64.deb</code> 的对应版本。复制下载链接，先暂存在文本编辑器里。</p>
 <p>回到 <strong>VPS 的 Bash 终端</strong>，执行下面整段命令。等它提示输入地址，再粘贴刚才保存的链接，按回车。</p>
@@ -243,141 +341,99 @@ tailscale ip -4
     command -v orca-ide
 )
 </code></pre>
-</div><p>最后一行应显示 <code>orca-ide</code> 的安装路径，例如 <code>/usr/bin/orca-ide</code>。后面的命令请保留 <code>-ide</code>，在 Linux 上单独输入 <code>orca</code> 可能打开<a href="https://orca.dev/docs/install#the-cli-command-is-orca-ide" target="_blank" rel="noopener noreferrer">同名的屏幕阅读器</a>。</p>
+</div><p class="check"><strong>检查结果</strong>　最后一行应显示 <code>orca-ide</code> 的安装路径，例如 <code>/usr/bin/orca-ide</code>。后面的命令请保留 <code>-ide</code>，在 Linux 上单独输入 <code>orca</code> 可能打开<a href="https://orca.dev/docs/install#the-cli-command-is-orca-ide" target="_blank" rel="noopener noreferrer">同名的屏幕阅读器</a>。</p>
 <h3 id="orca-4">第四步　在 VPS 启动 Orca，拿到配对链接<a href="#orca-4" class="anchor" aria-label="链接到第四步　在 VPS 启动 Orca，拿到配对链接">#</a></h3>
-<p>在原来的 <strong>SSH 窗口</strong>运行 <code>tailscale ip -4</code>，确认地址和第二步一致。按<a href="https://orca.dev/docs/remote-servers#alternative-orca-serve" target="_blank" rel="noopener noreferrer">服务启动说明</a>执行下面这段命令。这里让 Orca 只监听私网地址，云平台无需向公网开放 6768 端口。私网内也只允许获授权的设备连接。</p>
+<p>在原来的 <strong>SSH 窗口</strong>运行 <code>tailscale ip -4</code>，确认地址和第二步一致。按<a href="https://orca.dev/docs/remote-servers#alternative-orca-serve" target="_blank" rel="noopener noreferrer">服务启动说明</a>执行下面这段命令。这里让 Orca 只监听私网地址，云平台无需向公网开放 6768 端口。如果私网中有其他人，先请管理员在 <a href="https://tailscale.com/docs/reference/examples/acls" target="_blank" rel="noopener noreferrer">Tailscale 访问规则</a>中将这台机器上的服务限制给需要的设备。</p>
 <div class="codeblock"><div class="legend">VPS · SSH 窗口<button class="copy" type="button">复制</button></div><pre><code class="language-bash">TS_IP="$(tailscale ip -4)" &amp;&amp; test -n "$TS_IP" &amp;&amp;
   orca-ide serve --port 6768 --bind "$TS_IP" --pairing-address "$TS_IP" --refuse-public
 </code></pre>
-</div><p><strong>看到配对链接后，先别关这个窗口。</strong> 此时 Orca 还在前台运行。下一步把链接粘贴到自己的 Mac 客户端里。它带有访问权限，别发到群里，也别把完整链接截进图里。</p>
-<figure><button type="button" class="zoom" aria-label="放大图片 Orca 官方文档解释 Linux 命令名与监听地址，复制命令请用正文中的私网写法"><img alt="Orca 官方文档解释 Linux 命令名与监听地址，复制命令请用正文中的私网写法" src="assets/orca-linux-serve.png" width="936" height="804" loading="lazy" decoding="async"></button><figcaption><span>图 1.6　<a href="https://orca.dev/docs/remote-servers#alternative-orca-serve" target="_blank" rel="noopener noreferrer">Linux 监听设置</a> · 图里是通用示例。复制正文中的命令，保留 --bind、--pairing-address 和 --refuse-public。</span></figcaption>
+</div><p class="check"><strong>检查结果</strong>　看到配对链接后，先别关这个窗口。 此时 Orca 还在前台运行。下一步把链接粘贴到自己的 Mac 客户端里。它带有访问权限，别发到群里，也别把完整链接截进图里。</p>
+<figure><button type="button" class="zoom" aria-label="放大图片 Orca 官方文档解释 Linux 命令名与监听地址，复制命令请用正文中的私网写法"><img alt="Orca 官方文档解释 Linux 命令名与监听地址，复制命令请用正文中的私网写法" src="assets/orca-linux-serve.png" width="936" height="804" loading="lazy" decoding="async"></button><figcaption><span>图 1.13　<a href="https://orca.dev/docs/remote-servers#alternative-orca-serve" target="_blank" rel="noopener noreferrer">Linux 监听设置</a> · 图里是通用示例。复制正文中的命令，保留 --bind、--pairing-address 和 --refuse-public。</span></figcaption>
 </figure>
-<p>这里容易混淆两个选项。<code>--bind</code> 决定服务在哪个地址接收连接，<code>--pairing-address</code> 决定客户端拿到哪个地址。只改第二个不会限制监听范围。连不上时可以对照<a href="https://orca.dev/docs/remote-servers#access-and-security" target="_blank" rel="noopener noreferrer">网络和访问说明</a>。</p>
+<p>如果上面显示地址已被占用，先确认同一用户是否已经启动服务。这里容易混淆两个选项。<code>--bind</code> 决定服务在哪个地址接收连接，<code>--pairing-address</code> 决定客户端拿到哪个地址。只改第二个不会限制监听范围。连不上时可以对照<a href="https://orca.dev/docs/remote-servers#access-and-security" target="_blank" rel="noopener noreferrer">网络和访问说明</a>。</p>
 <h3 id="orca-5">第五步　在 Mac 配对，打开远端项目并启动 Claude Code<a href="#orca-5" class="anchor" aria-label="链接到第五步　在 Mac 配对，打开远端项目并启动 Claude Code">#</a></h3>
 <p>打开 <strong>Mac 上的 Orca</strong>，依次点 <strong>Settings → Remote Orca Servers → Add server</strong>。在 <strong>Access link</strong> 粘贴第四步的链接，Name 可以填 <code>dev-vps</code>。点 Add server，若显示 Disconnected，再点 Connect，等状态变为 <strong>Connected</strong>。</p>
-<figure><button type="button" class="zoom" aria-label="放大图片 Orca 官方客户端配对示例，右上角填入链接后点 Add Server"><img alt="Orca 官方客户端配对示例，右上角填入链接后点 Add Server" src="assets/remote-server-add-client.png" width="832" height="832" loading="lazy" decoding="async"></button><figcaption><span>图 1.7　<a href="https://orca.dev/docs/remote-servers#2-add-the-server-on-your-laptop" target="_blank" rel="noopener noreferrer">官方配对图</a> · 旧版图里的 Pairing code 对应新版 Access link。Connected 只说明机器连上了，还要确认项目开在哪台机器上。</span></figcaption>
+<figure><button type="button" class="zoom" aria-label="放大图片 Orca 官方客户端配对示例，右上角填入链接后点 Add Server"><img alt="Orca 官方客户端配对示例，右上角填入链接后点 Add Server" src="assets/remote-server-add-client.png" width="832" height="832" loading="lazy" decoding="async"></button><figcaption><span>图 1.14　<a href="https://orca.dev/docs/remote-servers#2-add-the-server-on-your-laptop" target="_blank" rel="noopener noreferrer">官方配对图</a> · 旧版图里的 Pairing code 对应新版 Access link。Connected 只说明机器连上了，还要确认项目开在哪台机器上。</span></figcaption>
 </figure>
-<p><strong>新买的 VPS 是空的。</strong> 如果项目已经在服务器上，直接打开它。否则保留第四步的窗口，在 Mac 另开一个终端，像第一步那样登录同一台 VPS。在服务器上用 <code>git clone 你的仓库地址</code> 取回获准放在这台机器上的代码。本机还没有提交的改动不会随仓库一起过来。</p>
+<p><strong>下一步把项目放到 VPS 上。</strong> 如果项目已经在服务器上，直接打开它。否则保留第四步的窗口，在 Mac 另开一个终端，像第一步那样登录同一台 VPS。在服务器上按 <a href="https://docs.github.com/zh/repositories/creating-and-managing-repositories/cloning-a-repository" target="_blank" rel="noopener noreferrer">GitHub 的克隆说明</a>用 <code>git clone 你的仓库地址</code> 取回获准放在这台机器上的代码。本机还没有提交的改动不会随仓库一起过来。</p>
 <p>回到 Orca，在添加项目的菜单中选择刚才的 <code>dev-vps</code>，再打开服务器上的项目目录。按<a href="https://orca.dev/docs/remote-servers#use-the-remote-server" target="_blank" rel="noopener noreferrer">远端工作区说明</a>在项目里新建终端，运行下面两行。</p>
 <div class="codeblock"><div class="legend">Orca · 远端项目终端<button class="copy" type="button">复制</button></div><pre><code class="language-bash">hostname
 pwd
 </code></pre>
 </div><p>第一行应当是第一步记下的主机名，第二行应当是服务器上的项目路径。若看到 Mac 的名字，回到项目列表重新选择远端主机。</p>
-<p><strong>现在再启动 Claude Code。</strong> 在刚核对过的远端终端里，按 <a href="https://code.claude.com/docs/en/quickstart" target="_blank" rel="noopener noreferrer">Claude Code 官方快速入门</a>完成安装和本人授权。运行 <code>claude --version</code>，看到版本号后再输入 <code>claude</code>。也可以在 <a href="https://orca.dev/docs/agents/claude-code" target="_blank" rel="noopener noreferrer">Orca 的 Agent 列表</a>里选择 Claude Code。第一次使用时我建议先问一个不用改文件的问题。</p>
+<p><strong>在远端装 Claude Code。</strong> 先执行 <code>claude --version</code>。已经有版本号就跳过安装。全新的 Ubuntu 上，我会从<a href="https://code.claude.com/docs/en/quickstart" target="_blank" rel="noopener noreferrer">官方快速入门</a>下载 Linux 安装脚本，先看一遍，按 <code>q</code> 退出。</p>
+<div class="codeblock"><div class="legend">Orca · 远端项目终端<button class="copy" type="button">复制</button></div><pre><code class="language-bash">curl -fsSL https://claude.ai/install.sh -o claude-install.sh &amp;&amp; less claude-install.sh
+</code></pre>
+</div><p>确认脚本来源和内容后，在同一个远端终端运行下面的命令。如果安装器提示命令不在 PATH，按<a href="https://code.claude.com/docs/en/troubleshoot-install" target="_blank" rel="noopener noreferrer">安装排错说明</a>处理，重新打开远端终端再查版本。</p>
+<div class="codeblock"><div class="legend">Orca · 远端项目终端<button class="copy" type="button">复制</button></div><pre><code class="language-bash">bash claude-install.sh &amp;&amp; "$HOME/.local/bin/claude" --version
+</code></pre>
+</div><p><strong>用自己的账号授权。</strong> 在远端项目目录里输入 <code>claude</code>，按<a href="https://code.claude.com/docs/en/quickstart#step-2-start-your-first-session" target="_blank" rel="noopener noreferrer">首次登录指引</a>选择本人有权使用的订阅、Console 或组织入口。按终端提示在浏览器完成授权。登录链接和验证码只用于这次授权，不要分享给其他人。</p>
+<p>进入对话后输入 <code>/status</code>，看当前账户、组织和调用来源。订阅费用和 API 用量可能分开计算。如果你原本要用个人订阅，却发现当前走的是另一个网关，先看<a href="#gateway">认证与计费排查</a>。确认无误后，我会发出第一条请求。</p>
 <blockquote>
 <p>请只读这个项目的 README，告诉我本地预览或测试该用哪条命令，标出它所在的小节。找不到就直接告诉我，不要运行命令或修改文件。</p>
 </blockquote>
-<p>看一眼回答和 README 是否一致。这样做也能发现自己是不是打开了错误的项目。</p>
+<p class="check"><strong>检查结果</strong>　对照 README 看它引用的小节和命令。如果工作台显示 Connected，模型却没有回应，先查 <a href="https://status.claude.com/" target="_blank" rel="noopener noreferrer">Claude 服务状态</a>和授权提示。遇到额度提示，到<a href="https://claude.ai/settings/usage" target="_blank" rel="noopener noreferrer">用量页</a>查重置时间。</p>
 <h3 id="orca-6">第六步　让服务器预览网页，确认看到的是这份代码<a href="#orca-6" class="anchor" aria-label="链接到第六步　让服务器预览网页，确认看到的是这份代码">#</a></h3>
 <p>如果你只在终端里工作，可以直接看第七步。做前端时，我会在 <strong>Mac 的 Orca</strong> 打开 <strong>Settings → Browser → Remote server workspaces</strong>，把页面渲染方式选为 <strong>Server (streamed)</strong>。</p>
-<figure><button type="button" class="zoom" aria-label="放大图片 Orca 官方文档中 Remote workspaces 的浏览器渲染选项"><img alt="Orca 官方文档中 Remote workspaces 的浏览器渲染选项" src="assets/orca-rendering.png" width="936" height="368" loading="lazy" decoding="async"></button><figcaption><span>图 1.8　<a href="https://orca.dev/docs/browser/overview#remote-workspaces" target="_blank" rel="noopener noreferrer">浏览器设置</a> · 更改只对新页面生效。原来已经打开的标签页会继续沿用之前的设置。</span></figcaption>
+<figure><button type="button" class="zoom" aria-label="放大图片 Orca 官方文档中 Remote workspaces 的浏览器渲染选项"><img alt="Orca 官方文档中 Remote workspaces 的浏览器渲染选项" src="assets/orca-rendering.png" width="936" height="368" loading="lazy" decoding="async"></button><figcaption><span>图 1.15　<a href="https://orca.dev/docs/browser/overview#remote-workspaces" target="_blank" rel="noopener noreferrer">浏览器设置</a> · 更改只对新页面生效。原来已经打开的标签页会继续沿用之前的设置。</span></figcaption>
 </figure>
-<p>在同一远端工作区另开一个终端，运行你核对过的项目预览命令。然后在 Orca 里<strong>新开浏览器标签</strong>，粘贴终端给出的预览地址。试着在一个开发分支里改一行页面文字，保存并刷新。对照新文字确认打开的是当前项目，核对后撤回这行测试改动。</p>
-<p>这里有个容易误判的地方。对已配对的远程服务器，两种模式都会经过远端网络。<code>This device</code> 由 Mac 绘制网页，<code>Server (streamed)</code> 则由 VPS 绘制并把画面传回来。要确认选中的模式，回到<a href="https://orca.dev/docs/browser/overview#remote-workspaces" target="_blank" rel="noopener noreferrer">浏览器设置</a>核对选项，并确认这个标签页是在切换之后才打开的。</p>
-<h3 id="orca-7">第七步　改成后台服务，断开一次看看任务还在不在<a href="#orca-7" class="anchor" aria-label="链接到第七步　改成后台服务，断开一次看看任务还在不在">#</a></h3>
+<p>在同一远端工作区另开一个终端，运行你核对过的项目预览命令。然后在 Orca 里<strong>新开浏览器标签</strong>，粘贴终端给出的预览地址。对照页面标题、刚完成的功能和终端里的访问记录，确认打开的是当前项目。</p>
+<p class="check"><strong>检查结果</strong>　网页能打开，远端项目的日志里也能看到刚才这次访问。对已配对的远程服务器，两种模式都会经过远端网络。<code>This device</code> 由 Mac 绘制网页，<code>Server (streamed)</code> 则由 VPS 绘制并把画面传回来。要确认选中的模式，回到<a href="https://orca.dev/docs/browser/overview#remote-workspaces" target="_blank" rel="noopener noreferrer">浏览器设置</a>核对选项，并确认这个标签页是在切换之后才打开的。</p>
+<p>如果遇到空白页，先回到远端终端，确认预览进程还在，地址和端口跟日志一致。再查是否装了第三步说的 Linux 完整包。不要为了预览把开发端口开放到公网。</p>
+<h3 id="orca-7">第七步　设成后台服务，再给项目留一条退路<a href="#orca-7" class="anchor" aria-label="链接到第七步　设成后台服务，再给项目留一条退路">#</a></h3>
 <p>第四步的 SSH 窗口现在可以派上用场了。先等手头的任务结束，保存文件。回到<strong>第四步的原窗口</strong>，按 Ctrl+C 停止前台 Orca。这时 Mac 上短暂显示断开是正常的。接下来仍用同一个 VPS 普通用户操作。</p>
-<p>先预览后台服务的配置。看 <code>ExecStart</code> 那一行，确认监听地址是第二步记下的私网 IP，端口是 6768。</p>
+<p>先预览后台服务的配置。看 <code>ExecStart</code> 那一行，确认 <code>--bind</code> 和 <code>--pairing-address</code> 后面都是第二步记下的私网 IP，端口是 6768。若当前版本不支持这些参数，先更新 Orca，或继续用第四步的前台模式。</p>
 <div class="codeblock"><div class="legend">VPS · SSH 窗口<button class="copy" type="button">复制</button></div><pre><code class="language-bash">TS_IP="$(tailscale ip -4)" &amp;&amp; test -n "$TS_IP" &amp;&amp;
   orca-ide serve service install --port 6768 --bind "$TS_IP" \
     --pairing-address "$TS_IP" --refuse-public --dry-run
 </code></pre>
-</div><p>确认后再安装。Linux 上如果提示 <code>lingering is off</code>，退出登录后用户服务可能停止。需要登出后继续运行且有相应权限时，用同一用户执行 <code>loginctl enable-linger</code>，再检查服务状态。</p>
+</div><p>确认后再安装。Linux 上如果提示 <code>lingering is off</code>，退出登录后用户服务可能停止。需要登出后继续运行且有相应权限时，用同一用户执行 <code>loginctl enable-linger</code>，再检查服务状态。这个设置会影响该用户的所有 systemd 用户服务。</p>
 <div class="codeblock"><div class="legend">VPS · SSH 窗口<button class="copy" type="button">复制</button></div><pre><code class="language-bash">TS_IP="$(tailscale ip -4)" &amp;&amp; test -n "$TS_IP" &amp;&amp;
   orca-ide serve service install --port 6768 --bind "$TS_IP" \
     --pairing-address "$TS_IP" --refuse-public
 orca-ide serve service status
 </code></pre>
-</div><figure><button type="button" class="zoom" aria-label="放大图片 Orca 后台服务的安装与状态检查"><img alt="Orca 后台服务的安装与状态检查" src="assets/orca-service.png" width="936" height="650" loading="lazy" decoding="async"></button><figcaption><span>图 1.9　<a href="https://orca.dev/docs/remote-servers#orca-serve-as-a-service" target="_blank" rel="noopener noreferrer">后台服务</a> · 确认状态是运行中。服务日志不会显示配对链接，Linux 上命令名仍用 orca-ide。</span></figcaption>
+</div><figure><button type="button" class="zoom" aria-label="放大图片 Orca 后台服务的安装与状态检查"><img alt="Orca 后台服务的安装与状态检查" src="assets/orca-service.png" width="936" height="650" loading="lazy" decoding="async"></button><figcaption><span>图 1.16　<a href="https://orca.dev/docs/remote-servers#orca-serve-as-a-service" target="_blank" rel="noopener noreferrer">后台服务</a> · 确认状态是运行中。服务日志不会显示配对链接，Linux 上命令名仍用 orca-ide。</span></figcaption>
 </figure>
 <p>在 Mac 的 Orca 重新连接 <code>dev-vps</code>。若要新增自己的客户端，在 VPS 的窗口里用 <code>orca-ide pair --address "$TS_IP"</code> 生成新链接。若刚换过窗口，先执行 <code>TS_IP="$(tailscale ip -4)"</code>。参见<a href="https://orca.dev/docs/remote-servers#pair-without-restarting-the-server" target="_blank" rel="noopener noreferrer">重新配对</a>和<a href="https://github.com/stablyai/orca/blob/main/src/cli/server/serve-service.ts#L258-L276" target="_blank" rel="noopener noreferrer">服务参数</a>。</p>
-<p><strong>最后，试一次真正的断开重连。</strong> 在 Orca 的远端项目中新开一个普通终端，运行这条命令。它会打印一次时间，等一分钟，再打印一次。</p>
-<div class="codeblock"><div class="legend">Orca · 远端项目终端<button class="copy" type="button">复制</button></div><pre><code class="language-bash">date &amp;&amp; sleep 60 &amp;&amp; date
+<p><strong>最后，我会做一次不依赖 Claude 的交接。</strong> 在 Orca 里打开远端项目，另开一个普通终端，先执行下面两条只读命令。它们只看工作区和最近一次提交。</p>
+<div class="codeblock"><div class="legend">Orca · 远端项目终端<button class="copy" type="button">复制</button></div><pre><code class="language-bash">git status --short
+git log -1 --oneline
 </code></pre>
-</div><p>看到第一个时间就断开 Mac 的 Orca 客户端，退出刚才的 SSH 连接。保留远端终端，别点结束任务。等一分钟后，回到同一台服务器、同一个工作区，打开刚才那个终端。</p>
-<p class="check"><strong>检查结果</strong>　如果看到了相隔约一分钟的两个时间，就说明这次电脑断开时，远端命令还在运行。若只看到一个，先确认回到了原来的终端，再检查服务状态和退出登录后的运行设置。这个测试验证的是任务能否继续，账号权限、模型额度和上游服务状态仍需单独确认。</p></section><section id="comparison" aria-labelledby="head-comparison"><h2 id="head-comparison"><span class="index">横评</span>试过八种方法，我会怎么选？</h2>
-<p>这就是我平时用得最顺手的一套。我愿意每月多付一笔服务器费，主要是为了能合上电脑就走，回来还接得上刚才的工作。</p>
-<p>可如果你一天只用 Claude 改几段文字，或者公司要求代码留在本机，我就会给你另一个建议。<strong>算上刚才这套，我一共试过八种做法。</strong> 下面把各自省心和费心的地方放在一起，点方案名就能看具体步骤。</p>
-<div class="matrix" role="region" aria-label="横评试过八种方法，我会怎么选？" tabindex="0"><table>
+</div><ol>
+<li><strong>看代码。</strong> 第一条如果列出了改动，我会逐个看哪些应该提交，哪些是本地配置或敏感文件。把确认过的代码按项目约定提交、推送到获准使用的仓库。重新运行第二条命令，到仓库里核对最新提交号。数据库和上传文件另做备份，并验证备份能恢复。</li>
+<li><strong>留一份接手说明。</strong> 把「已完成什么、测试命令是什么、还有哪一步没过」写进项目文档。只记录必要结论，别把整段私密对话、授权链接或 Key 复制进去。还要保留 Claude 的对话时，按<a href="https://support.claude.com/en/articles/9450526-export-your-claude-data" target="_blank" rel="noopener noreferrer">官方导出指引</a>另行保存。</li>
+<li><strong>不用模型跑一次。</strong> 关闭 Claude 对话，保留项目终端。照着刚才的文档，亲手运行已经核对过的项目测试或预览命令。能复现结果，才说明下一个接手的人不用翻聊天记录也能继续。</li>
+</ol>
+<p class="check"><strong>检查结果</strong>　Orca 的服务状态为运行中，远端仓库有可取回的提交，重要数据有独立备份，单靠项目说明能重现最近一次测试。哪天再看到「用不了」，我会按下面这张表先分清是哪一步出了问题。</p>
+<div class="matrix" role="region" aria-label="01我为什么选海外 VPS + Orca + Tailscale" tabindex="0"><table>
 <thead>
 <tr>
-<th>方案</th>
-<th>我最喜欢的一点</th>
-<th>要接受的代价</th>
-<th>主要费用</th>
-<th>笔记本休眠后</th>
+<th>你看到的情况</th>
+<th>我会先去哪里看</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><a href="#orca">01 VPS + Orca + Tailscale</a></td>
-<td>换网络后还能回到服务器上的项目和终端</td>
-<td>代码要放到远端，得管好服务器和备份</td>
-<td>主机、磁盘和流量</td>
-<td>远端任务可以继续</td>
+<td>只有工作台连不上</td>
+<td><a href="https://login.tailscale.com/admin/machines" target="_blank" rel="noopener noreferrer">Tailscale 设备清单</a>和 VPS 上的 <code>orca-ide serve service status</code></td>
 </tr>
 <tr>
-<td><a href="#goldcage">02 GoldCage 双容器</a></td>
-<td>工作桌面单独放，还能借用 Mac 编译</td>
-<td>要配代理端口、目录权限，留意非商业许可</td>
-<td>本机资源和网络服务</td>
-<td>本地任务会受影响</td>
+<td>工作台正常，只有模型报错</td>
+<td>先看 <code>/status</code>，然后查<a href="#gateway">网关、权限和用量</a>与<a href="https://status.claude.com/" target="_blank" rel="noopener noreferrer">服务状态</a></td>
 </tr>
 <tr>
-<td><a href="#parallels">03 Parallels + hostrun</a></td>
-<td>保留原生 macOS 环境，编译工具只装一份</td>
-<td>共享目录、SSH 权限和路径需要自己维护</td>
-<td>虚拟机授权、内存和磁盘</td>
-<td>真机休眠会影响虚拟机</td>
+<td>已扣费却没有相应权益</td>
+<td>看<a href="#billing">订单归属</a>，分清主机、Claude 订阅、API 或第三方平台</td>
 </tr>
 <tr>
-<td><a href="#native">04 本机 + 静态 IP</a></td>
-<td>沿用自己的电脑，少维护一套系统</td>
-<td>终端和浏览器可能走不同配置，静态也未必独享</td>
-<td>按需购买地址和流量</td>
-<td>本地任务会受影响</td>
-</tr>
-<tr>
-<td><a href="#zenmux">05 ZenMux</a></td>
-<td>方便给不同项目分配调用预算</td>
-<td>要确认可用模型、限额和第三方数据处理</td>
-<td>按量或订阅，注意超额费用</td>
-<td>网关在线，本地工具受影响</td>
-</tr>
-<tr>
-<td><a href="#copilot">06 VS Code + Copilot</a></td>
-<td>有合适的团队席位，就能在编辑器里用</td>
-<td>组织权限、会话目标和模型来源都得核对</td>
-<td>席位、AI credits 和额外用量</td>
-<td>本地工作区受影响</td>
-</tr>
-<tr>
-<td><a href="#macmini">07 Mac mini + KVM</a></td>
-<td>能远程用实体 Mac，重启时也有机会接管画面</td>
-<td>断电、断网和硬件故障可能要人到现场</td>
-<td>设备、托管、宽带和维护</td>
-<td>远端 Mac 保持运行就能继续</td>
-</tr>
-<tr>
-<td><a href="#hybrid">08 本机 + VPS + 家宽</a></td>
-<td>代码在本机，自己管网关和日志</td>
-<td>维护三台设备，还得处理网络和日志隐私</td>
-<td>API、主机、宽带和运维</td>
-<td>网关在线，本地工具受影响</td>
+<td>收到明确的停用通知</td>
+<td>保存提示和请求编号，按<a href="https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals" target="_blank" rel="noopener noreferrer">官方申诉流程</a>处理</td>
 </tr>
 </tbody>
 </table>
-</div><p><strong>如果你还在两套方案之间犹豫，我会先问这几个问题。</strong></p>
-<ul>
-<li><strong>出门以后还要继续跑任务吗？</strong> 要，我会选 <a href="#orca">VPS + Orca</a>。只想把工作环境分开，手上这台 Mac 又够用，就先看 <a href="#goldcage">GoldCage</a>。</li>
-<li><strong>项目依赖 macOS 吗？</strong> 如果只是要调用 Mac 上的编译工具，GoldCage 能借用宿主机。工作区里还得打开原生应用，就看 <a href="#parallels">Parallels</a>。还希望笔记本合盖后继续跑，才值得考虑<a href="#macmini">独立 Mac mini</a>。</li>
-<li><strong>日常究竟要隔开什么？</strong> 如果只是浏览器登录和终端配置混在一起，先做<a href="#native">本机检查</a>的第一步。这个问题有可能一分钱都不用花。</li>
-<li><strong>费用谁来管？</strong> 已有 Copilot 席位，先看 <a href="#copilot">VS Code 的模型权限</a>。希望给项目分别设额度，再比较 <a href="#zenmux">ZenMux</a> 的按量和订阅模式。确实需要自己审查日志、控制网络路径时，再考虑<a href="#hybrid">自建网关</a>。</li>
-</ul>
-<p><strong>这笔月租到底值不值？</strong></p>
-<p>我会把每个月要付的钱和自己花在维护上的时间分开算。下面只是一个算账例子，每个人的账单会不同。</p>
-<p>假设云主机每月 12 美元，备份 3 美元，模型调用 20 美元，合计每月 35 美元。如果原来在本机也要花同样的 20 美元调用模型，搬到 VPS <strong>每月多花的是 15 美元</strong>。这才是我要拿来和合盖、换设备、重新启动项目的麻烦比较的数字。</p>
-<p>再假设每月维护两小时，每小时按 15 美元算，维护时间折合 30 美元。计入这部分以后，总成本是 65 美元。若用实体机器，还要把硬件净购置成本分摊到预计使用月数里。核对价格可看<a href="https://docs.digitalocean.com/products/droplets/details/pricing/" target="_blank" rel="noopener noreferrer">云主机</a>、<a href="https://claude.com/pricing" target="_blank" rel="noopener noreferrer">Claude</a>、<a href="https://zenmux.ai/pricing/subscription" target="_blank" rel="noopener noreferrer">ZenMux</a>和 <a href="https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing" target="_blank" rel="noopener noreferrer">Copilot</a>。</p>
-<p><strong>另外七种方法怎么搭？</strong> 下面按表格顺序逐一写了步骤。只想处理扣款、网关报错或账号问题，可以直接跳到<a href="#billing">订阅与付款</a>或<a href="#help">排错与申诉</a>。</p></section><section id="goldcage" aria-labelledby="head-goldcage"><span id="isolation"></span><h2 id="head-goldcage"><span class="index">02</span>GoldCage 双容器，按需调用 Mac 算力</h2>
+</div><p>这就是我推荐这套组合的原因。即使账号暂时用不了，今天改过的代码在哪里、哪项测试没通过、下一步要做什么，我都能说清楚。</p>
+<p><strong>还有哪些选择？</strong> 把刚才这套算在内，我一共试过八种。下面留了另外七套的详细步骤和两份排查说明，按需展开即可。想先比较优缺点，直接看<a href="#comparison">文末的八种方案横评</a>。</p></section><details class="annex"><summary>02　GoldCage 双容器，隔开桌面与开发工具</summary><section id="goldcage" aria-labelledby="head-goldcage"><span id="isolation"></span><h2 id="head-goldcage"><span class="index">02</span>GoldCage 双容器，按需调用 Mac 算力</h2>
 <p><strong>你想把 Claude 的工作桌面和日常 Mac 分开，又想用 Mac 编译项目。</strong> 先搭出独立桌面。能在里面工作，就可以停在第四步。只有需要调用 Mac 工具时才开 SSH。</p>
 <p>浏览器 → 本机 <code>127.0.0.1:3000</code> → <code>desktop</code> 容器里的 Linux 桌面。它和 <code>net</code> 共用网络，后者用 sing-box 接到你已有的代理。两个容器各管一件事，排错时也要分开看。</p>
 <div class="step-links" role="group" aria-label="本章步骤"><a href="#goldcage-1">1 拿到项目</a><a href="#goldcage-2">2 端口与目录</a><a href="#goldcage-3">3 启动容器</a><a href="#goldcage-4">4 打开桌面</a><a href="#goldcage-5">5 连接 Mac</a></div><h3 id="goldcage-1">第一步　在 Mac 上准备 Docker 和项目文件<a href="#goldcage-1" class="anchor" aria-label="链接到第一步　在 Mac 上准备 Docker 和项目文件">#</a></h3>
@@ -446,7 +502,7 @@ hostrun uname -s
 </div><figure><button type="button" class="zoom" aria-label="放大图片 容器内配置 hostrun 时宿主机用户名参数的位置"><img alt="容器内配置 hostrun 时宿主机用户名参数的位置" src="assets/gold-hostrun.png" width="933" height="160" loading="lazy" decoding="async"></button><figcaption><span>图 2.5　<a href="https://github.com/jidouqie/goldcage#%E5%8F%AF%E9%80%89%E8%BF%9B%E9%98%B6%E5%AF%B9%E6%8E%A5%E5%AE%BF%E4%B8%BB%E6%9C%BA%E6%BB%A1%E8%A1%80%E6%80%A7%E8%83%BDhostrun" target="_blank" rel="noopener noreferrer">可选的 SSH 对接</a> · 先用只读命令验证目录和操作系统，再运行实际构建。</span></figcaption>
 </figure>
 <p class="check"><strong>检查结果</strong>　桌面能重开，文件仍在。启用 hostrun 后，<code>pwd</code> 应对应 Mac 上的项目目录，<code>uname -s</code> 应返回 <code>Darwin</code>。结束使用可在 Mac 执行 <code>docker compose stop</code>。不再需要宿主执行时，单独撤销对应公钥。</p>
-<p><a href="#comparison">回到八种方案横评</a> · <a href="#orca">回到七步主教程</a></p></section><section id="parallels" aria-labelledby="head-parallels"><h2 id="head-parallels"><span class="index">03</span>Parallels 里用 macOS，hostrun 把任务送回真机</h2>
+<p><a href="#comparison">回到八种方案横评</a> · <a href="#orca">回到七步主教程</a></p></section></details><details class="annex"><summary>03　Parallels + hostrun，保留原生 macOS 工作流</summary><section id="parallels" aria-labelledby="head-parallels"><h2 id="head-parallels"><span class="index">03</span>Parallels 里用 macOS，hostrun 把任务送回真机</h2>
 <p><strong>如果需要 macOS 应用，又不想在虚拟机里装两份编译环境，选这一条。</strong> 下面以 Apple 芯片 Mac 为例。项目文件在真机，虚拟机读写共享目录，编译由真机完成。共享文件与 SSH 都会缩小隔离范围。</p>
 <div class="step-links" role="group" aria-label="本章步骤"><a href="#parallels-1">1 安装系统</a><a href="#parallels-2">2 共享代码</a><a href="#parallels-3">3 SSH 授权</a><a href="#parallels-4">4 验证真机</a></div><h3 id="parallels-1">第一步　新建一台能正常关机、开机的 macOS 虚拟机<a href="#parallels-1" class="anchor" aria-label="链接到第一步　新建一台能正常关机、开机的 macOS 虚拟机">#</a></h3>
 <p>安装 <a href="https://www.parallels.com/products/desktop/" target="_blank" rel="noopener noreferrer">Parallels Desktop</a>。点菜单栏图标 → Control Center → 右上角 <strong>+</strong> → Continue。在 Free Systems 一行选 <strong>Download macOS</strong>，点 Download。完成安装，建立虚拟机自己的用户。在里面打开「关于本机」，确认需要的软件和系统版本兼容。不同版本的快照支持有差异，先做好独立的代码备份。</p>
@@ -488,7 +544,7 @@ bash "$REPO/scripts/verify.sh"
 </div><figure><button type="button" class="zoom" aria-label="放大图片 hostrun 用法示例，前缀决定构建在哪台机器上执行"><img alt="hostrun 用法示例，前缀决定构建在哪台机器上执行" src="assets/vm-task.png" width="936" height="129" loading="lazy" decoding="async"></button><figcaption><span>图 3.4　<a href="https://github.com/jidouqie/claude-vm-hostrun#hostrun-%E7%94%A8%E6%B3%95" target="_blank" rel="noopener noreferrer">hostrun 用法</a> · 项目本来用 npm 构建时，在已信任的项目目录里执行 hostrun npm run build。其他项目按自己的构建方式来。</span></figcaption>
 </figure>
 <p class="check"><strong>检查结果</strong>　第一条路径在 <code>/Volumes/</code> 下，第二条指向真机的 <code>/Users/…/code</code>。虚拟机更新或恢复后找不到文件，先检查挂载，再按<a href="https://github.com/jidouqie/claude-vm-hostrun/blob/main/NEW-VM.md" target="_blank" rel="noopener noreferrer">恢复说明</a>重新检查。虚拟机回滚不会恢复真机上被修改的代码。</p>
-<p><a href="#comparison">回到八种方案横评</a> · <a href="#orca">回到七步主教程</a></p></section><section id="native" aria-labelledby="head-native"><h2 id="head-native"><span class="index">04</span>本机环境清理与独享静态 IP</h2>
+<p><a href="#comparison">回到八种方案横评</a> · <a href="#orca">回到七步主教程</a></p></section></details><details class="annex"><summary>04　本机与静态 IP，理清应用和终端各自的设置</summary><section id="native" aria-labelledby="head-native"><h2 id="head-native"><span class="index">04</span>本机环境清理与独享静态 IP</h2>
 <p><strong>在 Mac 上，浏览器能用，终端却接了另一个网关，怎么办？</strong> 能实际查证的是浏览器资料、网络路径、凭据来源和账单。没有可核验的固定等待天数或聊天次数。</p>
 <div class="step-links" role="group" aria-label="本章步骤"><a href="#native-1">1 查旧配置</a><a href="#native-2">2 选地址</a><a href="#native-3">3 填代理</a><a href="#native-4">4 查出口</a></div><h3 id="native-1">第一步　分开浏览器资料，找出旧配置<a href="#native-1" class="anchor" aria-label="链接到第一步　分开浏览器资料，找出旧配置">#</a></h3>
 <p>在 Safari 中打开 <strong>设置 → 描述文件</strong>，新建工作描述文件，选一个和日常窗口不同的颜色。在该窗口核对当前账号。然后在 Mac 终端运行下面的命令，只显示已设置的变量名。在 Claude Code 输入 <code>/status</code>，核对当前组织和认证来源。</p>
@@ -518,7 +574,7 @@ HTTPS_PROXY=http://127.0.0.1:7890 claude
 </div><figure><button type="button" class="zoom" aria-label="放大图片 one-exit 的检查命令与本地 HTTP 代理地址"><img alt="one-exit 的检查命令与本地 HTTP 代理地址" src="assets/one-test.png" width="938" height="223" loading="lazy" decoding="async"></button><figcaption><span>图 4.4　<a href="https://github.com/wquguru/one-exit#%E6%A0%B8%E5%AF%B9" target="_blank" rel="noopener noreferrer">网络检查示例</a> · 地址对应检测站这一条请求。再到客户端的连接记录确认具体应用适用了哪条规则。</span></figcaption>
 </figure>
 <p class="check"><strong>检查结果</strong>　能解释浏览器、终端各自走哪条网络，<code>/status</code> 显示预期的服务。Claude Code 读取代理变量有<a href="https://code.claude.com/docs/en/network-config#proxy-configuration" target="_blank" rel="noopener noreferrer">优先顺序</a>，只支持 SOCKS 的端口不适合直接填进 HTTP 变量。访问异常就先关掉新增覆写，恢复备份。</p>
-<p><a href="#comparison">回到八种方案横评</a> · <a href="#orca">回到七步主教程</a></p></section><section id="zenmux" aria-labelledby="head-zenmux"><h2 id="head-zenmux"><span class="index">05</span>用 ZenMux 给 Claude Code 单独设一个预算</h2>
+<p><a href="#comparison">回到八种方案横评</a> · <a href="#orca">回到七步主教程</a></p></section></details><details class="annex"><summary>05　ZenMux，给模型调用设预算</summary><section id="zenmux" aria-labelledby="head-zenmux"><h2 id="head-zenmux"><span class="index">05</span>用 ZenMux 给 Claude Code 单独设一个预算</h2>
 <p>适合想在终端里使用 Claude Code、允许把项目上下文发给第三方网关，且已经确认自己有权使用目标模型的人。操作完成后，你能核对它连到了哪里、调用了哪个模型，以及这次从哪笔钱扣费。</p>
 <p>ZenMux 会处理发给模型的内容。开始前先核对<a href="https://zenmux.ai/docs/terms-of-service" target="_blank" rel="noopener noreferrer">服务协议</a>和上游模型适用条件。公司项目还要确认团队允许使用该网关。只用自己在 ZenMux 创建的密钥，切勿提交个人 Claude 凭据或项目机密。</p>
 <div class="step-links" role="group" aria-label="本章步骤"><a href="#zenmux-1">1 查模型</a><a href="#zenmux-2">2 选账单</a><a href="#zenmux-3">3 设上限</a><a href="#zenmux-4">4 命令行</a><a href="#zenmux-5">5 接入网关</a><a href="#zenmux-6">6 核对扣费</a></div><h3 id="zenmux-1">第一步　先查想用的模型能否接入<a href="#zenmux-1" class="anchor" aria-label="链接到第一步　先查想用的模型能否接入">#</a></h3>
@@ -574,7 +630,7 @@ HTTPS_PROXY=http://127.0.0.1:7890 claude
 </figure>
 <p>只看到地址还不足以确认成功。若请求失败，身份错误先检查 Key 是否启用和计费类型，模型不可用先查套餐或 Key 的模型范围，额度不足则查窗口和余额。先查<a href="https://zenmux.ai/docs/zh/best-practices/claude-code.html#%E6%AD%A5%E9%AA%A4-3-%E9%AA%8C%E8%AF%81%E8%BF%9E%E6%8E%A5%E7%8A%B6%E6%80%81" target="_blank" rel="noopener noreferrer">连接验证方法</a>，避免重复充值。</p>
 <p class="check"><strong>检查结果</strong>　发出一条请求后，模型、Key 和实际扣费记录能对上。</p>
-<p><a href="#comparison">回到八种方案横评</a> · <a href="#orca">回到七步主教程</a></p></section><section id="copilot" aria-labelledby="head-copilot"><h2 id="head-copilot"><span class="index">06</span>在 VS Code 里使用 Claude Agent，由 Copilot 计费</h2>
+<p><a href="#comparison">回到八种方案横评</a> · <a href="#orca">回到七步主教程</a></p></section></details><details class="annex"><summary>06　VS Code + Copilot，用现有团队席位开发</summary><section id="copilot" aria-labelledby="head-copilot"><h2 id="head-copilot"><span class="index">06</span>在 VS Code 里使用 Claude Agent，由 Copilot 计费</h2>
 <p>适合已经有 GitHub Copilot 订阅、想在编辑器中使用 Anthropic Claude Agent SDK 的人。全程只需登录有相应权限的 GitHub 账号，可省去安装 Claude Code CLI、Anthropic 扩展和填写 API Key 的步骤。以下配图来自 VS Code 官方公开示例。</p>
 <div class="step-links" role="group" aria-label="本章步骤"><a href="#copilot-1">1 登录</a><a href="#copilot-2">2 查权限</a><a href="#copilot-3">3 建会话</a><a href="#copilot-4">4 选 Agent</a><a href="#copilot-5">5 选模型</a><a href="#copilot-6">6 查用量</a></div><h3 id="copilot-1">第一步　安装桌面版，登录有 Copilot 权限的账号<a href="#copilot-1" class="anchor" aria-label="链接到第一步　安装桌面版，登录有 Copilot 权限的账号">#</a></h3>
 <p>从 <a href="https://code.visualstudio.com/download" target="_blank" rel="noopener noreferrer">VS Code 官网</a>下载当前稳定版。Mac 将应用移入“应用程序”，Windows 运行下载的安装程序。已有 VS Code 可以直接更新。<a href="https://code.visualstudio.com/updates/v1_109#_claude-agent-preview" target="_blank" rel="noopener noreferrer">1.109 版</a>首次预览这个入口，旧截图中的功能名和位置可能不同。</p>
@@ -613,7 +669,7 @@ HTTPS_PROXY=http://127.0.0.1:7890 claude
 </figure>
 <p><a href="https://code.visualstudio.com/docs/agents/guides/optimize-usage#_monitor-your-usage" target="_blank" rel="noopener noreferrer">按单次回复、会话及整月核对额度</a></p>
 <p class="check"><strong>检查结果</strong>　会话目标是 Claude，模型来源是 Copilot，能在同一账号看到会话和用量。</p>
-<p><a href="#comparison">回到八种方案横评</a> · <a href="#orca">回到七步主教程</a></p></section><section id="macmini" aria-labelledby="head-macmini"><h2 id="head-macmini"><span class="index">07</span>北美家宽里的 Mac mini，接入硬件 KVM</h2>
+<p><a href="#comparison">回到八种方案横评</a> · <a href="#orca">回到七步主教程</a></p></section></details><details class="annex"><summary>07　Mac mini + KVM，远程操作实体 Mac</summary><section id="macmini" aria-labelledby="head-macmini"><h2 id="head-macmini"><span class="index">07</span>北美家宽里的 Mac mini，接入硬件 KVM</h2>
 <p><strong>重启后 Mac 停在登录界面，远程桌面软件没有启动，这时怎么进去？</strong> KVM 通过 HDMI 看画面，通过 USB 操作键盘和鼠标。即使 Mac 的远程桌面没运行，也有机会看到开机画面。最好先在身边完成接线和异地测试，再寄送。家中停电、断网或硬件卡死仍可能需要现场人员。</p>
 <div class="step-links" role="group" aria-label="本章步骤"><a href="#macmini-1">1 接线</a><a href="#macmini-2">2 本地登录</a><a href="#macmini-3">3 连私网</a><a href="#macmini-4">4 异地测试</a></div><h3 id="macmini-1">第一步　把视频线和控制线分别接上<a href="#macmini-1" class="anchor" aria-label="链接到第一步　把视频线和控制线分别接上">#</a></h3>
 <p>按 <a href="https://docs.gl-inet.com/kvm/en/user_guide/gl-rm10/quick_setup_guide/#connect-devices" target="_blank" rel="noopener noreferrer">GL.iNet Comet Pro（GL-RM10）接线手册</a>准备 Mac mini、KVM、HDMI 线、USB 数据线、网线和电源。先给 KVM 单独供电。</p>
@@ -643,7 +699,7 @@ HTTPS_PROXY=http://127.0.0.1:7890 claude
 <figure><button type="button" class="zoom" aria-label="放大图片 Tailscale Machines 中两台设备的地址和在线状态"><img alt="Tailscale Machines 中两台设备的地址和在线状态" src="assets/kvm-panel.png" width="1111" height="599" loading="lazy" decoding="async"></button><figcaption><span>图 7.5　<a href="https://docs.gl-inet.com/kvm/en/faq/remote_access_via_tailscale/" target="_blank" rel="noopener noreferrer">原厂异地访问示例</a> · 对照设备名找 KVM，图中地址属于厂商示例。</span></figcaption>
 </figure>
 <p class="check"><strong>检查结果</strong>　换网络之后还能看到并操作 Mac，正常重启后也能重新进入。租用托管硬件时另问清设备归属、谁能接触硬盘、上门响应和退租擦除方式。</p>
-<p><a href="#comparison">回到八种方案横评</a> · <a href="#orca">回到七步主教程</a></p></section><section id="hybrid" aria-labelledby="head-hybrid"><h2 id="head-hybrid"><span class="index">08</span>本机 Harness + 美西 VPS + 自有家宽出口</h2>
+<p><a href="#comparison">回到八种方案横评</a> · <a href="#orca">回到七步主教程</a></p></section></details><details class="annex"><summary>08　本机 + VPS + 自有家宽，管理模型网关</summary><section id="hybrid" aria-labelledby="head-hybrid"><h2 id="head-hybrid"><span class="index">08</span>本机 Harness + 美西 VPS + 自有家宽出口</h2>
 <p><strong>想留在本机编辑代码，又需要自己控制请求经过哪里、日志留下什么。</strong> 下面用 Caddy 和 Tailscale 搭一条可检查的 API 链路。这里的「脱敏」只处理自管日志，保留真实认证与客户端信息。个人订阅不用于多人共享。</p>
 <p>本机 Claude Code → SSH 转发 → VPS 上只监听本机的 Caddy → 获授权的家宽出口 → Anthropic API。文件和工具在本机执行，发送给模型的内容仍会经过 VPS。VPS 能读到转发内容和 API 凭据，必须由你信任的人管理。没有合适的授权 API、专用 VPS 或家宽设备，不建议走这条。</p>
 <div class="step-links" role="group" aria-label="本章步骤"><a href="#hybrid-1">1 家宽出口</a><a href="#hybrid-2">2 内网网关</a><a href="#hybrid-3">3 查日志</a><a href="#hybrid-4">4 本机接入</a></div><h3 id="hybrid-1">第一步　让 VPS 和家宽设备建立可撤销的路由<a href="#hybrid-1" class="anchor" aria-label="链接到第一步　让 VPS 和家宽设备建立可撤销的路由">#</a></h3>
@@ -729,7 +785,7 @@ curl -i -H 'x-api-key: TEST-HEADER-ONLY' 'http://127.0.0.1:8787/check?sample=TES
 </div><figure><button type="button" class="zoom" aria-label="放大图片 Claude Code 说明中的 API Key 和网关令牌两类认证方式"><img alt="Claude Code 说明中的 API Key 和网关令牌两类认证方式" src="assets/gateway.png" width="1396" height="211" loading="lazy" decoding="async"></button><figcaption><span>图 8.4　<a href="https://code.claude.com/docs/zh-CN/llm-gateway-connect" target="_blank" rel="noopener noreferrer">网关凭据说明</a> · 这个例子由 Anthropic API 项目计费，使用 API Key。方案五使用的 ZenMux Key 不能混用。</span></figcaption>
 </figure>
 <p class="check"><strong>检查结果</strong>　在 <code>/status</code> 中核对地址、凭据来源。先发一个短请求，再用一条较长的回答验证能逐步返回并正常结束。到 Console 核对时间、模型和用量。结束后退出 Claude、关闭 SSH 转发和测试进程，按第一步恢复 VPS 路由。正式长期运行前还要做服务托管、日志抽查及断线恢复测试。</p>
-<p><a href="#comparison">回到八种方案横评</a> · <a href="#orca">回到七步主教程</a></p></section><section id="billing" aria-labelledby="head-billing"><span id="access"></span><h2 id="head-billing"><span class="index">A</span>付款、续费与退款</h2>
+<p><a href="#comparison">回到八种方案横评</a> · <a href="#orca">回到七步主教程</a></p></section></details><details class="annex"><summary>A　购买订阅、核对扣款和退款</summary><section id="billing" aria-labelledby="head-billing"><span id="access"></span><h2 id="head-billing"><span class="index">A</span>付款、续费与退款</h2>
 <h3 id="billing-1">付款前先核对服务范围<a href="#billing-1" class="anchor" aria-label="链接到付款前先核对服务范围">#</a></h3>
 <p><a href="https://www.anthropic.com/legal/supported-regions" target="_blank" rel="noopener noreferrer">地区政策</a>同时考虑使用者的实际所在地和组织条件。中国大陆目前不在支持名单中。购买 VPS、静态地址或第三方套餐之前，先核对自己所在地区和服务商条款。若不满足条件，先保留代码与文档，选当地可用且团队允许的服务。</p>
 <figure><button type="button" class="zoom" aria-label="放大图片 Anthropic 支持地区政策页的生效日期"><img alt="Anthropic 支持地区政策页的生效日期" src="assets/regions.png" width="1550" height="895" loading="lazy" decoding="async"></button><figcaption><span>图 A.1　<a href="https://www.anthropic.com/legal/supported-regions" target="_blank" rel="noopener noreferrer">地区政策原页</a> · 先看生效时间，再看正文地区列表和适用对象。</span></figcaption>
@@ -812,7 +868,8 @@ curl -i -H 'x-api-key: TEST-HEADER-ONLY' 'http://127.0.0.1:8787/check?sample=TES
 </div><p><strong>暂停续费和申请退款</strong></p>
 <p><strong>停续费</strong>　网页购买走 <a href="https://support.claude.com/en/articles/8325617-cancel-your-pro-max-or-ultra-subscription" target="_blank" rel="noopener noreferrer">Billing → Cancel</a>，按提示完成并核对结束日期。移动端购买回原商店管理订阅。尽量在下一次扣款至少 24 小时前完成。</p>
 <p><strong>退已付的钱</strong>　按<a href="https://support.claude.com/en/articles/12386328-request-a-refund-for-a-paid-claude-plan" target="_blank" rel="noopener noreferrer">退款流程</a>，网页端左下角头像 → Help → Get help → Send us a message → Accept → Claude Refund Request。选择真实原因，核对可退金额再确认。iOS 订单到 <a href="https://reportaproblem.apple.com/" target="_blank" rel="noopener noreferrer">Apple 退款入口</a> 核对。无法登录时使用<a href="https://support.claude.com/en/articles/9015913-how-to-get-support" target="_blank" rel="noopener noreferrer">帮助中心</a>。取消续费和退回既有款项需要分别确认。</p>
-<p class="check"><strong>检查结果</strong>　能找到唯一对应的订单、实际付款渠道、权益状态与下一次续费日期。发现异常时先暂停重复购买。</p></section><section id="help" aria-labelledby="head-help"><h2 id="head-help"><span class="index">B</span>断线、网关报错和账号申诉</h2>
+<p class="check"><strong>检查结果</strong>　能找到唯一对应的订单、实际付款渠道、权益状态与下一次续费日期。发现异常时先暂停重复购买。</p>
+<p><a href="#comparison">回到八种方案横评</a> · <a href="#orca">回到七步主教程</a></p></section></details><details class="annex"><summary>B　网关报错、用量排查和账号申诉</summary><section id="help" aria-labelledby="head-help"><h2 id="head-help"><span class="index">B</span>服务故障、网关报错和账号申诉</h2>
 <h3 id="help-1">一分钟内先做三件事<a href="#help-1" class="anchor" aria-label="链接到一分钟内先做三件事">#</a></h3>
 <ol>
 <li><strong>记下错误。</strong> 保留时间、时区、入口、完整报错、请求编号。截图时遮住账号、密钥、支付资料和客户内容。先保存已经生成的结果，别连续重发可能收费的长任务。</li>
@@ -824,7 +881,7 @@ curl -i -H 'x-api-key: TEST-HEADER-ONLY' 'http://127.0.0.1:8787/check?sample=TES
 <p><a name="gateway" id="gateway"></a></p>
 <h3 id="help-2">网关有响应，为什么还是用不了<a href="#help-2" class="anchor" aria-label="链接到网关有响应，为什么还是用不了">#</a></h3>
 <p>打开 <a href="https://code.claude.com/docs/zh-CN/network-config" target="_blank" rel="noopener noreferrer">Claude Code 网络设置说明</a>，再到 <code>/status</code> 看当前会话的提供商、地址和认证来源。检查代理变量时只看名称。配置与预期一致再按<a href="https://platform.claude.com/docs/en/api/errors" target="_blank" rel="noopener noreferrer">官方错误表</a>排查。</p>
-<div class="matrix" role="region" aria-label="B断线、网关报错和账号申诉" tabindex="0"><table>
+<div class="matrix" role="region" aria-label="B服务故障、网关报错和账号申诉" tabindex="0"><table>
 <thead>
 <tr>
 <th>症状</th>
@@ -900,9 +957,83 @@ curl -i -H 'x-api-key: TEST-HEADER-ONLY' 'http://127.0.0.1:8787/check?sample=TES
 </ol>
 <figure><button type="button" class="zoom" aria-label="放大图片 官方帮助页中 Settings、Privacy、Export data 的位置"><img alt="官方帮助页中 Settings、Privacy、Export data 的位置" src="assets/export.png" width="742" height="173" loading="lazy" decoding="async"></button><figcaption><span>图 B.4　<a href="https://support.claude.com/en/articles/9450526-export-your-claude-data" target="_blank" rel="noopener noreferrer">数据导出路径</a> · 建议平时就保存重要结果，避免到停用时才第一次导出。</span></figcaption>
 </figure>
+<p><a href="#comparison">回到八种方案横评</a> · <a href="#orca">回到七步主教程</a></p></section></details><section id="comparison" aria-labelledby="head-comparison"><h2 id="head-comparison"><span class="index">横评</span>八种方案用下来，我会怎么选？</h2>
+<p>如果让我再选一次，我还是会把日常开发放在海外 VPS 上。但要是你只想把工作和生活分开，或者团队已经买了 Copilot，照着我的配置再花一笔钱，可能就不合算了。</p>
+<p>我把每种方案帮我解决的问题、用起来最麻烦的地方和长期费用列在一起。点第一列能回到对应步骤。<strong>我没有给「封号概率」打分。</strong> 个人使用经历不能代替可靠的账号风险数据。</p>
+<div class="matrix" role="region" aria-label="横评八种方案用下来，我会怎么选？" tabindex="0"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>好用的地方</th>
+<th>要接受的代价</th>
+<th>主要费用</th>
+<th>更适合谁</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#orca">01 VPS + Orca + Tailscale</a></td>
+<td>项目集中在一台机器，换电脑也能接着做</td>
+<td>要管理服务器、权限和备份，先确认代码允许放到远端</td>
+<td>本例主机每月 36.90 或 39.99 美元，模型另计</td>
+<td>每天开发、经常换设备的人</td>
+</tr>
+<tr>
+<td><a href="#goldcage">02 GoldCage 双容器</a></td>
+<td>桌面和工具独立，还能调用 Mac 编译</td>
+<td>要管端口、挂载和宿主机权限，留意非商业许可</td>
+<td>本机资源和网络服务</td>
+<td>有空闲 Mac 算力，想分开工作环境的人</td>
+</tr>
+<tr>
+<td><a href="#parallels">03 Parallels + hostrun</a></td>
+<td>虚拟机里保留原生 Mac 应用，编译工具可以复用</td>
+<td>共享目录和 SSH 权限需要维护，也占内存</td>
+<td>虚拟机授权、内存和磁盘</td>
+<td>依赖 macOS 应用又想隔开系统的人</td>
+</tr>
+<tr>
+<td><a href="#native">04 本机 + 静态 IP</a></td>
+<td>原来的编辑器和工具都能保留</td>
+<td>浏览器和终端可能走不同配置，静态地址也未必独享</td>
+<td>按需购买网络服务和流量</td>
+<td>代码需留在本机，网络配置较简单的人</td>
+</tr>
+<tr>
+<td><a href="#zenmux">05 ZenMux</a></td>
+<td>能给不同项目分别控制模型开销</td>
+<td>得查模型可用性、超额规则和数据处理条款</td>
+<td>按量或订阅，可能有额外用量</td>
+<td>要在多个模型间分配预算的人</td>
+</tr>
+<tr>
+<td><a href="#copilot">06 VS Code + Copilot</a></td>
+<td>可用团队现有席位，从编辑器里开始</td>
+<td>可选模型和额度由组织策略与计划决定</td>
+<td>席位、AI credits 和额外用量</td>
+<td>已有 Copilot 权限的团队</td>
+</tr>
+<tr>
+<td><a href="#macmini">07 Mac mini + KVM</a></td>
+<td>用实体 Mac 跑原生任务，系统出问题时还能看屏幕</td>
+<td>断电和硬件故障可能需要现场处理</td>
+<td>设备、托管、宽带和维护</td>
+<td>长期做苹果平台开发的人</td>
+</tr>
+<tr>
+<td><a href="#hybrid">08 本机 + VPS + 家宽</a></td>
+<td>代码留在本机，网关和日志自己管</td>
+<td>要同时维护多台设备、网络和日志隐私</td>
+<td>API、主机、宽带和运维</td>
+<td>有明确网关审计需求和维护能力的团队</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>最后算一笔我真正关心的账。</strong> 假设原本每月已经花 20 美元使用模型服务，搬到服务器后这部分费用不变。按上面两个 8 GB 示例，选 <a href="#buy-dmit">DMIT</a> 是每月 56.90 美元，选 <a href="#buy-bwh">搬瓦工</a> 是 59.99 美元。换句话说，我每月多付的是那台主机的钱。如果还要备份、额外流量或付费软件，再把这些费用加进去。实际价格可以分别查 <a href="https://claude.com/pricing" target="_blank" rel="noopener noreferrer">Claude</a>、<a href="https://zenmux.ai/pricing/subscription" target="_blank" rel="noopener noreferrer">ZenMux</a> 和 <a href="https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing" target="_blank" rel="noopener noreferrer">Copilot</a>。</p>
+<p>如果项目必须留在本机，我会先把本地工作环境分开。如果每天都要在几台电脑之间切换，项目又允许放到远端，这笔月租对我就值得。至于担心封号的朋友，我最建议你今天就做一件事。<strong>关掉对话窗口，试试看，只靠仓库和项目文档，你能不能把昨天的工作接下去。</strong></p>
 <hr>
-<p><a href="#orca">回到七步主教程</a> · <a href="#comparison">八种方案横评</a> · <a href="https://x.com/sujingshen/status/2127646690446569646" target="_blank" rel="noopener noreferrer">延伸阅读，SagaSu 的原文</a> · <a href="https://alex-build.top/" target="_blank" rel="noopener noreferrer">作者主页</a> · <a href="https://github.com/liaowu-alex/claude-stable-usage-guide/issues" target="_blank" rel="noopener noreferrer">反馈失效链接或界面变化</a></p>
-<p>文中的 55 张图来自公开项目和厂商文档，各图下方附有出处。界面与套餐可能更新，请以打开时的页面为准。</p></section></article>
+<p><a href="#step-one">从第一步开始</a> · <a href="#billing">订阅与付款</a> · <a href="#help">排错与申诉</a> · <a href="https://x.com/sujingshen/status/2127646690446569646" target="_blank" rel="noopener noreferrer">延伸阅读，SagaSu 原文</a> · <a href="https://alex-build.top/" target="_blank" rel="noopener noreferrer">作者主页</a> · <a href="https://github.com/liaowu-alex/claude-stable-usage-guide/issues" target="_blank" rel="noopener noreferrer">反馈失效链接或界面变化</a></p>
+<p>架构图为本文绘制。界面截图引自各图下方标注的项目文档、厂商和公开图文教程，原图权利归各自作者所有。购买示例仅用于说明界面，服务范围、库存和账单以官方页面为准。</p></section></article>
 </div></main>
 <footer class="shell bottom"><a href="https://alex-build.top/">Alex’s Studio</a><a href="#top">回到顶部 ↑</a></footer>
 <dialog id="viewer" aria-labelledby="caption"><div class="lighthead"><span id="caption"></span><button type="button" aria-label="关闭图片">×</button></div><img alt=""></dialog>
@@ -915,21 +1046,44 @@ function toggle(open){side.classList.toggle('open',open);menu.setAttribute('aria
 menu.addEventListener('click',()=>toggle(!side.classList.contains('open')));
 document.addEventListener('click',e=>{if(!menu.contains(e.target) && side.classList.contains('open') && (!side.contains(e.target)||e.target.closest('a')))toggle(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&side.classList.contains('open')){toggle(false);menu.focus()}});
-function openChapter(){
- const link=items.find(a=>location.hash===a.hash || location.hash.startsWith(a.hash+'-'));
+function reveal(hash){
+ if(!hash)return;
+ const target=document.getElementById(hash.slice(1));
+ if(!target)return;
+ const fold=target.closest('details.annex');
+ if(fold)fold.open=true;
+ const section=target.closest('section');
+ const link=section&&items.find(x=>x.hash==='#'+section.id);
  if(link && others.contains(link))others.open=true;
 }
-addEventListener('hashchange',openChapter);openChapter();
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[href^="#"]');
+ if(a&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)reveal(a.hash);
+});
+function openChapter(){
+ reveal(location.hash);
+ if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();
+ track();
+}
+addEventListener('hashchange',openChapter);
+addEventListener('load',openChapter);
+reveal(location.hash);
+all('details.annex').forEach(d=>d.addEventListener('toggle',track));
 function track(){
  const total=Math.max(1,document.documentElement.scrollHeight-innerHeight);
  q('#rail').style.width=Math.min(100,100*scrollY/total)+'%';
- const active=scrollY>total-3?parts.length-1:Math.max(0,parts.filter(s=>s.getBoundingClientRect().top<innerHeight*.28).length-1);
- const currentStep=active===0?heads.filter(h=>h.getBoundingClientRect().top<innerHeight*.28).length-1:-1;
+ const visible=parts.filter(s=>s.getClientRects().length&&s.getBoundingClientRect().top<innerHeight*.28);
+ const active=scrollY>total-3?parts.at(-1):visible.at(-1)||parts[0];
+ const currentStep=active.id==='orca'?heads.filter(h=>h.getBoundingClientRect().top<innerHeight*.28).length-1:-1;
  steps.forEach((x,i)=>{if(i===currentStep)x.setAttribute('aria-current','step');else x.removeAttribute('aria-current')});
- if(active>1 && active<9 && items[active].getAttribute('aria-current')!=='location')others.open=true;
- items.forEach((x,i)=>{if(i===active)x.setAttribute('aria-current','location');else x.removeAttribute('aria-current')});
+ items.forEach(x=>{
+   if(x.hash==='#'+active.id){
+     if(others.contains(x)&&!x.hasAttribute('aria-current'))others.open=true;
+     x.setAttribute('aria-current','location');
+   }else x.removeAttribute('aria-current');
+ });
 }
-addEventListener('scroll',track,{passive:true});addEventListener('resize',track);addEventListener('load',track);track();
+addEventListener('scroll',track,{passive:true});addEventListener('resize',track);track();
 all('.zoom').forEach(b=>b.addEventListener('click',()=>{
  const img=q('img',b),large=q('img',viewer);
  large.src=img.src;large.alt=img.alt;q('#caption').textContent=img.alt;
