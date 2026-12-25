@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Claude 稳定使用指南 · Alex’s Studio</title>
-<meta name="description" content="以一个能亲手修好的网页为例。选好 Claude 入口、安装与登录、审阅修改、核对用量、定位故障，再比较八种工作环境。">
+<meta name="description" content="人在中国大陆，哪些问题是地区限制，哪些是付款或连接故障？逐步核对账户、账单、VPS 与 VPN、环境隔离、企业网关与停用申诉。">
 <meta name="theme-color" content="#faf8f1">
 <link rel="icon" href="assets/route.svg" type="image/svg+xml">
 <style>
@@ -75,20 +75,29 @@ h1{font-size:clamp(30px,8.25vw,44px);margin:13px 0}.kicker{font-size:11px}.hero{
 h2{font-size:24px}body{line-height:1.85}pre{font-size:13.5px;padding:15px}blockquote,.check{font-size:15px;padding:13px 15px}figcaption{font-size:13px}
 table{min-width:0;font-size:13px}th,td{padding:10px 8px}td:first-child{width:24%}th:nth-child(2){width:34%}.zoom:after{font-size:16px;line-height:23px;width:23px}}
 @media print{.mast,aside,.links,.copy,.anchor,.zoom:after,.bottom{display:none}body{font-size:11pt;background:white}.layout,.hero{display:block;padding:12px 0}.shell{width:100%}.art{display:none}.matrix{overflow:visible}.codeblock,pre code,.legend{background:#eee;color:black}figure,pre,tr,.check,h2,h3{break-inside:avoid}h2,h3{break-after:avoid}section+section{margin-top:16px;padding-top:20px}figure img{max-height:45vh;object-fit:contain}a{color:#164338}}
+.paths{display:flex;gap:10px 24px;align-items:center;flex-wrap:wrap;padding:19px 0;border-bottom:1px solid var(--line);font-size:15px}
+.paths strong{color:var(--orange)}.paths a{font-weight:500;text-decoration:none}.paths a:after{content:' ↘';font-size:.85em;color:var(--orange)}
+@media(max-width:800px){.paths{gap:6px 18px;font-size:14px}.paths strong{flex-basis:100%}}
+@media(max-width:480px){.paths{display:grid;grid-template-columns:1fr 1fr;gap:7px;line-height:1.55;padding:15px 0}.paths strong{grid-column:1/-1}.paths a{font-size:13px}.links{gap:14px}}
+@media print{.paths{display:none}}
 </style>
 </head>
 <body id="top">
 <header class="mast"><div class="shell bar">
 <a class="identity" href="#top"><svg viewBox="0 0 36 36" class="logo" fill="none" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" fill="currentColor"/><path d="M6 27L19 7 26 27M9 22L30 14" stroke="#fff9ec" stroke-width="2.6" stroke-linejoin="round"/><circle cx="26" cy="8" r="2.1" fill="#fff9ec"/></svg>Alex’s Studio</a>
-<div class="menu"><a href="#lab">动手练习</a><a href="#help">遇到问题</a><a href="#comparison">方案对比</a><a class="repo" aria-label="GitHub 代码仓库" href="https://github.com/liaowu-alex/claude-stable-usage-guide"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21v-4.1C4 18 4 15 2.5 14M16 21v-4.1c0-1.3-.4-1.9-1-2.6 3.2-.4 6-1.6 6-6 0-1.4-.5-2.5-1.5-3.4.2-.8.4-2.3-.2-3.5-1.6 0-3.3 1-4.3 1.7a15 15 0 0 0-6 0C8 2.4 6.3 1.4 4.7 1.4c-.6 1.2-.4 2.7-.2 3.5C3.5 5.8 3 6.9 3 8.3c0 4.4 2.8 5.6 6 6-.6.7-1 1.3-1 2.6"/></svg><span>GitHub ↗</span></a><button id="chapters" aria-controls="sidebar" aria-expanded="false">目录 ☰</button></div>
+<div class="menu"><a href="#billing">付款与续费</a><a href="#help">故障排查</a><a href="#comparison">方案对比</a><a class="repo" aria-label="GitHub 代码仓库" href="https://github.com/liaowu-alex/claude-stable-usage-guide"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21v-4.1C4 18 4 15 2.5 14M16 21v-4.1c0-1.3-.4-1.9-1-2.6 3.2-.4 6-1.6 6-6 0-1.4-.5-2.5-1.5-3.4.2-.8.4-2.3-.2-3.5-1.6 0-3.3 1-4.3 1.7a15 15 0 0 0-6 0C8 2.4 6.3 1.4 4.7 1.4c-.6 1.2-.4 2.7-.2 3.5C3.5 5.8 3 6.9 3 8.3c0 4.4 2.8 5.6 6 6-.6.7-1 1.3-1 2.6"/></svg><span>GitHub ↗</span></a><button id="chapters" aria-controls="sidebar" aria-expanded="false">目录 ☰</button></div>
 </div><div id="rail"></div></header>
 <main class="shell">
 <div class="hero">
-<div><div class="kicker">实作手册 &nbsp; / &nbsp; 2026.12</div>
+<div><div class="kicker">使用与排错 &nbsp; / &nbsp; 2026.12</div>
 <h1>Claude 稳定使用指南</h1>
-<p>初次使用 Claude Code，不用急着买服务器。跟着截图修好一个失灵的按钮，学会看账单、处理故障，再比较八种工作环境。</p>
-<div class="links"><a href="#access">开始阅读 <span>↓</span></a><a href="lab/reader.zip" download="reader.zip">下载练习文件 ↘</a></div></div>
+<p>人在中国大陆，买了海外 VPS、连上 VPN、订阅也扣了款，为什么账号还是可能被停用？先分清地区限制、付款和网络故障，再决定下一步。</p>
+<div class="links"><a href="#access">从第一步开始 <span>↓</span></a><a href="#appeal">账号已停用 ↗</a></div></div>
 <div class="art"><!-- artwork --></div>
+</div>
+<div class="paths" aria-label="按问题跳转">
+<strong>你遇到了什么？</strong>
+<a href="#billing">扣款后仍是 Free</a><a href="#network">要不要买 VPS</a><a href="#isolation">工作账号混用</a><a href="#gateway">网关报错</a><a href="#help">回答中途断掉</a>
 </div>
 <div class="layout">
 <aside id="sidebar"><div class="toc-title">阅读目录 <small>08 章</small></div>
@@ -117,7 +126,7 @@ addEventListener('scroll',track,{passive:true});addEventListener('resize',track)
 all('.zoom').forEach(b=>b.addEventListener('click',()=>{
  const img=q('img',b),large=q('img',viewer);
  large.src=img.src;large.alt=img.alt;q('#caption').textContent=img.alt;
- viewer.classList.remove('large');viewer.showModal();viewer.scrollTo(0,0);
+ viewer.classList.remove('large');if(!viewer.open)viewer.showModal();viewer.scrollTo(0,0);
 }));
 q('img',viewer).onclick=()=>viewer.classList.toggle('large');
 q('button',viewer).onclick=()=>viewer.close();

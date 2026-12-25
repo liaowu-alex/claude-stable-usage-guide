@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Claude 稳定使用指南 · Alex’s Studio</title>
-<meta name="description" content="以一个能亲手修好的网页为例。选好 Claude 入口、安装与登录、审阅修改、核对用量、定位故障，再比较八种工作环境。">
+<meta name="description" content="人在中国大陆，哪些问题是地区限制，哪些是付款或连接故障？逐步核对账户、账单、VPS 与 VPN、环境隔离、企业网关与停用申诉。">
 <meta name="theme-color" content="#faf8f1">
 <link rel="icon" href="assets/route.svg" type="image/svg+xml">
 <style>
@@ -75,19 +75,24 @@ h1{font-size:clamp(30px,8.25vw,44px);margin:13px 0}.kicker{font-size:11px}.hero{
 h2{font-size:24px}body{line-height:1.85}pre{font-size:13.5px;padding:15px}blockquote,.check{font-size:15px;padding:13px 15px}figcaption{font-size:13px}
 table{min-width:0;font-size:13px}th,td{padding:10px 8px}td:first-child{width:24%}th:nth-child(2){width:34%}.zoom:after{font-size:16px;line-height:23px;width:23px}}
 @media print{.mast,aside,.links,.copy,.anchor,.zoom:after,.bottom{display:none}body{font-size:11pt;background:white}.layout,.hero{display:block;padding:12px 0}.shell{width:100%}.art{display:none}.matrix{overflow:visible}.codeblock,pre code,.legend{background:#eee;color:black}figure,pre,tr,.check,h2,h3{break-inside:avoid}h2,h3{break-after:avoid}section+section{margin-top:16px;padding-top:20px}figure img{max-height:45vh;object-fit:contain}a{color:#164338}}
+.paths{display:flex;gap:10px 24px;align-items:center;flex-wrap:wrap;padding:19px 0;border-bottom:1px solid var(--line);font-size:15px}
+.paths strong{color:var(--orange)}.paths a{font-weight:500;text-decoration:none}.paths a:after{content:' ↘';font-size:.85em;color:var(--orange)}
+@media(max-width:800px){.paths{gap:6px 18px;font-size:14px}.paths strong{flex-basis:100%}}
+@media(max-width:480px){.paths{display:grid;grid-template-columns:1fr 1fr;gap:7px;line-height:1.55;padding:15px 0}.paths strong{grid-column:1/-1}.paths a{font-size:13px}.links{gap:14px}}
+@media print{.paths{display:none}}
 </style>
 </head>
 <body id="top">
 <header class="mast"><div class="shell bar">
 <a class="identity" href="#top"><svg viewBox="0 0 36 36" class="logo" fill="none" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" fill="currentColor"/><path d="M6 27L19 7 26 27M9 22L30 14" stroke="#fff9ec" stroke-width="2.6" stroke-linejoin="round"/><circle cx="26" cy="8" r="2.1" fill="#fff9ec"/></svg>Alex’s Studio</a>
-<div class="menu"><a href="#lab">动手练习</a><a href="#help">遇到问题</a><a href="#comparison">方案对比</a><a class="repo" aria-label="GitHub 代码仓库" href="https://github.com/liaowu-alex/claude-stable-usage-guide"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21v-4.1C4 18 4 15 2.5 14M16 21v-4.1c0-1.3-.4-1.9-1-2.6 3.2-.4 6-1.6 6-6 0-1.4-.5-2.5-1.5-3.4.2-.8.4-2.3-.2-3.5-1.6 0-3.3 1-4.3 1.7a15 15 0 0 0-6 0C8 2.4 6.3 1.4 4.7 1.4c-.6 1.2-.4 2.7-.2 3.5C3.5 5.8 3 6.9 3 8.3c0 4.4 2.8 5.6 6 6-.6.7-1 1.3-1 2.6"/></svg><span>GitHub ↗</span></a><button id="chapters" aria-controls="sidebar" aria-expanded="false">目录 ☰</button></div>
+<div class="menu"><a href="#billing">付款与续费</a><a href="#help">故障排查</a><a href="#comparison">方案对比</a><a class="repo" aria-label="GitHub 代码仓库" href="https://github.com/liaowu-alex/claude-stable-usage-guide"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21v-4.1C4 18 4 15 2.5 14M16 21v-4.1c0-1.3-.4-1.9-1-2.6 3.2-.4 6-1.6 6-6 0-1.4-.5-2.5-1.5-3.4.2-.8.4-2.3-.2-3.5-1.6 0-3.3 1-4.3 1.7a15 15 0 0 0-6 0C8 2.4 6.3 1.4 4.7 1.4c-.6 1.2-.4 2.7-.2 3.5C3.5 5.8 3 6.9 3 8.3c0 4.4 2.8 5.6 6 6-.6.7-1 1.3-1 2.6"/></svg><span>GitHub ↗</span></a><button id="chapters" aria-controls="sidebar" aria-expanded="false">目录 ☰</button></div>
 </div><div id="rail"></div></header>
 <main class="shell">
 <div class="hero">
-<div><div class="kicker">实作手册 &nbsp; / &nbsp; 2026.12</div>
+<div><div class="kicker">使用与排错 &nbsp; / &nbsp; 2026.12</div>
 <h1>Claude 稳定使用指南</h1>
-<p>初次使用 Claude Code，不用急着买服务器。跟着截图修好一个失灵的按钮，学会看账单、处理故障，再比较八种工作环境。</p>
-<div class="links"><a href="#access">开始阅读 <span>↓</span></a><a href="lab/reader.zip" download="reader.zip">下载练习文件 ↘</a></div></div>
+<p>人在中国大陆，买了海外 VPS、连上 VPN、订阅也扣了款，为什么账号还是可能被停用？先分清地区限制、付款和网络故障，再决定下一步。</p>
+<div class="links"><a href="#access">从第一步开始 <span>↓</span></a><a href="#appeal">账号已停用 ↗</a></div></div>
 <div class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 345" role="img" aria-label="山径沿着松林蜿蜒通向山顶的工作室">
 <defs>
  <clipPath id="ridge"><path d="M10 313C20 222 63 115 175 102C223 12 432-19 501 72C549 130 568 210 565 313Z"/></clipPath>
@@ -125,343 +130,443 @@ table{min-width:0;font-size:13px}th,td{padding:10px 8px}td:first-child{width:24%
 </svg>
 </div>
 </div>
+<div class="paths" aria-label="按问题跳转">
+<strong>你遇到了什么？</strong>
+<a href="#billing">扣款后仍是 Free</a><a href="#network">要不要买 VPS</a><a href="#isolation">工作账号混用</a><a href="#gateway">网关报错</a><a href="#help">回答中途断掉</a>
+</div>
 <div class="layout">
 <aside id="sidebar"><div class="toc-title">阅读目录 <small>08 章</small></div>
-<nav aria-label="章节"><a href="#access"><span>01</span>使用资格与账单</a><a href="#lab"><span>02</span>准备练习页</a><a href="#setup"><span>03</span>安装与登录</a><a href="#fix"><span>04</span>修改与验收</a><a href="#keep"><span>05</span>用量与备份</a><a href="#help"><span>06</span>排错与申诉</a><a href="#routes"><span>07</span>八种环境实操</a><a href="#comparison"><span>08</span>方案横评</a></nav>
+<nav aria-label="章节"><a href="#access"><span>01</span>地区与账号限制</a><a href="#billing"><span>02</span>付款、续费和退款</a><a href="#network"><span>03</span>VPS 与 VPN</a><a href="#isolation"><span>04</span>环境隔离</a><a href="#gateway"><span>05</span>网关配置与排错</a><a href="#help"><span>06</span>断线与用量</a><a href="#appeal"><span>07</span>停用申诉与备份</a><a href="#comparison"><span>08</span>八种方案横评</a></nav>
 <p class="meta">作者 &nbsp; <a href="https://alex-build.top/">Alex</a><br>更新于 2026 年 12 月 25 日<br>独立教程 · 以 macOS 为例</p></aside>
-<article><section id="access" aria-labelledby="head-access"><h2 id="head-access"><span class="index">01</span>确认使用资格和账单</h2>
-<h3 id="access-1">先看地区，再选服务<a href="#access-1" class="anchor" aria-label="链接到先看地区，再选服务">#</a></h3>
-<p>打开 <a href="https://www.anthropic.com/legal/supported-regions" target="_blank" rel="noopener noreferrer">Anthropic 支持地区政策</a>。向下找到列表，按 <code>⌘F</code> 搜索所在地的英文名。团队还要核对公司的注册地、总部及控股或控制关系。个人出差时也要按实际所在地判断。</p>
-<figure><button type="button" class="zoom" aria-label="放大图片 在 Anthropic 支持地区政策页找到生效日期和版本记录"><img alt="在 Anthropic 支持地区政策页找到生效日期和版本记录" src="assets/regions.png" width="1550" height="895" loading="eager" decoding="async"></button><figcaption><span>图 01　<a href="https://www.anthropic.com/legal/supported-regions" target="_blank" rel="noopener noreferrer">支持地区政策</a> · 左下看生效日期，右下看历史版本，地区名单在正文。</span></figcaption>
+<article><section id="access" aria-labelledby="head-access"><h2 id="head-access"><span class="index">01</span>先判断账号能不能用</h2>
+<p><strong>我人在中国大陆，怎样做才不会被封？</strong> 截至本次核对，Anthropic 没有把中国大陆列入支持地区。你所在的地点、所属组织是否符合条件，都要单独看。把服务器放到海外、换一张卡或隔离浏览器，都不能让官方承诺保留账号。</p>
+<h3 id="access-1">第一步　查实际使用地点<a href="#access-1" class="anchor" aria-label="链接到第一步　查实际使用地点">#</a></h3>
+<ol>
+<li>打开 <a href="https://www.anthropic.com/legal/supported-regions" target="_blank" rel="noopener noreferrer">Anthropic 支持地区政策</a>，核对页面的生效日期，再向下查找所在地。名单按英文排序，可以按 <code>⌘F</code> 或 <code>Ctrl+F</code> 搜索。</li>
+<li>个人按<strong>操作时人在哪里</strong>判断。出差期间即使保留原来的订阅，也要重新核对。公司用户还需核对机构的注册地、总部、控股及控制关系。政策也覆盖通过云平台和授权经销商提供的 Claude 模型。</li>
+<li>如果不符合条件，先别新购订阅或远程主机。已经付款的读者可以直接看<a href="#billing">核对订单、停续费和退款</a>。已有重要资料，优先看<a href="#appeal">导出与申诉</a>。</li>
+</ol>
+<figure><button type="button" class="zoom" aria-label="放大图片 Anthropic 地区政策页面左下显示生效日期，右侧有历史版本"><img alt="Anthropic 地区政策页面左下显示生效日期，右侧有历史版本" src="assets/regions.png" width="1550" height="895" loading="eager" decoding="async"></button><figcaption><span>图 01　<a href="https://www.anthropic.com/legal/supported-regions" target="_blank" rel="noopener noreferrer">地区政策原页</a> · 页面这里显示生效日期。支持名单在正文中，不能只看银行或云主机所在地区。</span></figcaption>
 </figure>
-<p>截至本次核对，中国大陆未列在支持名单中。政策也覆盖通过云平台或授权经销商提供的 Claude 模型。换一台远程电脑不会改变使用资格。条件不符时，请停在注册或付费之前，仍可<a href="#lab">下载本地练习</a>，用编辑器手动完成，不需要账号。</p>
-<blockquote>
-<p><strong>有关「不封号」的说法</strong>　没有哪种部署能保证账号永不受限。原文中关于设备打分、指定时区、支付卡段和固定养号天数的说法缺乏可验证的依据。这一版把官方条件、实际可测试的步骤和个人选型建议分开。</p>
-</blockquote>
-<h3 id="access-2">把第一笔费用弄清楚<a href="#access-2" class="anchor" aria-label="链接到把第一笔费用弄清楚">#</a></h3>
-<div class="matrix" role="region" aria-label="01确认使用资格和账单" tabindex="0"><table>
+<h3 id="access-2">第二步　认清你看到的提示<a href="#access-2" class="anchor" aria-label="链接到第二步　认清你看到的提示">#</a></h3>
+<div class="matrix" role="region" aria-label="01先判断账号能不能用" tabindex="0"><table>
 <thead>
 <tr>
-<th>要完成的事</th>
-<th>点哪里</th>
-<th>开始前看什么</th>
+<th>你遇到的现象</th>
+<th>现在就做</th>
+<th>先别做</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>在网页写作、问答</td>
-<td><a href="https://claude.ai/" target="_blank" rel="noopener noreferrer">登录 Claude</a></td>
-<td>有可用的聊天权限就可以先试，不用安装开发工具</td>
+<td>打不开、转圈、请求超时</td>
+<td>查<a href="https://status.claude.com/" target="_blank" rel="noopener noreferrer">实时服务状态</a>和<a href="#help">网络排查</a></td>
+<td>直接认定账号已封</td>
 </tr>
 <tr>
-<td>个人改代码、文档</td>
-<td><a href="https://claude.com/pricing" target="_blank" rel="noopener noreferrer">个人套餐</a></td>
-<td>看套餐是否包含 Claude Code，核对付款周期与本次应付总额</td>
+<td>网页正常，终端却报 401 或 403</td>
+<td>核对<a href="#gateway">请求地址和认证来源</a></td>
+<td>直接删光本地配置</td>
 </tr>
 <tr>
-<td>由公司统一提供账号</td>
-<td><a href="https://code.claude.com/docs/zh-CN/authentication#set-up-team-authentication" target="_blank" rel="noopener noreferrer">团队登录说明</a></td>
-<td>确认分配了席位和工具权限，选对组织</td>
+<td>钱扣了，页面仍是 Free</td>
+<td>查<a href="#billing">收据、登录邮箱和原购买渠道</a></td>
+<td>在另一个渠道再买一次</td>
 </tr>
 <tr>
-<td>按调用量付款</td>
-<td><a href="https://platform.claude.com/" target="_blank" rel="noopener noreferrer">开发者 Console</a></td>
-<td>确认组织、余额和预算。个人聊天订阅与 API 分开计费</td>
+<td>提示验证码或身份核验</td>
+<td>直接从<a href="https://claude.ai/" target="_blank" rel="noopener noreferrer">官方入口</a>查看核验要求，异常时联系<a href="https://support.claude.com/en/articles/9015913-how-to-get-support" target="_blank" rel="noopener noreferrer">支持团队</a></td>
+<td>交给陌生人代验或转交登录码</td>
+</tr>
+<tr>
+<td>明确提示账号被停用或组织被暂停</td>
+<td>保存通知，查<a href="#appeal">账号和组织的不同复核入口</a></td>
+<td>继续花钱换设备、换线路</td>
 </tr>
 </tbody>
 </table>
-</div><figure><button type="button" class="zoom" aria-label="放大图片 Claude 价格页面的 Individual、Team &amp; Enterprise、API 标签和套餐周期"><img alt="Claude 价格页面的 Individual、Team &amp; Enterprise、API 标签和套餐周期" src="assets/plans.png" width="1864" height="655" loading="lazy" decoding="async"></button><figcaption><span>图 02　<a href="https://claude.com/pricing" target="_blank" rel="noopener noreferrer">官方价格页</a> · 先切换上方的计费类别。个人套餐里的按月折算价，可能对应一整年预付。价格以实际结账页为准。</span></figcaption>
-</figure>
-<p>若有网页访问资格，先登录，再在<a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">新对话</a>里输入「把『我们稍后会通知你』改成一句更具体的通知。时间未知，别编一个时间」。看到答复后，再检查它有没有捏造日期。这只验证聊天入口，不能证明你已开通 Claude Code。</p>
-<p class="check"><strong>过关标准</strong>　你能说清楚这次使用的是哪个账号、哪个组织，以及费用记在哪里。不确定就先查<a href="https://support.claude.com/en/articles/8325618-paid-plan-billing-faqs" target="_blank" rel="noopener noreferrer">账单常见问题</a>。</p></section><section id="lab" aria-labelledby="head-lab"><h2 id="head-lab"><span class="index">02</span>拿到一份能动手的练习</h2>
-<p>我们要修的是短篇试读页《雨停之前》。读者点「查看改写」，地址末尾变成了 <code>#rewrite</code>，页面却看不到第二段文字。这个问题不需要服务器、数据库或任何密钥。</p>
-<ol>
-<li><a href="lab/start/" target="_blank" rel="noopener noreferrer">在线打开有问题的页面</a>，点一下「查看改写」。先记下你看到的现象。</li>
-<li><a href="lab/reader.zip" download="reader.zip" class="download">下载练习包</a>，双击解压。打开 <code>reader</code> 文件夹，只会看到一个 <code>index.html</code>。想先读代码可以看<a href="https://github.com/liaowu-alex/claude-stable-usage-guide/blob/main/docs/lab/start/index.html" target="_blank" rel="noopener noreferrer">原始文件</a>。</li>
-<li>双击本地 <code>index.html</code>，确认地址以 <code>file:</code> 开头。之后都刷新这个本地页面。改动不会自动出现在前面的在线示例里。</li>
-<li>留好压缩包，想重来时解压到新目录。只给工具打开 <code>reader</code>，不用让它读取整个「下载」文件夹。</li>
-</ol>
-<figure><button type="button" class="zoom" aria-label="放大图片 修复前，短篇下方只有查看改写按钮"><img alt="修复前，短篇下方只有查看改写按钮" src="assets/before.png" width="1820" height="800" loading="lazy" decoding="async"></button><figcaption><span>图 03　<a href="lab/start/#rewrite" target="_blank" rel="noopener noreferrer">练习页实拍</a> · 正常复现故障时，点击后仍只有一段原文。</span></figcaption>
-</figure>
-<p class="check"><strong>过关标准</strong>　能在本地稳定复现，并且知道要改哪一个文件。已装好 Claude Code 可以<a href="#fix">直接开始修复</a>，没有账号也可以走同一节的手动路线。</p></section><section id="setup" aria-labelledby="head-setup"><h2 id="head-setup"><span class="index">03</span>选一个入口安装和登录</h2>
-<p>习惯鼠标和图形界面，选 A。习惯在终端里工作，选 B。<strong>两条路线任选一条</strong>，最后都打开刚才的 <code>reader</code> 文件夹。</p>
-<h3 id="setup-1">A　用 VS Code 看着它改<a href="#setup-1" class="anchor" aria-label="链接到A　用 VS Code 看着它改">#</a></h3>
-<ol>
-<li><a href="https://code.visualstudio.com/download" target="_blank" rel="noopener noreferrer">下载 VS Code</a>，打开应用。按 <code>⌘⇧X</code> 搜索 <code>Claude Code</code>，或在 <a href="https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code" target="_blank" rel="noopener noreferrer">官方扩展页</a> 点 <strong>Install</strong>。确认发布者为 Anthropic。扩展可以独立使用，无须另装终端版。</li>
-</ol>
-<figure><button type="button" class="zoom" aria-label="放大图片 扩展商店的 Claude Code for VS Code、Anthropic 发布者和绿色 Install 按钮"><img alt="扩展商店的 Claude Code for VS Code、Anthropic 发布者和绿色 Install 按钮" src="assets/marketplace.png" width="1554" height="360" loading="lazy" decoding="async"></button><figcaption><span>图 04　<a href="https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code" target="_blank" rel="noopener noreferrer">扩展商店</a> · Free 指扩展可以免费安装，模型用量按所选账户计算。</span></figcaption>
-</figure>
-<ol start="2">
-<li>在「文件 → 打开文件夹」选 <code>reader</code>。点开 <code>index.html</code>，再点编辑器右上角的橙色图标。没看到入口就按 <code>⌘⇧P</code> 搜索 <code>Claude Code</code>，参考<a href="https://code.claude.com/docs/zh-CN/vs-code-guide#other-ways-to-open-claude-code" target="_blank" rel="noopener noreferrer">打开侧栏的几种方式</a>。</li>
-<li>按<a href="https://code.claude.com/docs/zh-CN/vs-code#sign-in-and-check-usage" target="_blank" rel="noopener noreferrer">登录说明</a>选订阅、Console 或组织指定入口，在浏览器核对账号并授权，回到编辑器。若已登录，先核对当前组织。</li>
-<li>点输入框底部的模式名，选择 <strong>Manual</strong> 手动审批。组织可能限制了可选模式，按团队规则操作。现在去<a href="#fix">修按钮</a>。</li>
-</ol>
-<figure><button type="button" class="zoom" aria-label="放大图片 官方示例中间为文件，右侧为 Claude Code 面板，下方是输入区和权限模式"><img alt="官方示例中间为文件，右侧为 Claude Code 面板，下方是输入区和权限模式" src="assets/workspace.png" width="1860" height="963" loading="lazy" decoding="async"></button><figcaption><span>图 05　<a href="https://code.claude.com/docs/zh-CN/vs-code-guide" target="_blank" rel="noopener noreferrer">Claude Code 扩展示例</a> · 看右下角输入区，图中显示 Auto。本练习先手动切到 Manual。</span></figcaption>
-</figure>
-<h3 id="setup-2">B　从 Mac 终端开始<a href="#setup-2" class="anchor" aria-label="链接到B　从 Mac 终端开始">#</a></h3>
-<ol>
-<li>对照<a href="https://code.claude.com/docs/zh-CN/setup#system-requirements" target="_blank" rel="noopener noreferrer">系统要求</a>。按 <code>⌘空格</code> 搜索「终端」，打开后先运行下面这一行。有版本号就跳到第 3 步。第一次用命令行可读<a href="https://code.claude.com/docs/zh-CN/terminal-guide" target="_blank" rel="noopener noreferrer">终端入门</a>。</li>
-</ol>
-<div class="codeblock"><div class="legend">终端<button class="copy" type="button">复制</button></div><pre><code class="language-bash">claude --version
-</code></pre>
-</div><ol start="2">
-<li>若从未安装，先在<a href="https://code.claude.com/docs/zh-CN/quickstart#step-1-install-claude-code" target="_blank" rel="noopener noreferrer">官方安装页</a>核对地址。下面是官方原生安装命令，会下载并执行安装脚本。安装结束后<strong>新开一个终端窗口</strong>，再运行 <code>claude --version</code>。已有其他安装方式时先查<a href="https://code.claude.com/docs/zh-CN/troubleshoot-install#check-for-conflicting-installations" target="_blank" rel="noopener noreferrer">安装冲突</a>，不要叠装。</li>
-</ol>
-<div class="codeblock"><div class="legend">终端<button class="copy" type="button">复制</button></div><pre><code class="language-bash">curl -fsSL https://claude.ai/install.sh | bash
-</code></pre>
-</div><figure><button type="button" class="zoom" aria-label="放大图片 官方安装说明的不同系统标签和 macOS 命令"><img alt="官方安装说明的不同系统标签和 macOS 命令" src="assets/install.png" width="1920" height="1032" loading="lazy" decoding="async"></button><figcaption><span>图 06　<a href="https://code.claude.com/docs/zh-CN/quickstart#step-1-install-claude-code" target="_blank" rel="noopener noreferrer">官方快速入门</a> · Mac 用 macOS 那一行。Windows 用户请按官方页面的 PowerShell 或 CMD 分支操作。</span></figcaption>
-</figure>
-<ol start="3">
-<li>在终端输入 <code>cd</code> 加一个空格，把 Finder 里的 <code>reader</code> 文件夹直接拖进终端，回车。依次执行下列命令。第一条的结尾应是 <code>/reader</code>，第二条应该列出 <code>index.html</code>。</li>
-</ol>
-<div class="codeblock"><div class="legend">终端<button class="copy" type="button">复制</button></div><pre><code class="language-bash">pwd
-ls
-</code></pre>
-</div><ol start="4">
-<li>在这个目录启动<a href="https://code.claude.com/docs/zh-CN/permission-modes#available-modes" target="_blank" rel="noopener noreferrer">手动审批模式</a>。它会在多数修改前询问，仍要核对当前目录和操作内容。</li>
-</ol>
-<div class="codeblock"><div class="legend">终端<button class="copy" type="button">复制</button></div><pre><code class="language-bash">claude --permission-mode default
-</code></pre>
-</div><ol start="5">
-<li>跟随<a href="https://code.claude.com/docs/zh-CN/authentication#log-in-to-claude-code" target="_blank" rel="noopener noreferrer">首次登录</a>在浏览器授权，看到成功提示后回终端按回车。已有有效登录时可能跳过这一步。若出现 API 密钥选择，先确认本次要使用哪张账单。</li>
-<li>在 <strong>Claude 的输入框</strong>里输入 <code>/status</code> 看模型和账号。以 <code>/</code> 开头的<a href="https://code.claude.com/docs/zh-CN/commands" target="_blank" rel="noopener noreferrer">会话命令</a>要在 Claude 里输入。<code>pwd</code> 和 <code>ls</code> 才是在普通终端里运行的命令。</li>
-</ol>
-<p class="check"><strong>过关标准</strong>　打开的是练习文件夹，Claude 能收到下一节的第一条消息。没有账号或不方便授权，也可以直接走手动路线。</p></section><section id="fix" aria-labelledby="head-fix"><h2 id="head-fix"><span class="index">04</span>只改一行，再亲手验收</h2>
-<h3 id="fix-1">第一次只让它找原因<a href="#fix-1" class="anchor" aria-label="链接到第一次只让它找原因">#</a></h3>
-<p>在编辑器的 Claude 面板或终端会话里发这段话。先看它有没有找到两个具体的标识符。<a href="https://code.claude.com/docs/zh-CN/quickstart#step-3-ask-your-first-question" target="_blank" rel="noopener noreferrer">官方首次提问示例</a></p>
-<div class="codeblock"><div class="legend">提问示例<button class="copy" type="button">复制</button></div><pre><code class="language-text">只读 index.html，不要改文件，也不要运行命令。
-我点「查看改写」，地址变了，页面却没有多出文字。
-请指出链接指向哪里，改写段落实际叫什么，解释两者如何关联。
-</code></pre>
-</div><p>预期会定位到 <code>href="#rewrite"</code> 和 <code>id="revision"</code>。浏览器用井号后面的文字找对应元素。这里名字没对上，显示改写段落的 <a href="https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Selectors/:target" target="_blank" rel="noopener noreferrer">CSS :target 规则</a> 就不会生效。</p>
-<h3 id="fix-2">第二次给出最小修改范围<a href="#fix-2" class="anchor" aria-label="链接到第二次给出最小修改范围">#</a></h3>
-<div class="codeblock"><div class="legend">提问示例<button class="copy" type="button">复制</button></div><pre><code class="language-text">只改「查看改写」链接的 href，让它指向现有的改写段落。
-保留段落 id、收起链接、原文和样式。不要新增文件、安装依赖或提交代码。
-完成后列出唯一变化的一行，等我手动验收。
-</code></pre>
-</div><p>在<a href="https://code.claude.com/docs/zh-CN/vs-code-guide#review-and-undo-edits" target="_blank" rel="noopener noreferrer">编辑确认窗口</a>看文件名和红绿两行。下面就是本题的完整差异。只接受这一次修改。如果它还想重写 CSS 或新增脚本，选择拒绝，说明只允许改链接。</p>
-<div class="codeblock"><div class="legend">修改对照</div><pre><code class="language-diff">-  &lt;a href="#rewrite"&gt;查看改写 ↓&lt;/a&gt;
-+  &lt;a href="#revision"&gt;查看改写 ↓&lt;/a&gt;
-</code></pre>
-</div><figure><button type="button" class="zoom" aria-label="放大图片 VS Code 差异预览和右下角 Yes、No 的单次审批提示"><img alt="VS Code 差异预览和右下角 Yes、No 的单次审批提示" src="assets/review.png" width="1388" height="784" loading="lazy" decoding="async"></button><figcaption><span>图 07　<a href="https://code.claude.com/docs/zh-CN/vs-code-guide#review-and-undo-edits" target="_blank" rel="noopener noreferrer">官方审批界面示例</a> · 图中示范的是 Python。你的文件应为 index.html。选择前保持预览打开，不要提前保存。</span></figcaption>
-</figure>
-<p><strong>手动路线</strong>　没有 Claude 账号时，用 VS Code 打开 <code>index.html</code>，搜索 <code>href="#rewrite"</code>，把这一处改成 <code>href="#revision"</code> 并保存。不要把示例里的加减号复制进文件。</p>
-<h3 id="fix-3">最后做一次来回测试<a href="#fix-3" class="anchor" aria-label="链接到最后做一次来回测试">#</a></h3>
-<ol>
-<li>返回本地页面，刷新后点「查看改写」。地址末尾变成 <code>#revision</code>，出现第二段，开头为「末班车拐过街角」。</li>
-<li>点「收起改写」，第二段隐藏。再展开一次，确认按钮仍然有效。</li>
-<li>原文和标题应该与最初一致。比对<a href="lab/answer/#revision" target="_blank" rel="noopener noreferrer">修好后的页面</a>或<a href="https://github.com/liaowu-alex/claude-stable-usage-guide/blob/main/docs/lab/answer/index.html" target="_blank" rel="noopener noreferrer">答案源码</a>。如果你看到的始终是旧页面，检查地址是否仍是在线示例，或打开了另一份副本。</li>
-</ol>
-<figure><button type="button" class="zoom" aria-label="放大图片 修好后原文下方出现带橙色边线的改写段落，并可收起"><img alt="修好后原文下方出现带橙色边线的改写段落，并可收起" src="assets/after.png" width="1820" height="1060" loading="lazy" decoding="async"></button><figcaption><span>图 08　<a href="lab/answer/#revision" target="_blank" rel="noopener noreferrer">修复结果实拍</a> · 新段落出现、按钮改成「收起改写」，原文仍在。</span></figcaption>
-</figure>
-<p class="check"><strong>过关标准</strong>　展开、收起、再展开都成功。能说清是哪一行解决了问题，才把同样的工作方式带到自己的项目里。</p></section><section id="keep" aria-labelledby="head-keep"><h2 id="head-keep"><span class="index">05</span>看懂用量，留好下一次的起点</h2>
-<h3 id="keep-1">找到这次练习的账单<a href="#keep-1" class="anchor" aria-label="链接到找到这次练习的账单">#</a></h3>
-<p>刚才做了两轮对话。趁项目还小，看一次消耗，以后才知道长任务多用了多少。</p>
-<ol>
-<li>终端版在会话里输入 <code>/usage</code>。先看使用的模型，再看 Session 的用量或套餐使用进度。扩展用户从<a href="https://code.claude.com/docs/zh-CN/vs-code#sign-in-and-check-usage" target="_blank" rel="noopener noreferrer">账户和用量</a>进入。界面随版本和接入方式变化。</li>
-<li>订阅用户登录后到<a href="https://claude.ai/settings/usage" target="_blank" rel="noopener noreferrer">个人用量页</a>核对剩余额度和重置时间，检查是否开启另外收费的用量。API 用户在 <a href="https://platform.claude.com/" target="_blank" rel="noopener noreferrer">Console</a> 核对当前组织的 Usage 和 Billing。使用公司云平台时以公司账单为准。</li>
-<li>一次只试一项调整。例如下次把「看看整个仓库」改成「只读 index.html，找出按钮目标」，用同一模型、相似任务比较<a href="https://code.claude.com/docs/zh-CN/costs#reduce-token-usage" target="_blank" rel="noopener noreferrer">输入和输出用量</a>。</li>
-</ol>
-<figure><button type="button" class="zoom" aria-label="放大图片 官方会话用量示例显示估算费用、耗时和分模型用量"><img alt="官方会话用量示例显示估算费用、耗时和分模型用量" src="assets/usage.png" width="1920" height="390" loading="lazy" decoding="async"></button><figcaption><span>图 09　<a href="https://code.claude.com/docs/zh-CN/costs#track-your-costs" target="_blank" rel="noopener noreferrer">官方用量示例</a> · 图中金额是文档示例。Estimated cost 是估算值，不能直接当成月订阅之外的扣款。</span></figcaption>
-</figure>
-<h3 id="keep-2">遇到中断，先确认文件状态<a href="#keep-2" class="anchor" aria-label="链接到遇到中断，先确认文件状态">#</a></h3>
-<p>假设 Claude 已经开始改文件，你的电脑突然断网。恢复连接后不用立刻重发原来的要求。先在编辑器里搜一次 <code>href="#revision"</code>，然后按下面三种情况处理。</p>
+</div><h3 id="access-3">第三步　降低自己能控制的风险<a href="#access-3" class="anchor" aria-label="链接到第三步　降低自己能控制的风险">#</a></h3>
 <ul>
-<li><strong>已经改好</strong>　按<a href="#fix">页面验收</a>再做一次展开与收起，避免让它重复编辑。</li>
-<li><strong>还没修改</strong>　在同一项目目录运行 <a href="https://code.claude.com/docs/zh-CN/cli-reference" target="_blank" rel="noopener noreferrer"><code>claude --continue</code></a>，核对恢复的确实是刚才的任务，再继续。如果原会话不可用，把下面四行交给新会话。</li>
-<li><strong>改到一半</strong>　先把当前文件另存到练习目录之外，再对照<a href="https://github.com/liaowu-alex/claude-stable-usage-guide/blob/main/docs/lab/answer/index.html" target="_blank" rel="noopener noreferrer">答案源码</a>找多改或漏改的行。只想撤销本次试验时，重新解压练习包，不要覆盖真实项目。</li>
+<li><strong>保留自己控制的登录方式。</strong> 个人账号只由本人使用。团队用独立席位，避免把账号、验证码或 API 密钥交给代充、合租和代登服务。见<a href="https://www.anthropic.com/legal/consumer-terms" target="_blank" rel="noopener noreferrer">个人服务条款</a>。</li>
+<li><strong>按实际用途检查限制。</strong> 有业务风险的场景，先让团队核对<a href="https://www.anthropic.com/legal/aup" target="_blank" rel="noopener noreferrer">使用政策</a>和组织权限。不要用新账号试探旧账号收到的限制。</li>
+<li><strong>记住最后一次成功的条件。</strong> 记录入口、组织、购买渠道、运行位置和时间。故障发生后一次只改一项，才能判断到底是什么恢复了。</li>
+<li><strong>别把个案当作规则。</strong> 目前没有可以据此承诺安全的固定时区、住宅 IP 评分、支付卡段或「养号天数」。如果一份教程声称能保证永不封号，先让它给出官方依据。</li>
 </ul>
-<h3 id="keep-3">给下一次会话留一张交接单<a href="#keep-3" class="anchor" aria-label="链接到给下一次会话留一张交接单">#</a></h3>
-<p>把下面四行保存在自己的项目笔记里。新开会话，把它交给另一个人读，也应该能复现问题。</p>
-<div class="codeblock"><div class="legend">填写模板<button class="copy" type="button">复制</button></div><pre><code class="language-text">目标　让试读页可以展开和收起改写。
-限制　只改 index.html 的查看链接，原文与排版保留。
-已做　链接目标已改为 #revision，和现有段落 id 一致。
-验收　桌面端展开、收起、再展开通过。手机端还需验证。
-</code></pre>
-</div><p>换到真实项目时，把长期适用的测试方法和改动边界放进 <a href="https://code.claude.com/docs/zh-CN/memory" target="_blank" rel="noopener noreferrer">CLAUDE.md</a>，临时进展写在任务记录里。如果项目已有 Git 仓库，先用 <a href="https://git-scm.com/docs/git-status" target="_blank" rel="noopener noreferrer">git status</a> 看文件列表，再用 <a href="https://git-scm.com/docs/git-diff" target="_blank" rel="noopener noreferrer">git diff</a> 对照未暂存的改动。新文件内容不会自动出现在这份差异里，也要单独打开检查。确认没有凭证和用户数据后，再按团队流程备份。</p>
-<p class="check"><strong>过关标准</strong>　即使关掉聊天窗口，你仍能找到修改过的文件、验收方法和用量记录。</p></section><section id="help" aria-labelledby="head-help"><h2 id="head-help"><span class="index">06</span>按现象排错和申诉</h2>
-<p>遇到错误，先抄下原文和发生时间。版本、账户权限、服务故障和付款分别检查，每次只改一个条件。</p>
-<h3 id="help-1">先判断要不要等<a href="#help-1" class="anchor" aria-label="链接到先判断要不要等">#</a></h3>
-<p>打开 <a href="https://status.claude.com/" target="_blank" rel="noopener noreferrer">Claude 服务状态</a>，展开与你使用的服务对应的项目，核对异常时间。如果正在处理故障，先把已完成的文件保存好，等恢复后再试一条小请求。状态页全绿时仍可能有个人账号或配置问题。</p>
-<figure><button type="button" class="zoom" aria-label="放大图片 Claude 服务状态页的总状态和各模型可用性历史"><img alt="Claude 服务状态页的总状态和各模型可用性历史" src="assets/service.png" width="1362" height="850" loading="lazy" decoding="async"></button><figcaption><span>图 10　<a href="https://status.claude.com/" target="_blank" rel="noopener noreferrer">服务状态页</a> · 这是截图时的状态，判断当前故障请打开实时页面。</span></figcaption>
-</figure>
-<div class="matrix" role="region" aria-label="06按现象排错和申诉" tabindex="0"><table>
+<p class="check"><strong>检查结果</strong>　只有使用资格、付款和服务状态都分清了，才知道下一步该查哪一项。只用网页聊天的读者不需要搭 VPS、Docker 或模型网关。</p></section><section id="billing" aria-labelledby="head-billing"><h2 id="head-billing"><span class="index">02</span>付款前怎么查，扣款后怎么处理</h2>
+<h3 id="billing-1">先认账单，再决定要不要付款<a href="#billing-1" class="anchor" aria-label="链接到先认账单，再决定要不要付款">#</a></h3>
+<div class="matrix" role="region" aria-label="02付款前怎么查，扣款后怎么处理" tabindex="0"><table>
 <thead>
 <tr>
-<th>看到的提示</th>
-<th>先做哪一步</th>
-<th>怎么判断恢复</th>
+<th>费用是谁收的</th>
+<th>到哪里核对</th>
+<th>它买到了什么</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>command not found</code></td>
-<td>新开终端运行 <code>claude --version</code>，再看<a href="https://code.claude.com/docs/zh-CN/troubleshoot-install#verify-your-path" target="_blank" rel="noopener noreferrer">安装路径</a></td>
-<td>能打印版本号</td>
+<td>Claude 网页订阅</td>
+<td><a href="https://claude.ai/settings/billing" target="_blank" rel="noopener noreferrer">Settings → Billing</a></td>
+<td>该账号的订阅权益和周期</td>
 </tr>
 <tr>
-<td>反复登录、401</td>
-<td>核对授权的是哪个账户，按<a href="https://code.claude.com/docs/zh-CN/troubleshoot-install#login-and-authentication" target="_blank" rel="noopener noreferrer">登录排查</a>重新授权</td>
-<td><code>/status</code> 显示预期账号，短问答成功</td>
+<td>iPhone 或 Android 内购</td>
+<td><a href="https://support.apple.com/zh-cn/118428" target="_blank" rel="noopener noreferrer">Apple 订阅</a>或<a href="https://play.google.com/store/account/subscriptions" target="_blank" rel="noopener noreferrer">Google Play 订阅</a></td>
+<td>对应商店的订单与续费安排</td>
 </tr>
 <tr>
-<td>403 或模型不可选</td>
-<td>核对<a href="https://www.anthropic.com/legal/supported-regions" target="_blank" rel="noopener noreferrer">地区资格</a>、团队席位与<a href="https://code.claude.com/docs/zh-CN/errors#authentication-errors" target="_blank" rel="noopener noreferrer">模型权限</a></td>
-<td>管理员确认对应授权，允许的模型能响应</td>
+<td>开发者 API</td>
+<td><a href="https://platform.claude.com/" target="_blank" rel="noopener noreferrer">Claude Console</a> 的 Usage、Billing</td>
+<td>当前组织的 API 额度和消耗</td>
 </tr>
 <tr>
-<td>429 或用量上限</td>
-<td>读清提示里的恢复时间或请求速率，查<a href="https://code.claude.com/docs/zh-CN/errors#usage-limits" target="_blank" rel="noopener noreferrer">限制说明</a></td>
-<td>等待指定窗口后重试一次</td>
+<td>团队网关或云平台</td>
+<td>公司分配的项目和云账单</td>
+<td>公司采购的模型用量，费用归属由接入方式决定</td>
 </tr>
 <tr>
-<td>529、5xx</td>
-<td>先查<a href="https://status.claude.com/" target="_blank" rel="noopener noreferrer">服务事件</a>，看<a href="https://code.claude.com/docs/zh-CN/errors#server-errors" target="_blank" rel="noopener noreferrer">服务端错误说明</a></td>
-<td>事件结束后同一个简短请求能完成</td>
-</tr>
-<tr>
-<td>被拒付或账单不符</td>
-<td>先到原购买渠道确认订单是否存在，再查<a href="https://support.claude.com/en/articles/9402418-why-was-my-card-declined" target="_blank" rel="noopener noreferrer">拒付说明</a>或<a href="https://support.claude.com/en/articles/8325618-paid-plan-billing-faqs" target="_blank" rel="noopener noreferrer">账单帮助</a></td>
-<td>核对订单、金额和订阅状态，避免重复付款</td>
+<td>VPS 主机商</td>
+<td>主机商的 Billing 页面</td>
+<td>计算、磁盘、流量等资源，不包含 Claude 订阅</td>
 </tr>
 </tbody>
 </table>
-</div><p>如果程序可以启动但设置异常，在会话里运行 <a href="https://code.claude.com/docs/zh-CN/commands" target="_blank" rel="noopener noreferrer"><code>/doctor</code></a> 查看诊断结果。先读清修复项再决定是否应用。不要一上来清空配置目录，里面可能有自己的规则和项目记录。</p>
-<h3 id="help-2">如果页面明确说账号或组织被停用<a href="#help-2" class="anchor" aria-label="链接到如果页面明确说账号或组织被停用">#</a></h3>
-<ol>
-<li>打开<a href="https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals" target="_blank" rel="noopener noreferrer">官方警告与申诉页</a>。个人账号用受影响的账号登录，选择 <strong>Submit an appeal</strong>。组织受限时，按页面提示查找对应组织的 <strong>Request a review</strong>。普通登录故障走<a href="https://support.claude.com/en/articles/9015913-how-to-get-support" target="_blank" rel="noopener noreferrer">帮助中心</a>。</li>
-<li>写下发生时间和时区、使用入口、收到的原始提示、能否复现。只提交与你实际经历相符的内容。截图先遮住无关的个人信息、令牌、付款资料和客户内容。</li>
-<li>记录工单编号，有补充就在同一条工单回复。申诉结果由服务方决定。需要保留已有对话时，先查看申诉页里的数据导出说明。</li>
-</ol>
-<figure><button type="button" class="zoom" aria-label="放大图片 官方申诉页面的 Submit an appeal 按钮和登录提示"><img alt="官方申诉页面的 Submit an appeal 按钮和登录提示" src="assets/appeals.png" width="1150" height="244" loading="lazy" decoding="async"></button><figcaption><span>图 11　<a href="https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals" target="_blank" rel="noopener noreferrer">申诉入口</a> · 表单需要登录。只在官方页面填写账户信息。</span></figcaption>
+</div><figure><button type="button" class="zoom" aria-label="放大图片 官方计费页的个人、团队、API 标签及不同周期"><img alt="官方计费页的个人、团队、API 标签及不同周期" src="assets/plans.png" width="1864" height="655" loading="lazy" decoding="async"></button><figcaption><span>图 02　<a href="https://claude.com/pricing" target="_blank" rel="noopener noreferrer">Claude 定价页</a> · 先看上面的计费类别，再看月付或年付。按月折算价格和今天一次扣多少钱可能不同。</span></figcaption>
 </figure>
-<div class="codeblock"><div class="legend">填写模板<button class="copy" type="button">复制</button></div><pre><code class="language-text">发生时间和时区　[按真实情况填写]
-使用入口和版本　[网页、扩展或终端版本]
-出现问题前的操作　[具体做了什么]
-原始提示　[去掉敏感信息后粘贴]
-已做的检查　[状态页结果、账号或团队权限核对结果]
-希望协助确认　[一个明确问题]
-</code></pre>
-</div><p class="check"><strong>过关标准</strong>　你已经确定下一步由谁处理，是在本机修复、等服务恢复、找管理员，还是联系官方支持。</p></section><section id="routes" aria-labelledby="head-routes"><h2 id="head-routes"><span class="index">07</span>八种环境的上手步骤</h2>
-<p>如果刚才的练习在 Mac 上跑通了，可以先用 <strong>03 本机</strong>。只有当你遇到具体问题，再换其中一环。比如代码放在 Linux 服务器上，用 VS Code 编辑，模型调用由公司网关统一结算，这就是 04、06 和 08 一起用。</p>
-<h3 id="routes-1">01 Docker 开发容器<a href="#routes-1" class="anchor" aria-label="链接到01 Docker 开发容器">#</a></h3>
-<p>同一份代码在你和同事的电脑上跑出不同结果，先把依赖固定下来。</p>
+<h3 id="billing-2">符合条件，第一次在网页订阅<a href="#billing-2" class="anchor" aria-label="链接到符合条件，第一次在网页订阅">#</a></h3>
 <ol>
-<li>按 <a href="https://code.visualstudio.com/docs/devcontainers/tutorial" target="_blank" rel="noopener noreferrer">VS Code 容器教程</a> 装好 Docker 和 Dev Containers 扩展。打开可信项目，将 <a href="https://code.claude.com/docs/zh-CN/devcontainer" target="_blank" rel="noopener noreferrer">Claude Code 官方配置</a> 中的 <code>features</code> 合并到 <code>.devcontainer/devcontainer.json</code>。没有这个文件时，复制完整示例。</li>
-<li>按 <code>⌘⇧P</code>，首次选择 <code>Dev Containers: Reopen in Container</code>，已在容器中则选 <code>Dev Containers: Rebuild Container</code>。</li>
+<li>用自己的账户打开 <a href="https://claude.ai/settings/billing" target="_blank" rel="noopener noreferrer">Billing</a>。核对左下角头像下的邮箱、当前组织和现有套餐。已有公司席位时先确认是否还需要个人订阅。</li>
+<li>按<a href="https://support.claude.com/en/articles/8325609-how-do-i-sign-up-for-the-pro-plan" target="_blank" rel="noopener noreferrer">订阅说明</a>，在 <strong>Settings → Billing → Upgrade plan</strong> 选择套餐。以 Pro 为例，选 <strong>Get Pro plan</strong>，确认月付或年付、本次总价和下次续费时间。</li>
+<li>使用本人有权使用的信用卡或借记卡。按<a href="https://support.claude.com/en/articles/9402418-why-was-my-card-declined" target="_blank" rel="noopener noreferrer">官方付款要求</a>核对发卡地和账单所在国家或地区，两者都应受支持且一致。按银行保存的真实账单地址填写，按需完成银行的 3DS 确认。</li>
+<li>提交一次后返回 <strong>Billing → Invoices → View</strong> 查看发票，同时检查套餐是否生效。记录收据邮箱、订单号和续费日期，别在公开截图里留下账单信息。</li>
 </ol>
-<figure><button type="button" class="zoom" aria-label="放大图片 VS Code 远程菜单中的容器操作列表"><img alt="VS Code 远程菜单中的容器操作列表" src="assets/container.png" width="1094" height="644" loading="lazy" decoding="async"></button><figcaption><span>图 12　<a href="https://code.visualstudio.com/docs/devcontainers/tutorial" target="_blank" rel="noopener noreferrer">Dev Containers 菜单示例</a> · 已有项目配置时选重新打开，图中的 New Dev Container 用来新建环境。</span></figcaption>
+<figure><button type="button" class="zoom" aria-label="放大图片 Claude 官方帮助页标注从 Billing 进入 Upgrade plan 的位置"><img alt="Claude 官方帮助页标注从 Billing 进入 Upgrade plan 的位置" src="assets/billing.png" width="765" height="131" loading="lazy" decoding="async"></button><figcaption><span>图 03　<a href="https://support.claude.com/en/articles/8325609-how-do-i-sign-up-for-the-pro-plan" target="_blank" rel="noopener noreferrer">升级指引</a> · 这是官方帮助页中的菜单路径。实际结账页涉及个人信息，未展示私人账单。</span></figcaption>
 </figure>
-<p><strong>验收</strong>　在新终端运行 <code>claude --version</code> 和项目的测试命令。容器能直接改动挂载的项目文件，检查差异后再提交，别把宿主机密钥目录一起挂进去。</p>
-<h3 id="routes-2">02 macOS 虚拟机<a href="#routes-2" class="anchor" aria-label="链接到02 macOS 虚拟机">#</a></h3>
-<p>想知道新用户第一次安装你的 Mac 应用会遇到什么，可以用一套干净的系统复现。</p>
-<ol>
-<li>在 Apple 芯片 Mac 上打开 <a href="https://kb.parallels.com/en/125561" target="_blank" rel="noopener noreferrer">Parallels 控制中心</a>，点右上角加号，继续到「免费系统（Free Systems）」，选择下载 macOS。</li>
-<li>在虚拟机内新建用户，按 <a href="https://code.claude.com/docs/zh-CN/quickstart" target="_blank" rel="noopener noreferrer">快速入门</a> 安装工具，只复制练习项目。</li>
-</ol>
-<p><strong>验收</strong>　在虚拟机里运行 <code>sw_vers</code>，记下系统版本，再完整走一次安装。自动下载通常匹配宿主系统，测旧版前要先核对兼容性。</p>
-<h3 id="routes-3">03 原生 Mac 终端<a href="#routes-3" class="anchor" aria-label="链接到03 原生 Mac 终端">#</a></h3>
-<p>只想改一篇文档或修一个小问题，先用本机。</p>
-<ol>
-<li>按 <a href="https://code.claude.com/docs/zh-CN/quickstart" target="_blank" rel="noopener noreferrer">官方安装步骤</a> 完成安装，打开项目目录，执行 <code>pwd</code> 核对路径。</li>
-<li>运行 <code>claude</code>，发出「只读 index.html，解释展开与收起分别触发什么，不要修改文件。」</li>
-</ol>
-<p><strong>验收</strong>　对照原文检查回答。若项目已用 Git 管理，在另一个终端运行 <code>git status --short</code>，与操作前比较，应当没有新增改动。</p>
-<h3 id="routes-4">04 远程 Linux<a href="#routes-4" class="anchor" aria-label="链接到04 远程 Linux">#</a></h3>
-<p>构建耗时长，或测试必须在 Linux 上执行，可以让远端承担编译和测试。</p>
-<ol>
-<li>按 <a href="https://code.visualstudio.com/docs/remote/ssh" target="_blank" rel="noopener noreferrer">Remote - SSH 教程</a> 连接获授权的主机。在 VS Code 命令面板选 <code>Remote-SSH: Connect to Host...</code>，打开远端项目目录。</li>
-<li>在远端窗口的新终端运行 <code>hostname</code> 和 <code>pwd</code>，确认主机、目录都对，再按 <a href="https://code.claude.com/docs/zh-CN/quickstart" target="_blank" rel="noopener noreferrer">Linux 安装说明</a> 启动 Claude Code。</li>
-</ol>
-<figure><button type="button" class="zoom" aria-label="放大图片 VS Code 的远程主机选择框"><img alt="VS Code 的远程主机选择框" src="assets/remote.png" width="1045" height="218" loading="lazy" decoding="async"></button><figcaption><span>图 13　<a href="https://code.visualstudio.com/docs/remote/ssh" target="_blank" rel="noopener noreferrer">Remote SSH 示例</a> · 在这里选择管理员提供的主机。图中的用户名和地址是示例。</span></figcaption>
-</figure>
-<p><strong>验收</strong>　在远端跑一条测试，核对报告生成位置。长任务交给项目的持续集成服务，别依赖笔记本一直连着。</p>
-<h3 id="routes-5">05 用云平台接入模型<a href="#routes-5" class="anchor" aria-label="链接到05 用云平台接入模型">#</a></h3>
-<p>公司已经在 AWS 管理模型权限和预算，可以让本机调用 Amazon Bedrock。</p>
-<ol>
-<li>请管理员进入 <a href="https://console.aws.amazon.com/bedrock/" target="_blank" rel="noopener noreferrer">Bedrock 控制台</a>，打开「Model catalog」，确认模型访问权限、可用区域和用途登记。</li>
-<li>按 <a href="https://code.claude.com/docs/zh-CN/amazon-bedrock" target="_blank" rel="noopener noreferrer">Bedrock 登录向导</a> 选择第三方平台和 Amazon Bedrock，使用公司批准的 AWS 身份。已登录其他方式时，先确认是否要更改当前用户配置。需要时在会话中完整输入 <code>/setup-bedrock</code> 打开向导。</li>
-</ol>
-<p><strong>验收</strong>　向导能列出批准的模型，并且简短问题能得到回复。模型调用计入云账户，构建仍在运行终端的机器上。</p>
-<h3 id="routes-6">06 在 VS Code 里看改动<a href="#routes-6" class="anchor" aria-label="链接到06 在 VS Code 里看改动">#</a></h3>
-<ol>
-<li>用 <a href="https://code.claude.com/docs/zh-CN/vs-code" target="_blank" rel="noopener noreferrer">Anthropic 官方扩展</a> 时，从命令面板打开 <code>Claude Code</code>，按提示登录，再打开一个练习文件。</li>
-<li>如果你已用 Copilot，先看 <a href="https://code.visualstudio.com/docs/agents/run/agent-harnesses#_claude" target="_blank" rel="noopener noreferrer">VS Code 的会话和模型说明</a>。在 Copilot 会话中选 Claude 模型，仍由 Copilot 管理会话。要使用 Claude Agent SDK，打开新聊天，在 Session Target 选择 Claude，再在模型列表里选 Copilot 提供的模型。入口可用性取决于版本和组织策略。查看模型所属的提供方，确认用量记在哪个账户。</li>
-</ol>
-<p><strong>验收</strong>　让它只改一行标题，打开差异视图。确认文件名、旧标题和新标题，练习一次接受或拒绝。</p>
-<h3 id="routes-7">07 远程 Mac<a href="#routes-7" class="anchor" aria-label="链接到07 远程 Mac">#</a></h3>
-<p>需要在另一台 Mac 上跑 Xcode 构建时，可以从笔记本连过去。</p>
-<ol>
-<li>在同一可信网络的目标 Mac 上，按 <a href="https://support.apple.com/zh-cn/guide/mac-help/mh11848/mac" target="_blank" rel="noopener noreferrer">Apple 的共享说明</a> 打开「系统设置 → 通用 → 共享 → 屏幕共享」，只允许指定用户。</li>
-<li>在笔记本打开「屏幕共享」，点 <a href="https://support.apple.com/zh-cn/guide/mac-help/mh14066/mac" target="_blank" rel="noopener noreferrer">新建连接</a>，输入目标主机名。连上后，在远程桌面打开项目。</li>
-</ol>
-<p><strong>验收</strong>　在远端终端运行 <code>hostname</code> 和 <code>xcodebuild -version</code>，确认构建机和工具链。先跑一个测试，检查产物保存在远端哪个目录。</p>
-<h3 id="routes-8">08 团队统一网关<a href="#routes-8" class="anchor" aria-label="链接到08 团队统一网关">#</a></h3>
-<p>团队需要按项目控制预算、限制可用模型时，先询问管理员是否已下发配置。</p>
-<ol>
-<li>按 <a href="https://code.claude.com/docs/zh-CN/llm-gateway-connect" target="_blank" rel="noopener noreferrer">网关接入说明</a> 启动 <code>claude</code>，若出现组织登录页，使用公司账户登录。</li>
-<li>输入 <code>/status</code>，核对 <code>Anthropic base URL</code> 和认证方式。若仍显示个人登录，先找管理员确认，暂不发送公司资料。</li>
-</ol>
-<p><strong>验收</strong>　发一句「只回复 OK」，确认收到回复，再请管理员核对这次调用是否记到了正确项目。不要把凭证写进仓库。</p></section><section id="comparison" aria-labelledby="head-comparison"><h2 id="head-comparison"><span class="index">08</span>八种方案横评</h2>
-<div class="matrix" role="region" aria-label="08八种方案横评" tabindex="0"><table>
+<h3 id="billing-3">已经付款，却没有拿到预期权益<a href="#billing-3" class="anchor" aria-label="链接到已经付款，却没有拿到预期权益">#</a></h3>
+<div class="matrix" role="region" aria-label="02付款前怎么查，扣款后怎么处理" tabindex="0"><table>
 <thead>
 <tr>
-<th>场景</th>
-<th>优先解决的问题</th>
-<th>额外代价</th>
+<th>发生了什么</th>
+<th>按这个顺序查</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>01 容器</td>
-<td>多人依赖不一致</td>
-<td>构建镜像、维护配置</td>
+<td><code>Card declined</code></td>
+<td>核对卡片和账单资料 → 查看银行验证和余额 → 向发卡行询问失败原因。付款拒绝本身不能确定账号状态</td>
 </tr>
 <tr>
-<td>02 虚拟机</td>
-<td>复现全新 macOS 安装</td>
-<td>授权、内存和磁盘</td>
+<td>银行显示扣款，网页仍是 Free</td>
+<td>分清预授权与已入账 → 收据邮箱对照当前账号 → 到原购买渠道查订单。已入账却无权益，带订单号找<a href="https://support.claude.com/en/articles/9015913-how-to-get-support" target="_blank" rel="noopener noreferrer">客服</a></td>
 </tr>
 <tr>
-<td>03 本机</td>
-<td>快速上手</td>
-<td>自己管理依赖</td>
+<td>网页已订阅，终端又产生 API 费用</td>
+<td>在终端会话输入 <code>/status</code>，核对认证来源和组织，再对照 <a href="https://platform.claude.com/" target="_blank" rel="noopener noreferrer">Console</a> 的用量。具体见<a href="#gateway">网关检查</a></td>
 </tr>
 <tr>
-<td>04 远程 Linux</td>
-<td>构建占满本机</td>
-<td>主机、网络和运维</td>
-</tr>
-<tr>
-<td>05 云平台</td>
-<td>统一模型权限和账单</td>
-<td>云用量与权限审批</td>
-</tr>
-<tr>
-<td>06 编辑器</td>
-<td>逐行审阅差异</td>
-<td>核对模型入口和额度</td>
-</tr>
-<tr>
-<td>07 远程 Mac</td>
-<td>使用指定苹果工具链</td>
-<td>硬件、维护和在线时间</td>
-</tr>
-<tr>
-<td>08 网关</td>
-<td>按团队管理调用</td>
-<td>网关维护与用量核对</td>
+<td>续费失败</td>
+<td>网页购买在 <strong>Billing</strong> 找到默认付款方式旁的 <strong>Update</strong>。内购回原商店处理，见<a href="https://support.claude.com/en/articles/8325618-paid-plan-billing-faqs" target="_blank" rel="noopener noreferrer">账单问答</a></td>
 </tr>
 </tbody>
 </table>
-</div><p><strong>两个例子</strong>　两个人改同一个网站，只有一台机器测试失败，优先试 01，把运行时版本写进项目配置。做 iOS 应用，手边的笔记本装不了目标版本的 Xcode，优先找一台兼容的 Mac 用 07，租 Linux 服务器解决不了这个问题。</p>
-<h3 id="comparison-1">把环境成本算进来<a href="#comparison-1" class="anchor" aria-label="链接到把环境成本算进来">#</a></h3>
-<p>先记一周真实数据。月现金支出包括订阅、另计的模型费用、主机、存储和流量。首年一次性购置的设备还要单独记录。比较方案时，把每月维护小时数乘以自己的小时成本，再加到现金支出上。订阅已包含的用量不要重复计费。</p>
-<p>举个假设的例子。两条路线的模型费用相同。一台远程主机每月 15 美元，另有 3 美元存储和 1 小时维护。你的时间按每小时 20 美元计，这条路线每月多花的综合成本是 38 美元。每月能省下两小时等待才值得进一步试。先用同一份任务做对比，重试时间也要算进去。</p>
-<p><strong>建议从一个小改动开始。</strong> 能在本机把「查看改写」修好、说明原因、核对费用并保留结果，就有了一条可以继续用的工作流程。等具体瓶颈出现，再换对应的那一环。</p>
+</div><h3 id="billing-4">暂时用不了，怎么停续费、申请退款<a href="#billing-4" class="anchor" aria-label="链接到暂时用不了，怎么停续费、申请退款">#</a></h3>
+<p><strong>停续费</strong>　网页购买走 <a href="https://support.claude.com/en/articles/8325617-cancel-your-pro-max-or-ultra-subscription" target="_blank" rel="noopener noreferrer">Billing → Cancel</a>，按提示完成并核对结束日期。移动端购买回原商店管理订阅。尽量在下一次扣款至少 24 小时前完成。</p>
+<p><strong>退已付的钱</strong>　按<a href="https://support.claude.com/en/articles/12386328-request-a-refund-for-a-paid-claude-plan" target="_blank" rel="noopener noreferrer">退款流程</a>，网页端左下角头像 → Help → Get help → Send us a message → Accept → Claude Refund Request。选择真实原因，核对可退金额再确认。iOS 订单到 <a href="https://reportaproblem.apple.com/" target="_blank" rel="noopener noreferrer">Apple 退款入口</a> 核对。无法登录时使用<a href="https://support.claude.com/en/articles/9015913-how-to-get-support" target="_blank" rel="noopener noreferrer">帮助中心</a>。取消续费和退回既有款项需要分别确认。</p>
+<p class="check"><strong>检查结果</strong>　能找到唯一对应的订单、实际付款渠道、权益状态与下一次续费日期。发现异常时先暂停重复购买。</p></section><section id="network" aria-labelledby="head-network"><h2 id="head-network"><span class="index">03</span>VPS 和 VPN 各管哪一段</h2>
+<p><strong>先决定是否需要这一步。</strong> VPS 是租用的远程电脑。VPN 可以把你的电脑与获准访问的远端设备连接成私网。模型网关则决定应用把模型请求发给谁。这三项可以独立使用。</p>
+<div class="matrix" role="region" aria-label="03VPS 和 VPN 各管哪一段" tabindex="0"><table>
+<thead>
+<tr>
+<th>使用情形</th>
+<th>需要什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>浏览器在本人电脑上使用 Claude</td>
+<td>资格和网络都正常时，不必购买 VPS</td>
+</tr>
+<tr>
+<td>公司代码在远程 Linux，需要断网后继续构建</td>
+<td>VPS 或已有服务器，加一条获准访问它的连接</td>
+</tr>
+<tr>
+<td>同事要从不同设备访问同一开发机</td>
+<td>用组织批准的私网 VPN 管理设备和访问权限</td>
+</tr>
+<tr>
+<td>公司要求统一模型权限和成本</td>
+<td>去看<a href="#gateway">模型网关</a>，单独购买 VPN 解决不了计费问题</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="network-1">第一步　建一台有明确用途的远程工作机<a href="#network-1" class="anchor" aria-label="链接到第一步　建一台有明确用途的远程工作机">#</a></h3>
+<p>以下以 DigitalOcean 和 Ubuntu 为例，用于在获授权的主机上运行自己的远程项目。<strong>已有机器从第二步开始。</strong> 如果唯一目的是获得地区使用资格，停在这里，不要买主机。</p>
+<ol>
+<li>对照<a href="https://docs.digitalocean.com/products/droplets/how-to/create/" target="_blank" rel="noopener noreferrer">创建主机图解</a>，进入项目 → <strong>Create → Droplets</strong>。按公司数据存放要求和团队位置选机房。选一套项目支持、仍在维护期的 Ubuntu LTS 镜像。</li>
+<li>按项目实际占用选 CPU、内存与磁盘。只跑命令行和跑大型构建的要求不同。先核对<a href="https://code.claude.com/docs/zh-CN/setup#system-requirements" target="_blank" rel="noopener noreferrer">系统要求</a>，有容器和编译任务还要为它们留空间。</li>
+<li>在 <strong>Authentication → SSH Keys</strong> 选择已有公钥，或通过 <strong>Add SSH Key</strong> 添加自己的公钥。私钥留在本人设备上。检查备份、磁盘、流量、按小时计费和月度预算，再决定是否创建。</li>
+<li>创建后确认能从云控制台恢复访问。按<a href="https://docs.digitalocean.com/products/networking/firewalls/how-to/create/" target="_blank" rel="noopener noreferrer">防火墙说明</a>把管理入口限定给可信来源。按 <a href="https://docs.digitalocean.com/products/droplets/how-to/connect-with-ssh/" target="_blank" rel="noopener noreferrer">SSH 连接说明</a>核对主机身份并连接，日常工作使用普通用户。</li>
+</ol>
+<figure><button type="button" class="zoom" aria-label="放大图片 DigitalOcean 的 Choose an image 页面与 Ubuntu LTS 镜像"><img alt="DigitalOcean 的 Choose an image 页面与 Ubuntu LTS 镜像" src="assets/chooseos.png" width="1000" height="699" loading="lazy" decoding="async"></button><figcaption><span>图 04　<a href="https://docs.digitalocean.com/products/droplets/how-to/create/" target="_blank" rel="noopener noreferrer">操作系统选择</a> · 选项目支持的系统版本。这里决定的是软件运行环境。</span></figcaption>
+</figure>
+<figure><button type="button" class="zoom" aria-label="放大图片 云主机的 CPU、内存与小时单价选择"><img alt="云主机的 CPU、内存与小时单价选择" src="assets/vmtypes.png" width="1098" height="1154" loading="lazy" decoding="async"></button><figcaption><span>图 05　<a href="https://docs.digitalocean.com/products/droplets/details/pricing/" target="_blank" rel="noopener noreferrer">资源和计费示例</a> · 核对所选方案的完整费用。部分套餐关机后仍计费，不能把关机当成取消。</span></figcaption>
+</figure>
+<h3 id="network-2">第二步　用私网 VPN 连接自己的两台设备<a href="#network-2" class="anchor" aria-label="链接到第二步　用私网 VPN 连接自己的两台设备">#</a></h3>
+<p>下面用 Tailscale 举例，仅连接自己的设备。公司有指定 VPN 时，直接按管理员发放的客户端和配置加入，不要再叠加一套。</p>
+<ol>
+<li>Mac 从 <a href="https://tailscale.com/download/mac" target="_blank" rel="noopener noreferrer">Tailscale 下载页</a>安装客户端，登录你获准使用的网络。已有管理策略的设备按组织要求操作。</li>
+<li>在远端 Linux 的管理终端，按<a href="https://tailscale.com/docs/install/linux" target="_blank" rel="noopener noreferrer">官方 Linux 安装页</a>选择当前系统并完成安装。首次连接时运行下方命令，按终端给出的登录提示完成授权。不要把登录链接转发给他人。</li>
+</ol>
+<div class="codeblock"><div class="legend">终端<button class="copy" type="button">复制</button></div><pre><code class="language-bash">sudo tailscale up
+</code></pre>
+</div><ol start="3">
+<li>到<a href="https://login.tailscale.com/admin/machines" target="_blank" rel="noopener noreferrer">设备列表</a>核对两台机器。如果显示等待审批，请管理员确认。只给需要的成员开放到开发机的访问权限。</li>
+<li>在远端执行下面两行，记下远端的私网地址。打开 Mac 客户端，确认能看到对应主机。这里使用设备互联功能，不需要让整台电脑的网页流量经过服务器。</li>
+</ol>
+<div class="codeblock"><div class="legend">终端<button class="copy" type="button">复制</button></div><pre><code class="language-bash">tailscale status
+tailscale ip -4
+</code></pre>
+</div><figure><button type="button" class="zoom" aria-label="放大图片 Tailscale 下载页选择 macOS 或 Linux"><img alt="Tailscale 下载页选择 macOS 或 Linux" src="assets/tailscale.png" width="1756" height="747" loading="lazy" decoding="async"></button><figcaption><span>图 06　<a href="https://tailscale.com/download/mac" target="_blank" rel="noopener noreferrer">客户端下载</a> · Mac 与 Linux 分别安装对应版本。登录后按<a href="https://tailscale.com/docs/how-to/quickstart" target="_blank" rel="noopener noreferrer">快速开始</a>核对设备。</span></figcaption>
+</figure>
+<h3 id="network-3">第三步　验收连接，再启动长期任务<a href="#network-3" class="anchor" aria-label="链接到第三步　验收连接，再启动长期任务">#</a></h3>
+<p>在 Mac 打开第二个终端，用远端普通用户名和刚才看到的私网地址替换下面的占位文字。如果已经安装 <a href="https://tailscale.com/docs/reference/tailscale-cli" target="_blank" rel="noopener noreferrer">Tailscale 命令行</a>，也可以先做一次 <code>tailscale ping 主机名</code>，单独检查两台设备能否互通。</p>
+<div class="codeblock"><div class="legend">连接格式</div><pre><code class="language-text">ssh 远端用户名@远端私网地址
+</code></pre>
+</div><p>连接成功后逐行执行以下命令。<code>hostname</code> 应显示远端主机名，<code>whoami</code> 应是你的工作用户，<code>pwd</code> 应指向你预期的目录。也可在 VS Code 中选择 <a href="https://code.visualstudio.com/docs/remote/ssh" target="_blank" rel="noopener noreferrer">Remote-SSH: Connect to Host</a>。</p>
+<div class="codeblock"><div class="legend">终端<button class="copy" type="button">复制</button></div><pre><code class="language-bash">hostname
+whoami
+pwd
+</code></pre>
+</div><figure><button type="button" class="zoom" aria-label="放大图片 VS Code Remote SSH 的服务器选择框"><img alt="VS Code Remote SSH 的服务器选择框" src="assets/remote.png" width="1045" height="218" loading="lazy" decoding="async"></button><figcaption><span>图 07　<a href="https://code.visualstudio.com/docs/remote/ssh" target="_blank" rel="noopener noreferrer">远程连接界面</a> · 输入自己的远端用户和私网主机。不要直接照抄示例地址。</span></figcaption>
+</figure>
+<p>如果项目要跑两小时，别只开一个普通 SSH 窗口。远端已安装 <a href="https://github.com/tmux/tmux/wiki/Getting-Started" target="_blank" rel="noopener noreferrer">tmux</a> 时，可以运行 <code>tmux new -s work</code>，在里面启动构建。先按 <code>Ctrl+B</code>，松开后按 <code>D</code> 离开会话，重新连接后运行 <code>tmux attach -t work</code>。这能保留远端进程，无法抵御服务器重启或上游模型断流。重要任务仍需定期保存结果。</p>
+<p class="check"><strong>检查结果</strong>　远端能登录、关掉本机连接后能找回任务，才能说明远程工作环境可用。保留原管理通道直到第二条连接确认成功。若只剩 Claude 请求失败，下一步看<a href="#gateway">请求实际经过的网关</a>。</p></section><section id="isolation" aria-labelledby="head-isolation"><h2 id="head-isolation"><span class="index">04</span>把个人、工作和项目环境分开</h2>
+<p><strong>先想清楚要隔离什么。</strong> 个人聊天意外用上公司账号、终端沿用旧 API 配置、两个项目互相覆盖依赖，解决方法各不相同。隔离能降低串用账号、发错数据和误扣费的风险，不能改变服务资格。</p>
+<h3 id="isolation-1">只想分开网页登录，用浏览器用户场景<a href="#isolation-1" class="anchor" aria-label="链接到只想分开网页登录，用浏览器用户场景">#</a></h3>
+<ol>
+<li>在 Mac 打开 Safari，选 <strong>Safari 浏览器 → 设置 → 用户场景</strong>。首次使用点「开始使用用户场景」，已有场景则点左下角加号。参照 <a href="https://support.apple.com/zh-cn/105100" target="_blank" rel="noopener noreferrer">Apple 官方图解</a>。</li>
+<li>给工作场景取一个容易识别的名称和颜色。用「文件 → 新建工作窗口」进入，再从<a href="https://claude.ai/" target="_blank" rel="noopener noreferrer">官方登录页</a>登录自己的工作账号。</li>
+<li>先核对左下角的邮箱和组织，再打开项目。个人窗口保留原有用途。用户场景分开 Cookie、历史记录和网站数据，但密码等内容仍可能共享。</li>
+</ol>
+<figure><button type="button" class="zoom" aria-label="放大图片 Safari 用户场景设置窗口，左侧选择不同场景，右侧设置名称与颜色"><img alt="Safari 用户场景设置窗口，左侧选择不同场景，右侧设置名称与颜色" src="assets/safari.png" width="1240" height="650" loading="lazy" decoding="async"></button><figcaption><span>图 08　<a href="https://support.apple.com/zh-cn/105100" target="_blank" rel="noopener noreferrer">Apple 官方界面</a> · 用不同的窗口颜色标识个人和工作空间。它不会单独隔离终端。</span></figcaption>
+</figure>
+<h3 id="isolation-2">终端和桌面应用也要分开，用独立系统用户<a href="#isolation-2" class="anchor" aria-label="链接到终端和桌面应用也要分开，用独立系统用户">#</a></h3>
+<ol>
+<li>按 <a href="https://support.apple.com/zh-cn/guide/mac-help/mchl3e281fc9/mac" target="_blank" rel="noopener noreferrer">Apple 添加用户说明</a>进入「系统设置 → 用户与群组 → 添加用户」。工作环境通常选「标准」即可，公司设备先按 IT 规则办理。</li>
+<li>登录新用户，打开终端执行 <code>whoami</code> 和 <code>pwd</code>，核对系统身份和主目录。只取工作所需的仓库及团队批准的配置，不要整份迁移旧用户的登录目录或钥匙串。</li>
+<li>进入目标项目打开 Claude Code，输入 <a href="https://code.claude.com/docs/zh-CN/commands" target="_blank" rel="noopener noreferrer"><code>/status</code></a>，核对账号与请求地址。若仍出现旧网关，查项目级及管理员下发的<a href="https://code.claude.com/docs/zh-CN/settings" target="_blank" rel="noopener noreferrer">配置来源</a>，不要直接清空整个目录。</li>
+</ol>
+<h3 id="isolation-3">只需要分开项目依赖，用开发容器<a href="#isolation-3" class="anchor" aria-label="链接到只需要分开项目依赖，用开发容器">#</a></h3>
+<ol>
+<li>按 <a href="https://code.visualstudio.com/docs/devcontainers/tutorial" target="_blank" rel="noopener noreferrer">Dev Containers 教程</a>准备 Docker 和 VS Code 扩展，打开可信的项目目录。先检查 <code>.devcontainer/devcontainer.json</code> 里的挂载路径和启动命令。</li>
+<li>需要在容器内运行 Claude Code 时，将<a href="https://code.claude.com/docs/zh-CN/devcontainer" target="_blank" rel="noopener noreferrer">官方开发容器配置</a>合并进项目配置。不要把个人主目录、全部密钥或不需要的宿主机管理权限带进去。</li>
+<li>按 <code>⌘⇧P</code>，选 <strong>Dev Containers: Reopen in Container</strong>。已在容器中改过配置就选 <strong>Rebuild Container</strong>。新终端里运行 <code>pwd</code>、<code>claude --version</code> 和项目自己的测试命令。</li>
+</ol>
+<figure><button type="button" class="zoom" aria-label="放大图片 VS Code 远程开发命令菜单，可以选择在容器内打开文件夹"><img alt="VS Code 远程开发命令菜单，可以选择在容器内打开文件夹" src="assets/container.png" width="1094" height="644" loading="lazy" decoding="async"></button><figcaption><span>图 09　<a href="https://code.visualstudio.com/docs/devcontainers/tutorial" target="_blank" rel="noopener noreferrer">容器菜单</a> · 已经有项目时用 Open Folder in Container 或 Reopen in Container。图中高亮的是新建容器。</span></figcaption>
+</figure>
+<p class="check"><strong>检查结果</strong>　工作窗口的组织正确，终端显示预期身份，项目测试在预期机器上运行。容器内对已挂载文件的修改仍会落到宿主机，重要文件要单独备份。</p></section><section id="gateway" aria-labelledby="head-gateway"><h2 id="head-gateway"><span class="index">05</span>先查请求发到哪，再修网关</h2>
+<p>最常见的例子是，浏览器里聊天正常，终端却一直报错，或者已经买了 Pro，API 账单还在涨。网页和终端可能根本没用同一种认证。</p>
+<h3 id="gateway-1">第一步　在出错的窗口里看实际配置<a href="#gateway-1" class="anchor" aria-label="链接到第一步　在出错的窗口里看实际配置">#</a></h3>
+<p>在真正运行任务的那台机器、那个项目里启动 Claude Code，输入 <code>/status</code>。本机、远程 SSH 和容器里的终端要分别看。对照<a href="https://code.claude.com/docs/zh-CN/llm-gateway-connect" target="_blank" rel="noopener noreferrer">网关连接说明</a>核对以下字段。</p>
+<div class="matrix" role="region" aria-label="05先查请求发到哪，再修网关" tabindex="0"><table>
+<thead>
+<tr>
+<th>看到的字段</th>
+<th>需要确认什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Login method</code></td>
+<td>是个人订阅还是预期的团队登录？</td>
+</tr>
+<tr>
+<td><code>Anthropic base URL</code></td>
+<td>是否出现自己不认识的地址？直接使用默认服务时通常不显示这行。云平台原生接入检查相应平台字段</td>
+</tr>
+<tr>
+<td><code>Auth token</code>、<code>API key</code> 或 <code>apiKeyHelper</code></td>
+<td>实际采用哪种认证来源？核对名称即可，不要复制密钥</td>
+</tr>
+<tr>
+<td><code>Gateway sign-in</code></td>
+<td>公司网关要求 SSO 时是否已登录？若显示未登录，按管理员的登录说明处理</td>
+</tr>
+<tr>
+<td><code>Proxy</code></td>
+<td>这里显示的是网络代理，和上面接收模型请求的网关要分别查</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="gateway-2">第二步　查有没有忘掉的配置<a href="#gateway-2" class="anchor" aria-label="链接到第二步　查有没有忘掉的配置">#</a></h3>
+<p>下面这段适用于 <strong>Mac 的 zsh 或 Linux 的 bash</strong>。在普通终端里运行，只列出已导出的变量名称，不输出任何值。不要把完整的环境变量、配置文件或令牌发到群里。</p>
+<div class="codeblock"><div class="legend">终端<button class="copy" type="button">复制</button></div><pre><code class="language-bash">env | cut -d= -f1 | grep -Ei '^(ANTHROPIC_(BASE_URL|API_KEY|AUTH_TOKEN)|HTTPS?_PROXY|NO_PROXY|NODE_EXTRA_CA_CERTS|CLAUDE_CODE_USE_(BEDROCK|VERTEX|FOUNDRY))$'
+</code></pre>
+</div><ul>
+<li><strong>看到地址或认证变量</strong>　先弄清是个人配置、项目脚本还是组织统一管理。检查 <code>~/.zshrc</code>、<code>~/.bashrc</code> 和<a href="https://code.claude.com/docs/zh-CN/settings" target="_blank" rel="noopener noreferrer">Claude Code 各级设置</a>里的 <code>env</code>。如果是自己早已停用的配置，先备份对应文件，只撤掉确认过期的那一项，重开终端和会话，再查 <code>/status</code>。</li>
+<li><strong>没输出，应用却仍显示网关</strong>　继续查 IDE 启动环境、远端配置、项目设置和管理员下发项。空结果只说明这个终端没导出列出的变量。</li>
+<li><strong>出现不认识的第三方地址</strong>　先暂停发送项目内容。向管理员核对地址归属、请求去向和日志保留方式。曾把真实密钥交给未知服务时，到签发方控制台撤销并更换该密钥。</li>
+</ul>
+<h3 id="gateway-3">第三步　公司要求接网关时，先用临时配置核对<a href="#gateway-3" class="anchor" aria-label="链接到第三步　公司要求接网关时，先用临时配置核对">#</a></h3>
+<p>只用个人官方订阅、且没有组织网关的读者跳过这一步。公司已经下发配置时也不要重复填写。</p>
+<ol>
+<li>向管理员确认网关基础地址、允许使用的模型、认证方式和用量所属的项目。打开<a href="https://code.claude.com/docs/zh-CN/llm-gateway-protocol" target="_blank" rel="noopener noreferrer">协议兼容表</a>，确认对方能接收 Anthropic Messages。仅支持 OpenAI Chat Completions 的地址不能直接当作这一入口。</li>
+<li>管理员已配置凭据助手、只需要你提供地址时，在新终端中用实际的、已核准的基础地址替换下方示例。只对本次进程生效。若没有网关凭据，先完成<a href="https://code.claude.com/docs/zh-CN/llm-gateway-connect" target="_blank" rel="noopener noreferrer">团队登录或凭据配置</a>，不要把私人账号凭据发送给未知地址。</li>
+</ol>
+<div class="codeblock"><div class="legend">终端<button class="copy" type="button">复制</button></div><pre><code class="language-bash">ANTHROPIC_BASE_URL="https://gateway.example.com" claude
+</code></pre>
+</div><ol start="3">
+<li>重新打开 <code>/status</code>，确认显示的地址和凭据来源都正确。Claude Code 的 Messages 入口会追加 <code>/v1/messages</code>，一般不用把整段接口路径重复填到基础地址里。</li>
+<li>发一条不含业务数据的短消息，例如「只回复 OK」。记下时间，去团队用量记录核对模型、项目和实际计费方。只改基础地址不能证明已经切换账单。见<a href="https://code.claude.com/docs/zh-CN/llm-gateway" target="_blank" rel="noopener noreferrer">网关计费说明</a>。</li>
+</ol>
+<figure><button type="button" class="zoom" aria-label="放大图片 官方表格列出网关令牌、API 密钥和凭据助手的不同用途"><img alt="官方表格列出网关令牌、API 密钥和凭据助手的不同用途" src="assets/gateway.png" width="1396" height="211" loading="lazy" decoding="async"></button><figcaption><span>图 10　<a href="https://code.claude.com/docs/zh-CN/llm-gateway-connect" target="_blank" rel="noopener noreferrer">认证方式对照</a> · 认准团队指定的一种方式。不要把真实值放进 README、聊天记录或共享脚本。</span></figcaption>
+</figure>
+<h3 id="gateway-4">第四步　按症状修，不要一次换三样<a href="#gateway-4" class="anchor" aria-label="链接到第四步　按症状修，不要一次换三样">#</a></h3>
+<div class="matrix" role="region" aria-label="05先查请求发到哪，再修网关" tabindex="0"><table>
+<thead>
+<tr>
+<th>症状</th>
+<th>先检查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200 却返回一整页 HTML</td>
+<td>可能进了网页登录页或网关首页。核对基础地址、登录状态和反向代理路由</td>
+</tr>
+<tr>
+<td>401</td>
+<td>核对凭据来源、有效期和认证头类型。确认请求到底被网关还是上游拒绝</td>
+</tr>
+<tr>
+<td>403</td>
+<td>查组织授权、模型白名单和使用资格。保留错误正文，不能仅凭数字判断账号已封</td>
+</tr>
+<tr>
+<td>404</td>
+<td>检查接口路径是否重复、模型别名是否存在、项目能否访问该模型</td>
+</tr>
+<tr>
+<td>429</td>
+<td>看错误正文和重试时间，区分瞬时速率、使用额度、组织月度预算和网关自设的限制</td>
+</tr>
+<tr>
+<td>502、504，或短答成功而长答半途停止</td>
+<td>对照同一时间的网关与上游日志，检查流式响应缓冲、空闲超时和连接中断</td>
+</tr>
+<tr>
+<td>TLS 证书错误</td>
+<td>让 IT 核对企业证书链，按<a href="https://code.claude.com/docs/zh-CN/network-config" target="_blank" rel="noopener noreferrer">企业网络配置</a>加载批准的 CA。不要关闭证书验证</td>
+</tr>
+</tbody>
+</table>
+</div><p class="check"><strong>检查结果</strong>　短请求能返回、正常长度的回答能结束、账单记在正确项目，三项都要核对。仍有问题就带请求编号找网关管理员，参照<a href="https://platform.claude.com/docs/en/api/errors" target="_blank" rel="noopener noreferrer">官方 API 错误表</a>。</p></section><section id="help" aria-labelledby="head-help"><h2 id="head-help"><span class="index">06</span>突然不能用，先判断哪里断了</h2>
+<h3 id="help-1">一分钟内先做三件事<a href="#help-1" class="anchor" aria-label="链接到一分钟内先做三件事">#</a></h3>
+<ol>
+<li><strong>记下错误。</strong> 保留时间、时区、入口、完整报错、请求编号。截图时遮住账号、密钥、支付资料和客户内容。先保存已经生成的结果，别连续重发可能收费的长任务。</li>
+<li><strong>看服务状态。</strong> 打开 <a href="https://status.claude.com/" target="_blank" rel="noopener noreferrer">Claude Status</a>，找发生问题的产品和时段。网页、API 和不同模型可能只有一项出故障。发生大范围故障时，先等官方更新。</li>
+<li><strong>只对照一个变量。</strong> 在有权使用的前提下，网页正常而终端失败，先查<a href="#gateway">认证与网关</a>。仅远端失败，先查<a href="#network">远程连接</a>。所有入口都出现明确停用通知，去看<a href="#appeal">复核流程</a>。</li>
+</ol>
+<figure><button type="button" class="zoom" aria-label="放大图片 Claude Status 页面显示服务总状态与不同模型的可用性历史"><img alt="Claude Status 页面显示服务总状态与不同模型的可用性历史" src="assets/service.png" width="1362" height="850" loading="lazy" decoding="async"></button><figcaption><span>图 11　<a href="https://status.claude.com/" target="_blank" rel="noopener noreferrer">实时状态页</a> · 绿色表示截图当时的总体状态，不能证明某个账号或企业网关没有故障。</span></figcaption>
+</figure>
+<h3 id="help-2">区分没额度、过载和停用<a href="#help-2" class="anchor" aria-label="链接到区分没额度、过载和停用">#</a></h3>
+<ul>
+<li><strong>看到使用上限或重置时间</strong>　网页登录后看<a href="https://claude.ai/settings/usage" target="_blank" rel="noopener noreferrer">用量页</a>，终端会话输入 <code>/usage</code>。先核对重置时间，再决定要不要调整套餐。API 账户去 <a href="https://platform.claude.com/" target="_blank" rel="noopener noreferrer">Console</a> 核对预算。</li>
+<li><strong>看到 529 或上游 5xx</strong>　查看<a href="https://code.claude.com/docs/zh-CN/errors#server-errors" target="_blank" rel="noopener noreferrer">服务端错误说明</a>。先确认服务恢复，再试一条短请求。若只有公司的网关失败，请管理员对照两边的请求记录。</li>
+<li><strong>客户端启动或登录循环</strong>　在会话里输入 <a href="https://code.claude.com/docs/zh-CN/commands" target="_blank" rel="noopener noreferrer"><code>/doctor</code></a>，先看诊断建议再选择修复。应用无法启动时走<a href="https://code.claude.com/docs/zh-CN/troubleshoot-install" target="_blank" rel="noopener noreferrer">安装与登录排错</a>。不要先删除全部会话和本地配置。</li>
+<li><strong>看到明确的停用邮件或页面</strong>　不要从陌生邮件里的付款或代解封链接登录。自己打开官网检查提示，按下一节办理。</li>
+</ul>
+<figure><button type="button" class="zoom" aria-label="放大图片 官方用量示例中展示 Estimated cost 和模型消耗"><img alt="官方用量示例中展示 Estimated cost 和模型消耗" src="assets/usage.png" width="1920" height="390" loading="lazy" decoding="async"></button><figcaption><span>图 12　<a href="https://code.claude.com/docs/zh-CN/costs#track-your-costs" target="_blank" rel="noopener noreferrer">用量说明</a> · Estimated cost 是会话成本估算。判断实际扣款请看发票或调用方账单。</span></figcaption>
+</figure>
+<p class="check"><strong>检查结果</strong>　能够说清受影响的是整项服务、某个组织、某条网关、某台设备，还是单个模型。原因仍不明时保留原始信息，不要猜测是哪一个设备特征触发了封禁。</p></section><section id="appeal" aria-labelledby="head-appeal"><h2 id="head-appeal"><span class="index">07</span>账号已停用，怎么申诉和保留资料</h2>
+<h3 id="appeal-1">第一步　找对入口<a href="#appeal-1" class="anchor" aria-label="链接到第一步　找对入口">#</a></h3>
+<ul>
+<li><strong>个人账户</strong>　从 <a href="https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals" target="_blank" rel="noopener noreferrer">Claude 官方申诉说明</a>进入，登录受影响的账号，点击 <strong>Submit an appeal</strong>。描述实际使用地点、真实用途和你看到的提示。若提示与你的情况不符，说明具体哪一点需要复核。</li>
+<li><strong>组织被暂停</strong>　在受影响的组织旁找 <strong>Request a review</strong>。普通成员看不到这一项时，让组织负责人核对通知和权限。</li>
+<li><strong>无法登录或根本找不到通知</strong>　打开<a href="https://support.claude.com/en/articles/9015913-how-to-get-support" target="_blank" rel="noopener noreferrer">帮助中心</a>，按无法访问账户的情况联系支持。普通登录故障和账号复核有不同处理队列。</li>
+</ul>
+<figure><button type="button" class="zoom" aria-label="放大图片 申诉页的 Submit an appeal 和需要登录的提示"><img alt="申诉页的 Submit an appeal 和需要登录的提示" src="assets/appeals.png" width="1150" height="244" loading="lazy" decoding="async"></button><figcaption><span>图 13　<a href="https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals" target="_blank" rel="noopener noreferrer">官方账号复核入口</a> · 只有明确的限制通知才走申诉，单次超时先查服务。</span></figcaption>
+</figure>
+<h3 id="appeal-2">第二步　整理一次完整的说明<a href="#appeal-2" class="anchor" aria-label="链接到第二步　整理一次完整的说明">#</a></h3>
+<p>以下内容只提交给官方支持。没有的信息可以留空，不要猜测或编造。</p>
+<div class="codeblock"><div class="legend">申诉信息模板<button class="copy" type="button">复制</button></div><pre><code class="language-text">发生时间和时区
+受影响的入口和组织
+使用时的实际所在地
+当时的真实用途和操作
+收到的提示原文及请求编号
+已核查的服务状态、权限和账单
+希望复核的具体问题
+</code></pre>
+</div><p>保留工单编号，有补充就在同一个工单里回复。不要附密码、验证码、登录链接、密钥或完整卡号。服务方决定复核结果。还在自动续费的账号，单独处理<a href="#billing">取消与退款</a>，提交申诉不会自动完成这两项操作。</p>
+<h3 id="appeal-3">第三步　把允许导出的资料保存下来<a href="#appeal-3" class="anchor" aria-label="链接到第三步　把允许导出的资料保存下来">#</a></h3>
+<ol>
+<li>在能访问账户设置时，用网页或桌面版进入 <strong>Settings → Privacy → Export data</strong>。按<a href="https://support.claude.com/en/articles/9450526-export-your-claude-data" target="_blank" rel="noopener noreferrer">数据导出说明</a>提交请求。团队成员可能需要组织管理员先开启权限。</li>
+<li>等通知邮件，用同一账号在链接生成后 24 小时内下载。若先拿到 <code>manifest.json</code>，按其中链接逐项获取文件。下载后打开检查，不要只保存临时链接。</li>
+<li>原始上传文件要另存。Artifacts 在导出记录里可能只有链接，重要正文要另外保存。账户被停用后，实际可导出的内容可能受限，按<a href="https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals" target="_blank" rel="noopener noreferrer">受限账户数据说明</a>办理。</li>
+</ol>
+<figure><button type="button" class="zoom" aria-label="放大图片 官方帮助页中 Settings、Privacy、Export data 的位置"><img alt="官方帮助页中 Settings、Privacy、Export data 的位置" src="assets/export.png" width="742" height="173" loading="lazy" decoding="async"></button><figcaption><span>图 14　<a href="https://support.claude.com/en/articles/9450526-export-your-claude-data" target="_blank" rel="noopener noreferrer">数据导出路径</a> · 建议平时就保存重要结果，避免到停用时才第一次导出。</span></figcaption>
+</figure>
+<h3 id="appeal-4">在中国大陆，手上的工作怎么继续<a href="#appeal-4" class="anchor" aria-label="链接到在中国大陆，手上的工作怎么继续">#</a></h3>
+<p>如果你需要今天交付，先从已经取得且有权使用的本地材料恢复。把最终文稿、源文件和待办清单留在可控的目录里。代码保存在授权仓库，团队文档放在允许使用的工作区。选择当地可用且团队批准的服务，或符合项目条件的本地工具，先用一份不含客户数据的样例对照输出，再决定是否迁移。不要把整份对话导出包直接交给另一家服务。</p>
+<p class="check"><strong>检查结果</strong>　知道复核工单在哪里、订阅是否还会续费、哪些内容已经实际下载。即使暂时无法登录，也能从最近一个已保存的版本继续工作。</p></section><section id="comparison" aria-labelledby="head-comparison"><h2 id="head-comparison"><span class="index">08</span>八种方案最后怎么选</h2>
+<p>把选择标准放在能验证的事情上。比如项目能否持续运行、谁能读取数据、钱记在哪个账户，以及出现问题后能否恢复。官网没有发布按机房、卡段或设备环境划分的可靠封号概率，这里不做「防封星级」。</p>
+<div class="matrix" role="region" aria-label="08八种方案最后怎么选" tabindex="0"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>适合的实际需要</th>
+<th>要付出的代价或仍需核对的事</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#isolation">01 开发容器</a></td>
+<td>项目依赖经常冲突，需要可重建的环境</td>
+<td>镜像、内存和挂载权限，容器仍可改动挂载文件</td>
+</tr>
+<tr>
+<td><a href="https://kb.parallels.com/en/125561" target="_blank" rel="noopener noreferrer">02 macOS 虚拟机</a></td>
+<td>需要完整、独立的系统测试环境</td>
+<td>系统兼容性、授权、磁盘和备份</td>
+</tr>
+<tr>
+<td><a href="#access">03 本机使用</a></td>
+<td>在支持地区日常聊天、写作或开发</td>
+<td>先确认资格、账号和套餐，无需额外主机</td>
+</tr>
+<tr>
+<td><a href="#network">04 VPS 与私网 VPN</a></td>
+<td>远程构建、多人受控访问、长任务</td>
+<td>主机与流量费用，需自己管理连接和备份</td>
+</tr>
+<tr>
+<td><a href="https://code.claude.com/docs/zh-CN/amazon-bedrock" target="_blank" rel="noopener noreferrer">05 企业云平台</a></td>
+<td>团队已有云采购和预算管理</td>
+<td>组织、地区、模型权限和云账单仍需核对</td>
+</tr>
+<tr>
+<td><a href="https://code.visualstudio.com/docs/agents/run/agent-harnesses#_claude" target="_blank" rel="noopener noreferrer">06 VS Code 与 Copilot</a></td>
+<td>希望在编辑器里统一模型入口</td>
+<td>核对实际模型提供方、用量与组织许可</td>
+</tr>
+<tr>
+<td><a href="https://support.apple.com/zh-cn/guide/mac-help/mh11848/mac" target="_blank" rel="noopener noreferrer">07 远程 Mac</a></td>
+<td>构建依赖 Xcode 或特定 macOS 版本</td>
+<td>设备、电源、远程访问和维护</td>
+</tr>
+<tr>
+<td><a href="#gateway">08 团队模型网关</a></td>
+<td>集中管理权限、预算与模型路由</td>
+<td>认证、超时、日志权限及供应商管理</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="comparison-1">付钱前算一次总成本<a href="#comparison-1" class="anchor" aria-label="链接到付钱前算一次总成本">#</a></h3>
+<p><strong>每月现金支出 = 订阅费 + 另计的模型调用费 + 主机费 + 存储、备份和流量费。</strong> 订阅已经包含的用量不要重复计费。需要比较自建与托管时，再加上维护工时乘以自己的小时成本。</p>
+<p>举个假设的例子，主机每月 15 美元，存储 3 美元，维护一小时折算 20 美元，合计多支出 38 美元。如果它能让团队夜间构建不中断，就有可核对的收益。如果只是为了避免地区限制，这笔支出买不到使用资格。</p>
 <hr>
-<p>截图采集于 2026 年 12 月 25 日。图 03、08 来自本教程自带的练习。其余图片截自图注所链的公开网页或官方界面示例，保留了操作相关区域。不同版本的界面、价格与可用服务可能变化。文中的示例账单与审批画面不代表个人实测消费。</p>
-<p><a href="#access">回到第一步</a> · <a href="https://alex-build.top/" target="_blank" rel="noopener noreferrer">作者主页</a> · <a href="https://github.com/liaowu-alex/claude-stable-usage-guide/issues" target="_blank" rel="noopener noreferrer">报告错误或补充步骤</a></p></section></article>
+<p><a href="#access">回到第一步</a> · <a href="https://alex-build.top/" target="_blank" rel="noopener noreferrer">作者主页</a> · <a href="https://github.com/liaowu-alex/claude-stable-usage-guide/issues" target="_blank" rel="noopener noreferrer">反馈失效链接或界面变化</a></p>
+<p>本指南独立编写。配图于 2026 年 12 月 25 日截取自图注所列的官方公开页面、帮助文档或其中的界面示例，仅保留操作相关区域。未展示私人账号和真实付款记录。具体资格、入口、价格与服务状态以使用当日的官方页面为准。</p></section></article>
 </div></main>
 <footer class="shell bottom"><a href="https://alex-build.top/">Alex’s Studio</a><a href="#top">回到顶部 ↑</a></footer>
 <dialog id="viewer" aria-labelledby="caption"><div class="lighthead"><span id="caption"></span><button type="button" aria-label="关闭图片">×</button></div><img alt=""></dialog>
@@ -484,7 +589,7 @@ addEventListener('scroll',track,{passive:true});addEventListener('resize',track)
 all('.zoom').forEach(b=>b.addEventListener('click',()=>{
  const img=q('img',b),large=q('img',viewer);
  large.src=img.src;large.alt=img.alt;q('#caption').textContent=img.alt;
- viewer.classList.remove('large');viewer.showModal();viewer.scrollTo(0,0);
+ viewer.classList.remove('large');if(!viewer.open)viewer.showModal();viewer.scrollTo(0,0);
 }));
 q('img',viewer).onclick=()=>viewer.classList.toggle('large');
 q('button',viewer).onclick=()=>viewer.close();
