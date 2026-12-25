@@ -226,7 +226,18 @@ function openChapter(){
 addEventListener('hashchange',openChapter);
 addEventListener('load',openChapter);
 reveal(location.hash);
-all('details.annex').forEach(d=>d.addEventListener('toggle',track));
+const annexes=all('details.annex');
+annexes.forEach(d=>d.addEventListener('toggle',track));
+let closedBeforePrint;
+addEventListener('beforeprint',()=>{
+ if(closedBeforePrint)return;
+ closedBeforePrint=annexes.filter(d=>!d.open);
+ closedBeforePrint.forEach(d=>d.open=true);
+});
+addEventListener('afterprint',()=>{
+ closedBeforePrint?.forEach(d=>d.open=false);
+ closedBeforePrint=null;
+});
 function track(){
  const total=Math.max(1,document.documentElement.scrollHeight-innerHeight);
  q('#rail').style.width=Math.min(100,100*scrollY/total)+'%';

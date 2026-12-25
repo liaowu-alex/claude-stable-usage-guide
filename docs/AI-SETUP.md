@@ -29,10 +29,10 @@
 hostname
 whoami
 dpkg --print-architecture
-command -v curl git python3
+command -v curl git less python3 Xvfb
 ```
 
-记录主机名、CPU 架构、开发用户名和实际 SSH 端口。只补齐缺失的依赖。遇到并非 Ubuntu 的服务器时先调整方案。
+记录主机名、CPU 架构、开发用户名和实际 SSH 端口。如果服务器使用其他系统，先调整方案。Ubuntu 上只补齐缺失的依赖。`less` 用来查看安装脚本，远端浏览器预览用的 `Xvfb` 对应软件包 `xvfb`。
 
 ## 2. 让两端通过 Tailscale 连接
 
@@ -67,7 +67,7 @@ TS_IP="$(tailscale ip -4)" && test -n "$TS_IP" &&
 
 用户在 Mac 的 Orca 打开 Settings → Remote Orca Servers → Add server，在 Access link 粘贴配对链接。显示 Connected 后继续。已有连接直接验证，不重复配对。
 
-默认在 Mac 的同一终端执行下列命令。新建临时目录，只传一个不含私人信息的 HTML 文件。记下输出的 `local_dir` 和 `remote_dir` 供第七步使用。
+保留运行 Orca 的 SSH 窗口。在 Mac 上另开一个本机终端，确认没有登录 VPS，再执行下列命令。新建临时目录，只传一个不含私人信息的 HTML 文件。记下输出的 `local_dir` 和 `remote_dir` 供第七步使用。
 
 ```bash
 local_dir="$(mktemp -d "$HOME/Downloads/orca-check.XXXXXX")" &&
@@ -116,4 +116,4 @@ test -n "$local_dir" && test -n "$remote_dir" &&
 
 `diff` 返回 0 表示文件相同，1 表示存在差异，大于 1 表示出错。如果第六步改了标题，应只看到那一处差异。若跳过了 Claude，未改动的副本应一致。不得覆盖原件或自动提交、推送、部署。
 
-最后简要汇报每步的通过、跳过或阻塞状态，以及本地原件和取回文件的位置。说明下次怎样连接、哪些临时服务仍在运行、如何停止。不要声称未实测的功能已经可用。
+最后简要汇报每步的通过、跳过或阻塞状态，以及本地原件和取回文件的位置。说明下次怎样连接、哪些临时服务仍在运行、如何停止。如果前台 Orca 服务已随 SSH 窗口关闭而停止，下次先按第四步重新启动，再连接原来的工作区。不要声称未实测的功能已经可用。

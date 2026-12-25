@@ -82,7 +82,10 @@ def rich(name,raw):
             target=p.getnext()
             if key=='step-one':
                 doc.remove(p)
-                doc.find('h3').insert(0,E.Element('span',id=key))
+                first = doc.find('h3')
+                label = E.Element('span', id=key)
+                label.text, first.text = first.text, None
+                first.insert(0, label)
             elif target is not None and target.tag=='h4':
                 target.set('id',key)
                 doc.remove(p)

@@ -54,7 +54,7 @@
 | 登录 VPS 后的 SSH 窗口 | 安装软件、启动 Orca 服务 | VPS 上的系统和服务 |
 | Mac 上的 Orca 桌面版 | 打开远端项目、运行 Claude Code、预览 | 选中远端工作区后，操作 VPS 上的副本 |
 
-**已经有服务器了？** 直接去[排查连接](#relay-check)或[下载 Orca](#orca-download)。已经配对了，可以从[上传项目](#file-upload)开始。想先弄清楚费用，直接看[Claude 怎么付款](#claude-pay)。
+**已经有服务器了？** 跳过购买，从[登录 VPS](#vps-login)开始。已用 Tailscale 连通两端、在 Mac 上执行 `ssh studio-vps` 也能登录，就直接[下载 Orca](#orca-download)。已经配对了，可以从[上传项目](#file-upload)开始。想先弄清楚费用，直接看[Claude 怎么付款](#claude-pay)。
 
 <a id="step-one"></a>
 
@@ -181,7 +181,7 @@ DMIT 如果续费后仍显示暂停，还要核对[本周期流量是否用完](
 hostname
 dpkg --print-architecture
 sudo apt update
-sudo apt install curl git xvfb python3
+sudo apt install curl git less xvfb python3
 ```
 
 **检查结果**　记下第一行的主机名和第二行的架构。第三步用 `amd64` 或 `arm64` 选安装包，第四步用主机名确认打开的是同一台机器。
@@ -532,10 +532,10 @@ env | cut -d= -f1 | grep -E '^ANTHROPIC_(API_KEY|AUTH_TOKEN|BASE_URL)$'
 第二行没有输出，说明当前终端没导出这三项，仍要在登录后核对实际授权。如果出现 `ANTHROPIC_API_KEY`，它可能使请求[走 API 账单](https://support.claude.com/en/articles/12304248-manage-api-key-environment-variables-in-claude-code)。其他两项可能来自团队网关。先确认配置是谁设置的，不要擅自改团队环境。
 
 1. 确认 `pwd` 是刚才的目录，输入 `claude`。只信任你了解的项目。按[首次登录提示](https://code.claude.com/docs/en/quickstart#step-2-start-your-first-session)在自己的浏览器授权。远端没有弹出浏览器时，在自己的浏览器打开终端提供的登录地址，按提示回到原终端完成授权。
-2. 用订阅时选择 Claude 账号，登录刚才付款的同一账号。走预付费时选择相应的 Console 组织。曾经走 Console、现在想换回订阅，可以在 Claude Code 里输入 [`/login`](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan)。不要把登录链接、验证码或密钥发给别人。
+2. 用订阅时，登录[已开通套餐的 Claude 账号](#pay-check)。手机内购时，商店扣款账号和 Claude 账号可能不同。走预付费时选择相应的 Console 组织。曾经走 Console、现在想换回订阅，可以在 Claude Code 里输入 [`/login`](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan)。不要把登录链接、验证码或密钥发给别人。
 3. 在 **Claude Code 对话框** 输入 `/status`，检查认证来源和组织。想用订阅却看见 API Key 或陌生网关，就先停在这里，核对[认证及网关设置](#gateway)。
 
-**检查结果**　付款页面的账号和终端实际使用的身份一致。接下来这条对话会消耗相应额度。
+**检查结果**　在 `/status` 里确认当前工作区和计费方式符合预期。用订阅时核对 Claude 账号，用 API 时核对所属组织。确认后再发第一条会消耗额度的请求。
 
 ### 第六步　在 Orca 里让 Claude 只改一句，立即预览
 
@@ -633,9 +633,9 @@ orca-ide serve service status
 
 *图 1.28　[后台服务](https://orca.dev/docs/remote-servers#orca-serve-as-a-service) · 确认状态是运行中。服务日志不会显示配对链接，Linux 上命令名仍用 orca-ide。*
 
-在 Mac 的 Orca 重新连接 `dev-vps`。若要新增自己的客户端，在 VPS 的窗口里用 `orca-ide pair --address "$TS_IP"` 生成新链接。若刚换过窗口，先执行 `TS_IP="$(tailscale ip -4)"`。参见[重新配对](https://orca.dev/docs/remote-servers#pair-without-restarting-the-server)和[服务参数](https://github.com/stablyai/orca/blob/main/src/cli/server/serve-service.ts#L258-L276)。
+在 Mac 的 Orca 重新连接 `studio-vps`。若要新增自己的客户端，在 VPS 的窗口里用 `orca-ide pair --address "$TS_IP"` 生成新链接。若刚换过窗口，先执行 `TS_IP="$(tailscale ip -4)"`。参见[重新配对](https://orca.dev/docs/remote-servers#pair-without-restarting-the-server)和[服务参数](https://github.com/stablyai/orca/blob/main/src/cli/server/serve-service.ts#L258-L276)。
 
-**检查结果**　我在 Mac 里保留了原件和改后版本，差异只有确认过的标题。下次只需要确认 Tailscale 在线，打开 Orca 里的 `studio-vps`，选原来的项目，核对 `pwd`，再启动 `claude`。如果要重新看网页，在另一个远端终端启动预览即可。
+**检查结果**　我在 Mac 里保留了原件和改后版本，差异只有确认过的标题。下次先确认两端的 Tailscale 在线。如果用的是前台模式，之前的 SSH 窗口已关闭且 Orca 服务已停止，就先按[第四步](#orca-pair)重新启动服务。后台服务仍在运行时可以直接连接。打开 Orca 里的 `studio-vps`，选原来的项目，核对 `pwd`，再启动 `claude`。如果要重新看网页，在另一个远端终端启动预览即可。
 
 **哪一步卡住，就查哪一段。**
 

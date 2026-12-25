@@ -280,8 +280,8 @@ h4[id]{font-size:22px;border-top:1px solid #c8d4c4;padding-top:25px;margin-top:3
 </tr>
 </tbody>
 </table>
-</div><p><strong>已经有服务器了？</strong> 直接去<a href="#relay-check">排查连接</a>或<a href="#orca-download">下载 Orca</a>。已经配对了，可以从<a href="#file-upload">上传项目</a>开始。想先弄清楚费用，直接看<a href="#claude-pay">Claude 怎么付款</a>。</p>
-<div class="step-links" role="group" aria-label="本章步骤"><a href="#orca-1">1 主机与费用</a><a href="#orca-2">2 连接与中转</a><a href="#orca-3">3 下载 Orca</a><a href="#orca-4">4 上传项目</a><a href="#orca-5">5 支付与登录</a><a href="#orca-6">6 修改预览</a><a href="#orca-7">7 下载验证</a></div><h3 id="orca-1">第一步　先算清要付哪几笔钱，再选 VPS<span id="step-one"></span><a href="#orca-1" class="anchor" aria-label="链接到第一步　先算清要付哪几笔钱，再选 VPS">#</a></h3>
+</div><p><strong>已经有服务器了？</strong> 跳过购买，从<a href="#vps-login">登录 VPS</a>开始。已用 Tailscale 连通两端、在 Mac 上执行 <code>ssh studio-vps</code> 也能登录，就直接<a href="#orca-download">下载 Orca</a>。已经配对了，可以从<a href="#file-upload">上传项目</a>开始。想先弄清楚费用，直接看<a href="#claude-pay">Claude 怎么付款</a>。</p>
+<div class="step-links" role="group" aria-label="本章步骤"><a href="#orca-1">1 主机与费用</a><a href="#orca-2">2 连接与中转</a><a href="#orca-3">3 下载 Orca</a><a href="#orca-4">4 上传项目</a><a href="#orca-5">5 支付与登录</a><a href="#orca-6">6 修改预览</a><a href="#orca-7">7 下载验证</a></div><h3 id="orca-1"><span id="step-one">第一步　先算清要付哪几笔钱，再选 VPS</span><a href="#orca-1" class="anchor" aria-label="链接到第一步　先算清要付哪几笔钱，再选 VPS">#</a></h3>
 <p>我会先登录 <a href="https://claude.ai/settings/billing" target="_blank" rel="noopener noreferrer">Claude 账单页</a>，看看自己有没有可用的订阅或团队席位。<strong>主机和模型分开结账。</strong> 服务器开通后可以安装 Orca、传文件、预览网站，使用 Claude Code 还需要相应的模型权限。</p>
 <ul>
 <li><strong>已经订了 Claude 或有团队席位。</strong> 先确认包含 Claude Code、团队已开放权限。能用就直接登录，先别充值 API。</li>
@@ -392,7 +392,7 @@ h4[id]{font-size:22px;border-top:1px solid #c8d4c4;padding-top:25px;margin-top:3
 <div class="codeblock"><div class="legend">VPS · SSH 窗口<button class="copy" type="button">复制</button></div><pre><code class="language-bash">hostname
 dpkg --print-architecture
 sudo apt update
-sudo apt install curl git xvfb python3
+sudo apt install curl git less xvfb python3
 </code></pre>
 </div><p class="check"><strong>检查结果</strong>　记下第一行的主机名和第二行的架构。第三步用 <code>amd64</code> 或 <code>arm64</code> 选安装包，第四步用主机名确认打开的是同一台机器。</p>
 <h3 id="orca-2">第二步　连好 Mac 和 VPS，再判断要不要中转<a href="#orca-2" class="anchor" aria-label="链接到第二步　连好 Mac 和 VPS，再判断要不要中转">#</a></h3>
@@ -639,10 +639,10 @@ env | cut -d= -f1 | grep -E '^ANTHROPIC_(API_KEY|AUTH_TOKEN|BASE_URL)$'
 </div><p>第二行没有输出，说明当前终端没导出这三项，仍要在登录后核对实际授权。如果出现 <code>ANTHROPIC_API_KEY</code>，它可能使请求<a href="https://support.claude.com/en/articles/12304248-manage-api-key-environment-variables-in-claude-code" target="_blank" rel="noopener noreferrer">走 API 账单</a>。其他两项可能来自团队网关。先确认配置是谁设置的，不要擅自改团队环境。</p>
 <ol>
 <li>确认 <code>pwd</code> 是刚才的目录，输入 <code>claude</code>。只信任你了解的项目。按<a href="https://code.claude.com/docs/en/quickstart#step-2-start-your-first-session" target="_blank" rel="noopener noreferrer">首次登录提示</a>在自己的浏览器授权。远端没有弹出浏览器时，在自己的浏览器打开终端提供的登录地址，按提示回到原终端完成授权。</li>
-<li>用订阅时选择 Claude 账号，登录刚才付款的同一账号。走预付费时选择相应的 Console 组织。曾经走 Console、现在想换回订阅，可以在 Claude Code 里输入 <a href="https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan" target="_blank" rel="noopener noreferrer"><code>/login</code></a>。不要把登录链接、验证码或密钥发给别人。</li>
+<li>用订阅时，登录<a href="#pay-check">已开通套餐的 Claude 账号</a>。手机内购时，商店扣款账号和 Claude 账号可能不同。走预付费时选择相应的 Console 组织。曾经走 Console、现在想换回订阅，可以在 Claude Code 里输入 <a href="https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan" target="_blank" rel="noopener noreferrer"><code>/login</code></a>。不要把登录链接、验证码或密钥发给别人。</li>
 <li>在 <strong>Claude Code 对话框</strong> 输入 <code>/status</code>，检查认证来源和组织。想用订阅却看见 API Key 或陌生网关，就先停在这里，核对<a href="#gateway">认证及网关设置</a>。</li>
 </ol>
-<p class="check"><strong>检查结果</strong>　付款页面的账号和终端实际使用的身份一致。接下来这条对话会消耗相应额度。</p>
+<p class="check"><strong>检查结果</strong>　在 <code>/status</code> 里确认当前工作区和计费方式符合预期。用订阅时核对 Claude 账号，用 API 时核对所属组织。确认后再发第一条会消耗额度的请求。</p>
 <h3 id="orca-6">第六步　在 Orca 里让 Claude 只改一句，立即预览<a href="#orca-6" class="anchor" aria-label="链接到第六步　在 Orca 里让 Claude 只改一句，立即预览">#</a></h3>
 <p>这时我会在 Orca 里留两个终端。第一个终端里已经运行着 Claude Code，用它提要求。第二个用来预览和检查文件。两边打开的是同一个服务器目录。</p>
 <p><strong>先让 Claude 找对地方。</strong> 在第一个终端的 Claude Code 对话框里发下面这句话。</p>
@@ -698,8 +698,8 @@ orca-ide serve service status
 </code></pre>
 </div><figure><button type="button" class="zoom" aria-label="放大图片 Orca 后台服务的安装与状态检查"><img alt="Orca 后台服务的安装与状态检查" src="assets/orca-service.png" width="936" height="650" loading="lazy" decoding="async"></button><figcaption><span>图 1.28　<a href="https://orca.dev/docs/remote-servers#orca-serve-as-a-service" target="_blank" rel="noopener noreferrer">后台服务</a> · 确认状态是运行中。服务日志不会显示配对链接，Linux 上命令名仍用 orca-ide。</span></figcaption>
 </figure>
-<p>在 Mac 的 Orca 重新连接 <code>dev-vps</code>。若要新增自己的客户端，在 VPS 的窗口里用 <code>orca-ide pair --address "$TS_IP"</code> 生成新链接。若刚换过窗口，先执行 <code>TS_IP="$(tailscale ip -4)"</code>。参见<a href="https://orca.dev/docs/remote-servers#pair-without-restarting-the-server" target="_blank" rel="noopener noreferrer">重新配对</a>和<a href="https://github.com/stablyai/orca/blob/main/src/cli/server/serve-service.ts#L258-L276" target="_blank" rel="noopener noreferrer">服务参数</a>。</p>
-<p class="check"><strong>检查结果</strong>　我在 Mac 里保留了原件和改后版本，差异只有确认过的标题。下次只需要确认 Tailscale 在线，打开 Orca 里的 <code>studio-vps</code>，选原来的项目，核对 <code>pwd</code>，再启动 <code>claude</code>。如果要重新看网页，在另一个远端终端启动预览即可。</p>
+<p>在 Mac 的 Orca 重新连接 <code>studio-vps</code>。若要新增自己的客户端，在 VPS 的窗口里用 <code>orca-ide pair --address "$TS_IP"</code> 生成新链接。若刚换过窗口，先执行 <code>TS_IP="$(tailscale ip -4)"</code>。参见<a href="https://orca.dev/docs/remote-servers#pair-without-restarting-the-server" target="_blank" rel="noopener noreferrer">重新配对</a>和<a href="https://github.com/stablyai/orca/blob/main/src/cli/server/serve-service.ts#L258-L276" target="_blank" rel="noopener noreferrer">服务参数</a>。</p>
+<p class="check"><strong>检查结果</strong>　我在 Mac 里保留了原件和改后版本，差异只有确认过的标题。下次先确认两端的 Tailscale 在线。如果用的是前台模式，之前的 SSH 窗口已关闭且 Orca 服务已停止，就先按<a href="#orca-pair">第四步</a>重新启动服务。后台服务仍在运行时可以直接连接。打开 Orca 里的 <code>studio-vps</code>，选原来的项目，核对 <code>pwd</code>，再启动 <code>claude</code>。如果要重新看网页，在另一个远端终端启动预览即可。</p>
 <p><strong>哪一步卡住，就查哪一段。</strong></p>
 <div class="matrix" role="region" aria-label="01我为什么选海外 VPS + Orca + Tailscale" tabindex="0"><table>
 <thead>
@@ -1362,7 +1362,18 @@ function openChapter(){
 addEventListener('hashchange',openChapter);
 addEventListener('load',openChapter);
 reveal(location.hash);
-all('details.annex').forEach(d=>d.addEventListener('toggle',track));
+const annexes=all('details.annex');
+annexes.forEach(d=>d.addEventListener('toggle',track));
+let closedBeforePrint;
+addEventListener('beforeprint',()=>{
+ if(closedBeforePrint)return;
+ closedBeforePrint=annexes.filter(d=>!d.open);
+ closedBeforePrint.forEach(d=>d.open=true);
+});
+addEventListener('afterprint',()=>{
+ closedBeforePrint?.forEach(d=>d.open=false);
+ closedBeforePrint=null;
+});
 function track(){
  const total=Math.max(1,document.documentElement.scrollHeight-innerHeight);
  q('#rail').style.width=Math.min(100,100*scrollY/total)+'%';
