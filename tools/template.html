@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Claude 稳定使用指南 · Alex’s Studio</title>
-<meta name="description" content="人在中国大陆，哪些问题是地区限制，哪些是付款或连接故障？逐步核对账户、账单、VPS 与 VPN、环境隔离、企业网关与停用申诉。">
+<meta name="description" content="从 GoldCage 双容器到 VPS、Orca 与 Tailscale，八条路线分步图解。含付款、网关排错与成本横评。">
 <meta name="theme-color" content="#faf8f1">
 <link rel="icon" href="assets/route.svg" type="image/svg+xml">
 <style>
@@ -80,6 +80,21 @@ table{min-width:0;font-size:13px}th,td{padding:10px 8px}td:first-child{width:24%
 @media(max-width:800px){.paths{gap:6px 18px;font-size:14px}.paths strong{flex-basis:100%}}
 @media(max-width:480px){.paths{display:grid;grid-template-columns:1fr 1fr;gap:7px;line-height:1.55;padding:15px 0}.paths strong{grid-column:1/-1}.paths a{font-size:13px}.links{gap:14px}}
 @media print{.paths{display:none}}
+nav a{padding:8px 10px;gap:11px}
+nav a span{min-width:19px}
+nav a:nth-child(9){margin-top:6px;border-top:1px solid var(--line);padding-top:13px}
+.notice{font-size:14px;color:var(--muted);margin:18px 0 0;line-height:1.8}
+figure{margin:19px 0 26px}
+article section h3{border-top:1px solid var(--line);padding-top:23px}
+article section h3:first-of-type{border:0;padding-top:0}
+article p, article li{overflow-wrap:anywhere}
+article h2 .index{flex-shrink:0}
+@media(min-width:801px) and (max-height:790px){nav{gap:1px}nav a{padding:6px 10px}aside{top:88px;max-height:calc(100vh - 95px)}}
+.step-links{display:flex;flex-wrap:wrap;gap:7px 19px;font-size:14px;margin:20px 0 25px;line-height:1.62}
+.step-links a{text-decoration:none;border-bottom:1px solid var(--line)}
+.step-links a:hover{border-color:currentColor}
+section .step-links + h3{margin-top:26px}
+@media(max-width:600px){.step-links{gap:8px 13px} .notice{font-size:13px}}
 </style>
 </head>
 <body id="top">
@@ -89,20 +104,21 @@ table{min-width:0;font-size:13px}th,td{padding:10px 8px}td:first-child{width:24%
 </div><div id="rail"></div></header>
 <main class="shell">
 <div class="hero">
-<div><div class="kicker">使用与排错 &nbsp; / &nbsp; 2026.12</div>
+<div><div class="kicker">八种方案图解 &nbsp; / &nbsp; 2026.12</div>
 <h1>Claude 稳定使用指南</h1>
-<p>人在中国大陆，买了海外 VPS、连上 VPN、订阅也扣了款，为什么账号还是可能被停用？先分清地区限制、付款和网络故障，再决定下一步。</p>
-<div class="links"><a href="#access">从第一步开始 <span>↓</span></a><a href="#appeal">账号已停用 ↗</a></div></div>
+<p>想在 Mac 上隔开工作环境，还是想合上电脑后让任务继续跑？选一条路线，跟着截图配置，最后用一个实际操作检查是否成功。</p>
+<div class="links"><a href="#goldcage">从 GoldCage 开始 <span>↓</span></a><a href="#comparison">先看八种方案横评 ↓</a></div></div>
 <div class="art"><!-- artwork --></div>
 </div>
-<div class="paths" aria-label="按问题跳转">
-<strong>你遇到了什么？</strong>
-<a href="#billing">扣款后仍是 Free</a><a href="#network">要不要买 VPS</a><a href="#isolation">工作账号混用</a><a href="#gateway">网关报错</a><a href="#help">回答中途断掉</a>
+<div class="paths" aria-label="按场景跳转">
+<strong>想怎么用？</strong>
+<a href="#goldcage">本机双容器</a><a href="#orca">远程跑任务</a><a href="#zenmux">按量调用</a><a href="#copilot">在编辑器里用</a><a href="#macmini">远控 Mac</a>
 </div>
+<p class="notice">在中国大陆阅读本教程，请先核对 <a href="https://www.anthropic.com/legal/supported-regions">Anthropic 支持地区</a>。中国大陆不在名单内，远程主机、网络出口和付款地点不能改变使用资格。配图取自公开项目和厂商文档，点击可放大。</p>
 <div class="layout">
-<aside id="sidebar"><div class="toc-title">阅读目录 <small>08 章</small></div>
+<aside id="sidebar"><div class="toc-title">阅读目录 <small>8 条路线</small></div>
 <nav aria-label="章节"><!-- toc --></nav>
-<p class="meta">作者 &nbsp; <a href="https://alex-build.top/">Alex</a><br>更新于 2026 年 12 月 25 日<br>独立教程 · 以 macOS 为例</p></aside>
+<p class="meta">作者 &nbsp; <a href="https://alex-build.top/">Alex</a><br>更新于 2026 年 12 月 25 日<br>独立教程 · 以 macOS 为例<br><a href="https://x.com/sujingshen/status/2127646690446569646">参考阅读 · SagaSu 原文 ↗</a></p></aside>
 <article><!-- body --></article>
 </div></main>
 <footer class="shell bottom"><a href="https://alex-build.top/">Alex’s Studio</a><a href="#top">回到顶部 ↑</a></footer>

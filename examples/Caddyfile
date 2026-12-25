@@ -1,0 +1,35 @@
+{
+    admin off
+    log default {
+        format filter {
+            wrap json
+            fields {
+                request>headers delete
+                request>uri delete
+                resp_headers delete
+            }
+        }
+    }
+}
+
+http://127.0.0.1:8787 {
+    bind 127.0.0.1
+    log {
+        format filter {
+            wrap json
+            fields {
+                request>headers delete
+                request>uri delete
+                resp_headers delete
+            }
+        }
+    }
+    handle /v1/* {
+        reverse_proxy https://api.anthropic.com {
+            header_up Host {upstream_hostport}
+        }
+    }
+    handle {
+        respond 404
+    }
+}
