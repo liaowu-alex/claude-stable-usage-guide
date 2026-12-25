@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><!-- headline --> · Alex’s Studio</title>
-<meta name="description" content="从账号被停用的担忧说起。对照搬瓦工和 DMIT 的购买截图，用七步搭起 VPS、Orca 和 Tailscale 工作区，最后比较八种方法的成本、局限和适用场景。">
+<meta name="description" content="从搬瓦工和 DMIT 购买、Tailscale 直连与中转、Orca 下载和文件传输，到 Claude 付款授权、远端修改与取回首页。七步图解，附八种方案横评。">
 <meta name="theme-color" content="#faf8f1">
 <link rel="icon" href="assets/route.svg" type="image/svg+xml">
 <style>
@@ -146,6 +146,22 @@ h4[id]{font-size:22px;border-top:1px solid #c8d4c4;padding-top:25px;margin-top:3
 @media(max-width:800px){.hero h1{font-size:clamp(28px,7.55vw,40px)}.hero p{font-size:15.5px}.annex>summary{font-size:15px;gap:10px}h4[id]{font-size:19px}h4{font-size:17px}.stores{margin-bottom:5px}.links{gap:14px 17px}}
 @media(max-width:470px){#orca .matrix:first-of-type table{font-size:12px}#orca .matrix:first-of-type td,#orca .matrix:first-of-type th{padding:9px 6px}#orca .matrix:first-of-type th{width:25%}}
 @media print{.annex summary{display:none}.annex::details-content{content-visibility:visible}}
+
+.shortcuts{display:flex;align-items:center;gap:10px 0;padding:17px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.shortcuts span{font:600 13px system-ui;color:var(--orange);margin-right:24px;letter-spacing:.08em}
+.shortcuts a{color:var(--ink);font:550 15px/1.4 system-ui;text-decoration:none;border-left:1px solid #cdd6c8;text-align:center;flex:1}
+.shortcuts a:hover,.shortcuts a:focus{color:var(--orange);text-decoration:underline}
+.shortcuts a:after{content:' ↓';font:14px var(--mono);color:var(--orange)}
+#orca h3+h4[id]{border-top:none;font-size:18px;margin-top:8px;padding-top:0}
+#orca h4[id]{scroll-margin-top:6px}
+#orca h3+h4[id]{scroll-margin-top:52px}
+#orca h4[id]+p a strong,#orca h4[id]+p strong a{color:#075d42}
+#orca figure:has(img[alt^="Claude 官方已遮挡"]){max-width:425px;margin-inline:auto}
+#orca figure:has(img[alt^="Orca 发布页"]){max-width:625px}
+@media(max-width:950px){.shortcuts span{display:none}.shortcuts a:first-of-type{border:0}.shortcuts a{font-size:14px}}
+@media(max-width:800px){.shortcuts{gap:13px 0}.shortcuts a{flex:0 0 33.333%;font-size:13px}.shortcuts a:nth-of-type(4){border:0}.shortcuts a:after{display:none}#orca h3+h4[id]{font-size:16px;scroll-margin-top:78px}}
+@media(max-width:359px){.shortcuts a{font-size:12px}}
+@media print{.shortcuts{display:none}}
 </style>
 </head>
 <body id="top">
@@ -161,6 +177,7 @@ h4[id]{font-size:22px;border-top:1px solid #c8d4c4;padding-top:25px;margin-top:3
 <div class="links"><a href="#orca-1">从第一步开始 <span>↓</span></a><a href="#comparison">八种方案横评 ↓</a></div></div>
 <div class="art"><!-- artwork --></div>
 </div>
+<div class="shortcuts" aria-label="常用步骤"><span>直接跳到</span><!-- quick --></div>
 <div class="layout">
 <aside id="sidebar"><div class="toc-title">阅读目录 <small>Claude Code</small></div>
 <nav aria-label="章节"><!-- toc --></nav>

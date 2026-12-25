@@ -32,7 +32,11 @@ sections = {
 }
 assert ids == list(sections)
 assert list(notes) == ids[1:-1]
-main_steps = ['选购和登录 VPS','让两台设备连上私网','装好两端的 Orca','启动服务，获取链接','配对并启动 Claude Code','在远端预览网页','后台服务与项目备份']
+main_steps = ['算费用，买 VPS 并付款','检查私网、直连与中转','下载 Orca，装好两端','配对、上传、打开项目','Claude 付款与登录','改一句标题，远端预览','下载、对比和下次使用']
+quick_links = [
+    ('vps-pay','主机账单'),('relay-check','需要中转吗'),('orca-download','Orca 下载'),
+    ('file-upload','上传项目'),('claude-pay','Claude 支付'),('file-return','取回文件')
+]
 def b64(raw,mime):
     return 'data:'+mime+';base64,'+base64.b64encode(raw).decode()
 def markup(text):
@@ -54,7 +58,7 @@ def rich(name,raw):
         'goldcage':['拿到项目','端口与目录','启动容器','打开桌面','连接 Mac'],
         'parallels':['安装系统','共享代码','SSH 授权','验证真机'],
         'native':['查旧配置','选地址','填代理','查出口'],
-        'orca':['选 VPS','连私网','装 Orca','启动服务','打开项目','预览网页','验证备份'],
+        'orca':['主机与费用','连接与中转','下载 Orca','上传项目','支付与登录','修改预览','下载验证'],
         'zenmux':['查模型','选账单','设上限','命令行','接入网关','核对扣费'],
         'copilot':['登录','查权限','建会话','选 Agent','选模型','查用量'],
         'macmini':['接线','本地登录','连私网','异地测试'],
@@ -123,10 +127,16 @@ def rich(name,raw):
         legend=E.SubElement(wrap,'div',{'class':'legend'})
         terminal='终端'
         if name=='orca':
-            step=wrap.xpath('preceding-sibling::h3[1]')[0].get('id')
-            terminal = 'Orca · 远端项目终端' if step=='orca-5' or 'git status --short' in pre.text_content() else 'VPS · SSH 窗口'
-        legend.text={'bash':terminal,'text':'工单提纲' if name=='help' else '配置示例','caddy':'Caddyfile','ini':'服务配置','json':'配置片段'}.get(lang,lang)
-        if pre[0].text_content().strip():
+            previous = wrap.xpath('preceding-sibling::h3[1]|preceding-sibling::h4[@id][1]')
+            area=previous[-1].get('id')
+            if area in ('relay-check','ssh-name','file-upload','file-return'):
+                terminal='Mac · 本机终端'
+            elif area in ('orca-files','claude-login','orca-6'):
+                terminal='Orca · 远端终端'
+            else:
+                terminal='VPS · SSH 窗口'
+        legend.text={'bash':terminal,'sshconfig':'Mac · ~/.ssh/config 文件','diff':'内容对比示例','text':'工单提纲' if name=='help' else '配置示例','caddy':'Caddyfile','ini':'服务配置','json':'配置片段'}.get(lang,lang)
+        if lang!='diff' and pre[0].text_content().strip():
             E.SubElement(legend,'button',{'class':'copy','type':'button'}).text='复制'
         wrap.append(pre)
     for p in doc.findall('p'):
@@ -157,7 +167,8 @@ opening=''.join(H.tostring(x,encoding='unicode') for x in paras[:3])
 # The trailing Markdown shortcuts and byline already live in the website navigation.
 intro=''.join(H.tostring(x,encoding='unicode') for x in paras[3:-2])
 body='<div class="preface">'+intro+'</div>'+body
-layout=(root/'tools/template.html').read_text()
+quick=''.join(f'<a href="#{key}">{title}</a>' for key,title in quick_links)
+layout=(root/'tools/template.html').read_text().replace('<!-- quick -->',quick)
 def build(offline=False):
     out=layout.replace('<!-- toc -->',toc).replace('<!-- body -->',body)
     lines=headline.split('，')
@@ -186,7 +197,8 @@ def build(offline=False):
             assert found and linked, h.text_content()
     assert tree.xpath('//article//section/@id') == ids
     assert len(tree.xpath('//section[@id="orca"]/h3'))==len(main_steps)
-    assert tree.xpath('//section[@id="orca"]/h4/@id') == ['buy-bwh','buy-dmit','vps-login']
+    assert all(tree.xpath('//section[@id="orca"]/h4[@id=$key]', key=key) for key,_ in quick_links)
+    assert len(tree.xpath('//section[@id="orca"]/p[@class="check"]')) == len(main_steps)
     assert tree.xpath('//section[@id="comparison"]//tbody/tr/td[1]/a/@href')==['#'+k for k in ['orca']+ids[1:8]]
     assert len(tree.xpath('//*[@id]'))==len(set(tree.xpath('//@id')))
     return out

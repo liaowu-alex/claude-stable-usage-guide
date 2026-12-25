@@ -10,7 +10,7 @@
 
 有些方案成本很低，但维护起来比较麻烦。有些方案体验很好，但每个月的费用实在有点高。综合考虑使用体验、搭建成本、环境隔离和后期维护，我个人目前最推荐的是 **海外 VPS + Orca + Tailscale**。
 
-[从第一步开始](#step-one) · [搬瓦工购买流程](#buy-bwh) · [DMIT 购买流程](#buy-dmit) · [直接看横评](#comparison) · [打开网页版](https://liaowu-alex.github.io/claude-stable-usage-guide/)
+[从头搭建](#step-one) · [支付](#claude-pay) · [连接与中转](#relay-check) · [下载 Orca](#orca-download) · [传文件](#file-upload) · [取回成品](#file-return) · [八种方案横评](#comparison) · [打开网页版](https://liaowu-alex.github.io/claude-stable-usage-guide/)
 
 [Alex](https://alex-build.top/) · 2026 年 12 月 25 日更新 · 以 Mac 和 Ubuntu 为例
 
@@ -42,11 +42,27 @@
 
 #### 接下来，我会用七步带你搭好这套环境
 
-我用 Mac 连一台装了 Ubuntu 的海外 VPS。我们先选机器、连私网，再装 Orca、打开已有项目，最后用项目里的一条实际任务验证整套环境。有服务器的朋友可以从[登录服务器](#vps-login)开始。只想解决扣款或网关问题，可以直接看[订阅与付款](#billing)和[排错与申诉](#help)。
+我拿一件自己做产品时经常碰到的事来讲。**个人网站的首页在 Mac 上，我想让 Claude 改一句标题，先在浏览器里看效果，再把满意的版本拿回来。** 这一路有三个窗口，最容易出错的地方，就是在错误的窗口里执行了正确的命令。
+
+| 窗口 | 我用它做什么 | 操作的是哪里的文件 |
+| --- | --- | --- |
+| Mac 自带的「终端」 | 连接服务器、上传、下载、对比版本 | 默认是 Mac 上的原稿 |
+| 登录 VPS 后的 SSH 窗口 | 安装软件、启动 Orca 服务 | VPS 上的系统和服务 |
+| Mac 上的 Orca 桌面版 | 打开远端项目、运行 Claude Code、预览 | 选中远端工作区后，操作 VPS 上的副本 |
+
+**已经有服务器了？** 直接去[排查连接](#relay-check)或[下载 Orca](#orca-download)。已经配对了，可以从[上传项目](#file-upload)开始。想先弄清楚费用，直接看[Claude 怎么付款](#claude-pay)。
 
 <a id="step-one"></a>
 
-### 第一步　选一台合适的海外 VPS
+### 第一步　先算清要付哪几笔钱，再选 VPS
+
+我会先登录 [Claude 账单页](https://claude.ai/settings/billing)，看看自己有没有可用的订阅或团队席位。**主机和模型分开结账。** 服务器开通后可以安装 Orca、传文件、预览网站，使用 Claude Code 还需要相应的模型权限。
+
+- **已经订了 Claude 或有团队席位。** 先确认包含 Claude Code、团队已开放权限。能用就直接登录，先别充值 API。
+- **第一次用。** 以 [Pro 月付](https://claude.com/pricing)标价 20 美元为例，配下面两台机器中的一台，合计每月约 56.90 或 59.99 美元，另计可能的税费和加购。先核对使用资格和付款条件，不确定时不要先买年付主机。
+- **Orca 和 Tailscale。** [Orca 桌面项目免费开源](https://github.com/stablyai/orca#license)。[Tailscale Personal](https://tailscale.com/pricing)适用于个人非商业使用。团队或商业项目需要把相应方案的费用算进去。
+
+[搬瓦工选购与支付](#buy-bwh) · [DMIT 选购与支付](#buy-dmit) · [买完如何查账](#vps-pay) · [已有机器，直接登录](#vps-login)
 
 我通常先看项目跑起来要多少内存。只编辑文件、跑小脚本，可以先比 4 GB 档。要同时开浏览器、跑前端构建和测试，我会先看 **8 GB 内存、160 GB SSD** 这一档。下面用两家服务商的洛杉矶机房举例，方便对照。两家选一家就够了。
 
@@ -58,8 +74,6 @@
 **我怎么选？** 如果手里已经有搬瓦工的机器，优先复用。新买这两档的话，DMIT 每月少 3.09 美元，但我会先看自己常用网络到机房的延迟和丢包。远程敲字、拖动网页时，操作跟不跟手比端口标着多少 Gbps 更直观。别把机房所在城市、线路和账号资格当成一回事。
 
 这两笔报价都只算主机。库存、续费、税费和加购项看最终结算页。下面的购买截图分别引自[瓦工中国](https://bwhchina.net/blog/tutorials/how-to-buy-bandwagonhost/)和 [DMIT 中文指南](https://dmitvps.github.io/buying-guide/)。两家结账页都有访问验证，所以这里用公开的历史实图标出按钮位置，图中的套餐与金额不代表本次报价。
-
-[走搬瓦工流程](#buy-bwh) · [走 DMIT 流程](#buy-dmit) · [已有机器，直接登录](#vps-login)
 
 <a id="buy-bwh"></a>
 
@@ -91,7 +105,7 @@
 
 **5．取回服务器信息。** 从[客户中心](https://bandwagonhost.com/clientarea.php?action=products)进 **Services → My Services → KiwiVM Control Panel**。在 **Main Controls** 记下 IP 和 **SSH Port**，端口以面板显示为准。新空机需要选择系统时，选可用的 Ubuntu LTS。已有数据的机器别点重装。可对照[官方控制面板图解的第 3、4、16 步](https://bandwagonhost.com/kb.php?action=displayarticle&id=30)和[续费设置](https://bandwagonhost.com/kb.php?action=displayarticle&id=21)。
 
-到这里，搬瓦工就选好了。直接跳到[登录服务器](#vps-login)，不用再买第二台。
+买了搬瓦工的朋友，直接去[核对是否开通](#vps-pay)，下面的 DMIT 跳过就好。
 
 <a id="buy-dmit"></a>
 
@@ -127,6 +141,21 @@
 
 *图 1.10　[DMIT 官方取密钥说明](https://docs.dmit.io/zh/guide/instance/get-ssh-keys) · 先确认本地能打开下载包。私钥只留在自己控制的设备上，不要贴到聊天、仓库或表单里。*
 
+<a id="vps-pay"></a>
+
+#### 付完主机费，怎么知道真的开通了？
+
+我会回到主机商的客户中心对两处。先从 **Billing** 打开这笔订单的账单，再回到服务列表找对应的实例。
+
+| 页面显示 | 下一步 |
+| --- | --- |
+| Unpaid，银行也没有扣款 | 打开这张账单，核对金额、币种和周期，再从账单里的支付入口继续。不要重新下一单 |
+| 显示未付，但银行已经扣款 | 留下订单号和付款时间，先找主机商核对入账情况。不要再付一次 |
+| Paid，实例仍是 Pending | 已付款，等实例开通或按服务商通知补齐资料。超过服务商给出的时间就用原订单提工单 |
+| 实例为 Active | 在[搬瓦工服务列表](https://bandwagonhost.com/clientarea.php?action=products)或 [DMIT 实例列表](https://www.dmit.io/clientarea.php?action=services)点进这台机器，核对 IP、登录用户、SSH 端口和密钥 |
+
+DMIT 如果续费后仍显示暂停，还要核对[本周期流量是否用完](https://docs.dmit.io/zh/guide/faq/billing)。续费不会重置已经超出的流量。记下下一次续费日期。[搬瓦工的续费设置](https://bandwagonhost.com/kb.php?action=displayarticle&id=21)和 [DMIT 的账单说明](https://docs.dmit.io/zh/guide/faq/billing)分别在这里。停用前先导出项目，关机和取消续费是两件事。
+
 <a id="vps-login"></a>
 
 #### 两家都从这里继续，第一次登录服务器
@@ -148,14 +177,16 @@
 hostname
 dpkg --print-architecture
 sudo apt update
-sudo apt install curl git xvfb
+sudo apt install curl git xvfb python3
 ```
 
-**检查结果**　记下第一行的主机名和第二行的架构。第三步用 `amd64` 或 `arm64` 选安装包，第五步用主机名确认打开的是同一台机器。
+**检查结果**　记下第一行的主机名和第二行的架构。第三步用 `amd64` 或 `arm64` 选安装包，第四步用主机名确认打开的是同一台机器。
 
-### 第二步　让 Mac 和 VPS 在私网里找到彼此
+### 第二步　连好 Mac 和 VPS，再判断要不要中转
 
-在第一步，我们用的是主机商提供的公网地址。接下来，我要让自己的电脑能访问 Orca，同时把它的服务端口留在私网里。这里用 Tailscale 建设备之间的 VPN，按默认方式连接就够了。它不会自动接管整台电脑的上网流量，本文也用不到[出口节点](https://tailscale.com/docs/features/exit-nodes)。
+**如果连第一次 SSH 登录都失败了，先别急着买中转机。** 打开主机商的网页控制台，先查实例状态、登录用户和 SSH 端口。从控制台进入自己的 Ubuntu，运行 `systemctl status ssh --no-pager` 查看 SSH 服务。端口以主机商和系统实际设置为准。服务正常仍超时，向主机商或本地网络管理员核对路由和允许的访问方式。仅凭超时或普通 ping 没回包，无法断定 IP 被封。
+
+第一次 SSH 登录用的是主机商提供的公网地址。接下来，我要让自己的电脑能访问 Orca，同时把它的服务端口留在私网里。这里用 Tailscale 建设备之间的 VPN，按默认方式连接就够了。它不会自动接管整台电脑的上网流量，本文也用不到[出口节点](https://tailscale.com/docs/features/exit-nodes)。
 
 先在 **Mac** 按[安装指引](https://tailscale.com/docs/install/mac)安装 Tailscale，登录你要用的账户。
 
@@ -178,23 +209,100 @@ tailscale status
 tailscale ip -4
 ```
 
-**检查结果**　最后一行会给出 VPS 的 Tailscale IPv4 地址，第四步要用。打开 Mac 菜单栏的 Tailscale，找第一步记下的主机名，确认它在线。装过命令行工具的读者还可以在 Mac 本地运行 `tailscale ping 服务器私网地址`。收到 `pong` 就说明两端可达。找不到机器时，先查[两端的私网和访问规则](https://tailscale.com/docs/reference/tailscale-cli#ping)。
+记下最后一行输出的 **VPS 私网 IPv4**。下文用 `100.101.102.103` 举例，要换成你自己的值。别复制截图里的地址，也别填 Mac 的地址。
 
-### 第三步　装好两端的 Orca，别选错服务器安装包
+<a id="relay-check"></a>
 
-先看第一步记下的架构。我要装两份 Orca，一份负责显示工作台，另一份负责在 VPS 上打开项目。
+#### 国内网络连不上 VPS，什么时候才需要中转？
 
-**Mac 上**打开 [Orca 下载页](https://orca.dev/docs/install#download)，根据这台 Mac 的芯片选择客户端。
+我也遇到过这样的情况。主机商面板显示一切正常，回到本地却怎么都连不上。这时我先分清两段路。**Mac 到 VPS** 负责工作台和文件传输，**VPS 到模型服务** 负责发出请求。连不上工作台，才需要检查第一段连接。工作台能用、只有模型拒绝请求时，给第一段加中转并不能解决问题。
 
-**VPS 上**我用 [Linux 完整版](https://orca.dev/docs/install#linux)的 `.deb` 安装包。第六步要用浏览器预览网页，[仅含服务器的压缩包](https://orca.dev/docs/remote-servers#install-only-the-server-on-linux)没有浏览器面板。
+**Mac 本机终端**　另开一个新窗口，保留前面已登录的 SSH 窗口。把例子里的地址换成刚才记下的 VPS 私网地址，执行下面两行。
 
-![在 Orca 官方安装页找到 Mac 和 Linux 两组下载入口](docs/assets/orca-install.png)
+```bash
+tailscale ping 100.101.102.103
+tailscale status
+```
 
-*图 1.12　[官方完整包](https://orca.dev/docs/install#download) · 选 Linux 包时只看第一步记下的服务器架构。即使用的是 Apple 芯片 Mac，VPS 也可能要选 amd64。*
+如果提示 `command not found`，独立版在 **Settings → CLI integration → Show me how → Install Now** 添加命令行工具。App Store 版可把命令开头的 `tailscale` 换成 `/Applications/Tailscale.app/Contents/MacOS/Tailscale`。参见 [Mac 命令行说明](https://tailscale.com/docs/reference/tailscale-cli?tab=macos)。
 
-打开 [GitHub Releases](https://github.com/stablyai/orca/releases/latest)，展开 **Assets**，找到文件名末尾带 `_amd64.deb` 或 `_arm64.deb` 的对应版本。复制下载链接，先暂存在文本编辑器里。
+![Tailscale 官方示例先经 DERP，下一条显示直连地址和端口](docs/assets/ts-direct.png)
 
-回到 **VPS 的 Bash 终端**，执行下面整段命令。等它提示输入地址，再粘贴刚才保存的链接，按回车。
+*图 1.12　[Tailscale 官方连接示例](https://tailscale.com/docs/reference/troubleshooting/network-configuration/derp-routing) · 第一行经 DERP，第二行已经直连。看完后面的结果再判断。*
+
+**看 `status` 里 VPS 对应的那一行。**
+
+| 你看到的结果 | 我会怎么处理 |
+| --- | --- |
+| `direct` | 两端已经直连。除非还有明显性能问题，否则不用加设备 |
+| `relay` 和机房代码 | 官方 DERP 已在自动中转。先试一次传文件和远端预览，能用就不必再租一台机器 |
+| `peer-relay` | 正在使用同一私网里获授权的另一台设备做中继 |
+| 找不到 VPS 或一直没回应 | 到[设备列表](https://login.tailscale.com/admin/machines)核对两端所在私网、在线状态、设备授权和访问策略。再按[官方排查顺序](https://tailscale.com/docs/reference/troubleshooting/connectivity/connect-device-failure)检查两端 |
+
+**什么情况下我才会考虑专门的中转？** 两端已经获准互通，长期无法直连，而且现有 DERP 明显影响传文件或预览时。我会在两端分别运行 `tailscale netcheck`，把出现问题的时间、两端连接类型和延迟交给网络管理员，先查[性能问题](https://tailscale.com/docs/reference/troubleshooting/poor-performance-tailnet)。如果手头有双方都能稳定直连的受管设备，再由管理员评估 [Peer Relay](https://tailscale.com/docs/features/peer-relay)。配置完成后，重新传同一份文件，比较耗时，再看状态是否出现 `peer-relay`。
+
+![Tailscale 文档中从 DERP 切换到 peer-relay 的三次响应](docs/assets/ts-peer-relay.png)
+
+*图 1.13　[官方 Peer Relay 示例](https://tailscale.com/docs/reference/connection-types#peer-relayed-connection-example) · 这台中继只转发设备之间的流量。它不会改变 Claude 的账号权限。*
+
+如果主机商确认自己的网络故障或误拦，保留工单，等服务商修复后再测。如果所在网络明确限制了访问，请管理员确认可用的远程接入方式。Tailscale 两端都还没接入时，也不能指望这套中继先替你连上机器。
+
+<a id="ssh-name"></a>
+
+#### 给服务器起一个名字，后面传文件就不用反复输端口
+
+如果你从这里开始，先确认 Mac 和 VPS 都已经加入同一个 Tailscale 私网，记下 VPS 的私网 IPv4。
+
+收到 `pong` 只说明两台设备能互相回应。接下来还得确认 SSH 能进。这里沿用第一步的普通 SSH 服务，通过 Tailscale 私网连接，不需要额外启用 Tailscale SSH。
+
+在 **Mac 本机终端** 运行 `mkdir -p ~/.ssh`，然后用 `nano ~/.ssh/config` 打开配置文件。没有这个文件就新建，有就保留原内容。在通用 `Host *` 规则之前放下面这一段，先确认 `studio-vps` 没有被占用。把地址、用户名、端口和私钥路径换成第一步和第二步的实际值。使用默认密钥或密码时，省略最后一行。
+
+```sshconfig
+Host studio-vps
+    HostName 100.101.102.103
+    User dev
+    Port 22
+    IdentityFile ~/.ssh/dmit.pem
+```
+
+**Mac 本机终端**　在 nano 里按 `Control+O`、回车保存，再按 `Control+X` 退出。按 [OpenSSH 配置说明](https://man.openbsd.org/ssh_config)检查后，执行下面这条。初次走新地址连接，先通过可信渠道核对主机指纹。它会在远端打印三项信息，结束后自动回到 Mac。
+
+```bash
+ssh studio-vps 'hostname && whoami && pwd'
+```
+
+**检查结果**　主机名和第一步一致，用户名是普通用户，最后一行是远端家目录，例如 `/home/dev`。如果出现 `Permission denied`，先检查 User、私钥和对应公钥。若 `pong` 正常但 SSH 超时，确认 SSH 是否接受私网连接、实际端口是否被允许，别先重装 Orca。
+
+### 第三步　下载 Orca，Mac 和 VPS 分别装哪一个包？
+
+<a id="orca-download"></a>
+
+#### 先打开 GitHub 发布页
+
+**[Orca 最新版下载 · GitHub Releases](https://github.com/stablyai/orca/releases/latest)**　·　[源码仓库 stablyai/orca](https://github.com/stablyai/orca)　·　[官方安装文档](https://orca.dev/docs/install)
+
+从发布页往下找 **Assets**，如有折叠就展开全部。看到一排文件很容易选错。我先在 Mac 左上角苹果菜单打开「关于本机」，再看第一步 VPS 的 `dpkg --print-architecture` 输出。两台机器的芯片可以不同。
+
+| 在哪里安装 | 看到什么 | 选哪个文件 |
+| --- | --- | --- |
+| Mac | 芯片为 Apple M 系列 | [orca-macos-arm64.dmg](https://github.com/stablyai/orca/releases/latest/download/orca-macos-arm64.dmg) |
+| Mac | 处理器为 Intel | [orca-macos-x64.dmg](https://github.com/stablyai/orca/releases/latest/download/orca-macos-x64.dmg) |
+| Ubuntu VPS | `amd64` | 文件名末尾为 `_amd64.deb` |
+| Ubuntu VPS | `arm64` | 文件名末尾为 `_arm64.deb` |
+
+![Orca 发布页 Assets 中的两个 deb 包和两个 Mac dmg 包](docs/assets/orca-release.png)
+
+*图 1.14　[GitHub v1.4.322 发布页](https://github.com/stablyai/orca/releases/tag/v1.4.322)的 Assets 列表局部。版本号会变，认文件后缀。Mac 选 .dmg，跳过 .blockmap 和 Source code。*
+
+**Mac 上怎么装？** 下载对应的 `.dmg`，双击打开，把 Orca 拖进「应用程序」，再从「应用程序」启动它。首次打开按 macOS 提示确认来源。先不用把本机项目添加进去，第四步我们会选服务器。
+
+**服务器上怎么装？** 回到刚才的 [Assets](https://github.com/stablyai/orca/releases/latest)，右键对应的 `.deb` 包名，选「复制链接地址」。我们要用 [Linux 完整版](https://orca.dev/docs/install#linux)，因为第六步会用到浏览器面板。[仅含服务器的压缩包](https://orca.dev/docs/remote-servers#install-only-the-server-on-linux)不带这个面板。
+
+![Orca 官方安装说明中的 macOS 与 Linux 分组](docs/assets/orca-install.png)
+
+*图 1.15　[Orca 官方下载说明](https://orca.dev/docs/install#download) · 也可以从这里进入同一份发布列表。*
+
+**VPS 的 SSH 窗口**　先运行 `hostname` 确认已经登录服务器。如果之前关了 SSH，用 Mac 的终端执行 `ssh studio-vps` 登录。接下来在服务器的 Bash 里执行整段，出现提示后粘贴刚复制的下载地址。
 
 ```bash
 (
@@ -211,79 +319,219 @@ tailscale ip -4
 
 **检查结果**　最后一行应显示 `orca-ide` 的安装路径，例如 `/usr/bin/orca-ide`。后面的命令请保留 `-ide`，在 Linux 上单独输入 `orca` 可能打开[同名的屏幕阅读器](https://orca.dev/docs/install#the-cli-command-is-orca-ide)。
 
-### 第四步　在 VPS 启动 Orca，拿到配对链接
+### 第四步　配对 Orca，把自己的项目传上去
 
-在原来的 **SSH 窗口**运行 `tailscale ip -4`，确认地址和第二步一致。按[服务启动说明](https://orca.dev/docs/remote-servers#alternative-orca-serve)执行下面这段命令。这里让 Orca 只监听私网地址，云平台无需向公网开放 6768 端口。如果私网中有其他人，先请管理员在 [Tailscale 访问规则](https://tailscale.com/docs/reference/examples/acls)中将这台机器上的服务限制给需要的设备。
+<a id="orca-pair"></a>
+
+#### 启动服务，在 Mac 上配对
+
+**VPS 的 SSH 窗口**　先运行 `tailscale ip -4`，确认地址和第二步一致。按[服务启动说明](https://orca.dev/docs/remote-servers#alternative-orca-serve)执行下面这段。服务只监听 VPS 的私网地址，不用把 6768 端口向公网开放。多人私网还要用[访问规则](https://tailscale.com/docs/reference/examples/acls)限制允许连接的设备。
 
 ```bash
 TS_IP="$(tailscale ip -4)" && test -n "$TS_IP" &&
   orca-ide serve --port 6768 --bind "$TS_IP" --pairing-address "$TS_IP" --refuse-public
 ```
 
-**检查结果**　看到配对链接后，先别关这个窗口。 此时 Orca 还在前台运行。下一步把链接粘贴到自己的 Mac 客户端里。它带有访问权限，别发到群里，也别把完整链接截进图里。
+**这个 SSH 窗口保持开着。** Orca 正在前台运行，终端会打印配对链接。只在自己的 Mac 客户端使用这条链接，它带有访问权限。不要把它发到聊天里，也别截进图中。
 
-![Orca 官方文档解释 Linux 命令名与监听地址，复制命令请用正文中的私网写法](docs/assets/orca-linux-serve.png)
+![Orca 官方 Linux 服务说明里的监听和配对参数](docs/assets/orca-linux-serve.png)
 
-*图 1.13　[Linux 监听设置](https://orca.dev/docs/remote-servers#alternative-orca-serve) · 图里是通用示例。复制正文中的命令，保留 --bind、--pairing-address 和 --refuse-public。*
+*图 1.16　[Linux 监听设置](https://orca.dev/docs/remote-servers#alternative-orca-serve) · `--bind` 管实际监听地址，`--pairing-address` 管链接里的地址。请用正文里同时设置两项的命令。*
 
-如果上面显示地址已被占用，先确认同一用户是否已经启动服务。这里容易混淆两个选项。`--bind` 决定服务在哪个地址接收连接，`--pairing-address` 决定客户端拿到哪个地址。只改第二个不会限制监听范围。连不上时可以对照[网络和访问说明](https://orca.dev/docs/remote-servers#access-and-security)。
+**Mac 的 Orca 桌面版**　打开 **Settings → Remote Orca Servers → Add server**。在 **Access link** 粘贴上一步的链接，Name 填 `studio-vps`，点 **Add server**。如果是 Disconnected，点 **Connect**，等到显示 **Connected**。
 
-### 第五步　在 Mac 配对，打开远端项目并启动 Claude Code
+![Orca 官方示例中的添加远程服务器窗口](docs/assets/remote-server-add-client.png)
 
-打开 **Mac 上的 Orca**，依次点 **Settings → Remote Orca Servers → Add server**。在 **Access link** 粘贴第四步的链接，Name 可以填 `dev-vps`。点 Add server，若显示 Disconnected，再点 Connect，等状态变为 **Connected**。
+*图 1.17　[官方配对图](https://orca.dev/docs/remote-servers#2-add-the-server-on-your-laptop) · 旧版的 Pairing code 对应新版 Access link。这里的 Name 是显示名，第二步写的 Host 是 SSH 别名，取同名只是为了好记。*
 
-![Orca 官方客户端配对示例，右上角填入链接后点 Add Server](docs/assets/remote-server-add-client.png)
+如果 SSH 能用、Orca 却连不上，先看前台窗口是不是已经退出，再查配对链接的私网地址、端口和设备权限。[官方排障说明](https://orca.dev/docs/remote-servers#access-and-security)列出了需要核对的设置。单独开通 Claude 订阅不会让 Orca 变成 Connected。
 
-*图 1.14　[官方配对图](https://orca.dev/docs/remote-servers#2-add-the-server-on-your-laptop) · 旧版图里的 Pairing code 对应新版 Access link。Connected 只说明机器连上了，还要确认项目开在哪台机器上。*
+<a id="file-upload"></a>
 
-**下一步把项目放到 VPS 上。** 如果项目已经在服务器上，直接打开它。否则保留第四步的窗口，在 Mac 另开一个终端，像第一步那样登录同一台 VPS。在服务器上按 [GitHub 的克隆说明](https://docs.github.com/zh/repositories/creating-and-managing-repositories/cloning-a-repository)用 `git clone 你的仓库地址` 取回获准放在这台机器上的代码。本机还没有提交的改动不会随仓库一起过来。
+#### Mac 上的文件，怎么传到 VPS？
 
-回到 Orca，在添加项目的菜单中选择刚才的 `dev-vps`，再打开服务器上的项目目录。按[远端工作区说明](https://orca.dev/docs/remote-servers#use-the-remote-server)在项目里新建终端，运行下面两行。
+**Connected 只代表工作台连上了。Mac 上的文件还在 Mac 上。** 以下命令都沿用[第二步配置的 SSH 别名](#ssh-name) `studio-vps`。我这次只需要修改网站首页，所以先在 Finder 的「文稿」中新建 `site-review`，把自己的 `index.html` 和它引用的样式、图片目录复制进去，保留原来的相对路径。检查一遍，里面只放这次允许上传的文件。不要把 `.env`、私钥、用户数据或指向其他目录的符号链接一起传上去。
+
+**Mac 本机终端**　按 `⌘N` 另开一个终端窗口，确认没有登录 VPS。下面这段会检查首页是否存在，在 VPS 家目录下准备 `work`，再用 [scp](https://man.openbsd.org/scp) 上传整个文件夹。远端已有同名目录时停下，避免盖掉上一次的修改。
+
+```bash
+test -f "$HOME/Documents/site-review/index.html" &&
+  ssh studio-vps 'mkdir -p work && test ! -e work/site-review' &&
+  scp -r "$HOME/Documents/site-review" studio-vps:work/ &&
+  ssh studio-vps 'cd work/site-review && pwd && ls -l index.html'
+```
+
+最后两行应能看到 `/home/dev/work/site-review` 和 `index.html`。如果没有输出，先核对本地文件夹的位置，再用 `ssh studio-vps 'ls -ld work/site-review'` 确认远端是否已经有副本。若有，先打开检查。需要另存一版，就换一个目录名，并同步替换后面的路径。
+
+**只补一张图片怎么办？** 如果远端已有 `assets` 目录，想把下载目录里的新图传进去，在 Mac 本机执行 `scp "$HOME/Downloads/cover.png" studio-vps:work/site-review/assets/`。同名文件会被替换，先核对文件名。`scp` 先写来源，再写目标，有 `studio-vps:` 的一端就是服务器。
+
+**项目本来就在 GitHub 上怎么办？** 上面的文件夹上传和 Git 克隆选一种。代码已经推送到仓库时，在另一个已登录的 SSH 窗口按 [GitHub 的克隆指引](https://docs.github.com/zh/repositories/creating-and-managing-repositories/cloning-a-repository)把获准使用的仓库克隆到 `~/work/site-review`。Mac 上未提交的改动不会随之过去。已有远端项目就直接用它的目录，不要往同一位置再传一遍。
+
+<a id="orca-files"></a>
+
+#### 在 Orca 里找到刚才上传的首页
+
+1. 在左侧 **Projects** 的添加项目菜单里先选主机 **studio-vps**，再浏览服务器上的目录。打开上一段打印出来的完整路径，例如 `/home/dev/work/site-review`。普通文件夹出现 **Open as Folder** 时选它。Git 项目可以用 **Add Repo** 打开已有仓库。
+2. 点开这个项目，在右侧 **Files** 找到 `index.html`，单击就能看内容。对照一下首页的旧标题。如果看到了 Mac 的 `/Users/…` 路径，先回去重选主机。
+3. 在这个工作区选中终端区域，按 [⌘T 新建终端](https://orca.dev/docs/terminal#shortcuts)。选择普通终端，下一步再在这里启动 Claude。
+
+![Orca 桌面版左侧项目区、中间终端和编辑器、右侧文件树](docs/assets/orca-editor.png)
+
+*图 1.18　[Orca 官方工作台实图](https://orca.dev/docs/first-session#1-add-a-repository) · 图里打开的是 AGENTS.md。用同样的方法在右侧点自己的 index.html。*
+
+**Orca 远端终端**　运行下面三行，确认哪台机器、哪个目录、哪份文件。
 
 ```bash
 hostname
 pwd
+ls -l index.html
 ```
 
-第一行应当是第一步记下的主机名，第二行应当是服务器上的项目路径。若看到 Mac 的名字，回到项目列表重新选择远端主机。
+**检查结果**　主机名和第一步一致，目录与上传时打印的一样，文件也在。Git 仓库旁的加号可能[新建另一份工作目录](https://orca.dev/docs/first-session#2-create-a-worktree)。如果 `pwd` 不同，先选回原目录，否则你修改和下载的可能是两份代码。
 
-**在远端装 Claude Code。** 先执行 `claude --version`。已经有版本号就跳过安装。全新的 Ubuntu 上，我会从[官方快速入门](https://code.claude.com/docs/en/quickstart)下载 Linux 安装脚本，先看一遍，按 `q` 退出。
+**能直接拖吗？** [Orca 文件说明](https://orca.dev/docs/editing/file-explorer#external-drag-drop)区分两种动作。把文件拖进右侧 Files 树是复制，拖进 Agent 终端通常是把路径放进输入框。官方明确写了 SSH 工作区支持拖放上传。本文用的是配对的 Remote Orca Server，所以主线用 `scp`，传完再从 Files 核对。
+
+### 第五步　付哪笔钱，Claude Code 才能在 Orca 里用？
+
+<a id="claude-pay"></a>
+
+#### 已有订阅、第一次订阅、API 按量付费，选一条走
+
+Orca 右侧已经能看到首页文件了。现在如果我输入 `claude`，该从哪个账号扣费？我会在第一次发请求前先确认这件事。以下涉及 Claude 的步骤限[本人和组织符合官方服务范围](https://www.anthropic.com/legal/supported-regions)时使用。
+
+**已经有 Pro、Max、Ultra 或公司席位。** 先在 [Claude → Settings → Billing](https://claude.ai/settings/billing) 核对登录邮箱、套餐和工作区。有权使用 Claude Code 就直接去[安装和登录](#claude-login)。公司管理的工作区由管理员确认权限。通过手机内购的订阅，从原来的 [Apple](https://support.apple.com/zh-cn/118428) 或 [Google Play](https://play.google.com/store/account/subscriptions) 账号核对订单，不要在网页再买一遍。
+
+**第一次在网页订阅。** 我会在自己的浏览器完成付款，之后只在 Orca 的远端终端做 Claude Code 授权。不要把支付资料发给 Agent。
+
+1. 用准备登录 Claude Code 的同一账号打开 [Upgrade plan](https://claude.ai/upgrade)。以 [Pro](https://support.claude.com/en/articles/8325609-how-do-i-sign-up-for-the-pro-plan) 为例，点 **Get Pro plan**，选月付或年付。示例标价是月付 20 美元，年付一次收 200 美元。需要 [Max](https://support.claude.com/en/articles/11049752-how-do-i-sign-up-for-the-max-plan) 时，在 Billing 找 **Upgrade to Max**。实际价格和税费看结账页。
+2. 按银行留档填写本人有权使用的信用卡或借记卡。核对发卡地和账单地一致，并且都受支持。确认本次扣款和下一次续费日期再点 **Subscribe**，按需完成银行的 3DS 验证。
+3. 回到 [Billing](https://claude.ai/settings/billing) 确认套餐已生效。打开 **Invoices → View**，核对账号、周期、实付金额和下次续费时间。银行弹出扣款通知后，别漏掉这一步。
+
+![Claude 官方已遮挡的付款方式表单，展示姓名、国家或地区与账单地址的输入位置](docs/assets/pay-method.png)
+
+*图 1.19　[官方账单资料示例](https://support.claude.com/en/articles/8325618-paid-plan-billing-faqs#h_22c34a8a53) · 图中是修改已保存的付款方式，所以按钮叫 Update。首次订阅看 Subscribe。国家或地区按本人真实资料填写。*
+
+![官方升级账单中旧套餐抵扣、税费、余额抵扣与实付金额](docs/assets/pay-invoice.png)
+
+*图 1.20　[官方发票示例](https://support.claude.com/en/articles/16607638-understanding-your-pro-max-or-ultra-plan-invoices#h_681c6c3327) · 这是一笔中途升级。100 美元减去 14.74 美元未使用的旧套餐，加税 6.82 美元，再抵扣 82.24 美元余额，最后应付 9.84 美元。读最后一行 Amount due。*
+
+遇到 `Card declined`，对照[官方拒付说明](https://support.claude.com/en/articles/9402418-why-was-my-card-declined)检查账单资料、发卡行验证和余额。如果已扣款但仍显示 Free，先核对收据邮箱和登录账户，再查是预授权还是已经入账。已入账仍无权益，就凭订单号联系[官方支持](https://support.claude.com/en/articles/9015913-how-to-get-support)。需要取消续费或退款时看[账单附录](#billing)。
+
+**明确要走 Console 按量付费。** 这是另一种结算选择。打开 [Claude Console → Billing](https://platform.claude.com/spending/billing)，核对组织。预付费组织由 Admin 或 Billing 角色点击 **Buy credits**，输入金额，确认后在同页核对可用余额。先看清是否启用了自动充值。签约按月开票的团队按组织约定执行。
+
+![Claude Console 官方文档的 Buy credits 操作顺序](docs/assets/pay-credits.png)
+
+*图 1.21　[官方充值说明](https://support.claude.com/en/articles/8977456-how-do-i-pay-for-my-claude-api-usage#h_577017c8b8) · 这是操作说明截图。自行购买的预付费额度和某些套餐赠送的[每月 API 额度](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans)用途不同，后者不抵扣交互式 Claude Code 会话。*
+
+<a id="claude-login"></a>
+
+#### 在刚才的 Orca 远端终端装好 Claude Code
+
+先输入 `claude --version`。有版本号就跳过安装。新机器按[官方快速入门](https://code.claude.com/docs/en/quickstart)下载 Linux 脚本。我把安装脚本放在临时目录，免得最后跟网页一起打包带回去。
+
+**Orca 远端终端**　查看脚本时按 `q` 退出。确定要安装后，在同一个终端执行下一段。
 
 ```bash
-curl -fsSL https://claude.ai/install.sh -o claude-install.sh && less claude-install.sh
+installer="$(mktemp)" &&
+  curl -fsSL https://claude.ai/install.sh -o "$installer" &&
+  less "$installer"
 ```
-
-确认脚本来源和内容后，在同一个远端终端运行下面的命令。如果安装器提示命令不在 PATH，按[安装排错说明](https://code.claude.com/docs/en/troubleshoot-install)处理，重新打开远端终端再查版本。
 
 ```bash
-bash claude-install.sh && "$HOME/.local/bin/claude" --version
+bash "$installer" && "$HOME/.local/bin/claude" --version
 ```
 
-**用自己的账号授权。** 在远端项目目录里输入 `claude`，按[首次登录指引](https://code.claude.com/docs/en/quickstart#step-2-start-your-first-session)选择本人有权使用的订阅、Console 或组织入口。按终端提示在浏览器完成授权。登录链接和验证码只用于这次授权，不要分享给其他人。
+新开一个远端终端，再运行 `claude --version`。找不到命令时，按[官方安装排错](https://code.claude.com/docs/en/troubleshoot-install)检查 PATH。接下来回到刚才上传的首页目录。
 
-进入对话后输入 `/status`，看当前账户、组织和调用来源。订阅费用和 API 用量可能分开计算。如果你原本要用个人订阅，却发现当前走的是另一个网关，先看[认证与计费排查](#gateway)。确认无误后，我会发出第一条请求。
+**Orca 远端终端**　这段只显示可能影响计费的变量名，不会显示密钥内容。
 
-> 请只读这个项目的 README，告诉我本地预览或测试该用哪条命令，标出它所在的小节。找不到就直接告诉我，不要运行命令或修改文件。
+```bash
+cd "$HOME/work/site-review" && pwd
+env | cut -d= -f1 | grep -E '^ANTHROPIC_(API_KEY|AUTH_TOKEN|BASE_URL)$'
+```
 
-**检查结果**　对照 README 看它引用的小节和命令。如果工作台显示 Connected，模型却没有回应，先查 [Claude 服务状态](https://status.claude.com/)和授权提示。遇到额度提示，到[用量页](https://claude.ai/settings/usage)查重置时间。
+第二行没有输出，说明当前终端没导出这三项，仍要在登录后核对实际授权。如果出现 `ANTHROPIC_API_KEY`，它可能使请求[走 API 账单](https://support.claude.com/en/articles/12304248-manage-api-key-environment-variables-in-claude-code)。其他两项可能来自团队网关。先确认配置是谁设置的，不要擅自改团队环境。
 
-### 第六步　让服务器预览网页，确认看到的是这份代码
+1. 确认 `pwd` 是刚才的目录，输入 `claude`。只信任你了解的项目。按[首次登录提示](https://code.claude.com/docs/en/quickstart#step-2-start-your-first-session)在自己的浏览器授权。远端没有弹出浏览器时，在自己的浏览器打开终端提供的登录地址，按提示回到原终端完成授权。
+2. 用订阅时选择 Claude 账号，登录刚才付款的同一账号。走预付费时选择相应的 Console 组织。曾经走 Console、现在想换回订阅，可以在 Claude Code 里输入 [`/login`](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan)。不要把登录链接、验证码或密钥发给别人。
+3. 在 **Claude Code 对话框** 输入 `/status`，检查认证来源和组织。想用订阅却看见 API Key 或陌生网关，就先停在这里，核对[认证及网关设置](#gateway)。
 
-如果你只在终端里工作，可以直接看第七步。做前端时，我会在 **Mac 的 Orca** 打开 **Settings → Browser → Remote server workspaces**，把页面渲染方式选为 **Server (streamed)**。
+**检查结果**　付款页面的账号和终端实际使用的身份一致。接下来这条对话会消耗相应额度。
 
-![Orca 官方文档中 Remote workspaces 的浏览器渲染选项](docs/assets/orca-rendering.png)
+### 第六步　在 Orca 里让 Claude 只改一句，立即预览
 
-*图 1.15　[浏览器设置](https://orca.dev/docs/browser/overview#remote-workspaces) · 更改只对新页面生效。原来已经打开的标签页会继续沿用之前的设置。*
+这时我会在 Orca 里留两个终端。第一个终端里已经运行着 Claude Code，用它提要求。第二个用来预览和检查文件。两边打开的是同一个服务器目录。
 
-在同一远端工作区另开一个终端，运行你核对过的项目预览命令。然后在 Orca 里**新开浏览器标签**，粘贴终端给出的预览地址。对照页面标题、刚完成的功能和终端里的访问记录，确认打开的是当前项目。
+**先让 Claude 找对地方。** 在第一个终端的 Claude Code 对话框里发下面这句话。
 
-**检查结果**　网页能打开，远端项目的日志里也能看到刚才这次访问。对已配对的远程服务器，两种模式都会经过远端网络。`This device` 由 Mac 绘制网页，`Server (streamed)` 则由 VPS 绘制并把画面传回来。要确认选中的模式，回到[浏览器设置](https://orca.dev/docs/browser/overview#remote-workspaces)核对选项，并确认这个标签页是在切换之后才打开的。
+> 只读当前目录下的 index.html。找出首页首屏的主标题，告诉我原文和对应的 HTML 标签。先不要改文件，不要运行命令。如果有多个候选，列出来等我选。
 
-如果遇到空白页，先回到远端终端，确认预览进程还在，地址和端口跟日志一致。再查是否装了第三步说的 Linux 完整包。不要为了预览把开发端口开放到公网。
+回到右侧 **Files → index.html**，核对它给出的原文。如果对不上，先核对 `pwd` 和实际打开的文件。若对得上，再发下一条，按自己的产品替换目标标题。
 
-### 第七步　设成后台服务，再给项目留一条退路
+> 只把刚才确认的那一个主标题改成「我做的产品和开发笔记」。保留原来的标签、样式和链接。不要改浏览器标签页的 title、其他文案和任何别的文件。改完给我看原句和新句。
 
-第四步的 SSH 窗口现在可以派上用场了。先等手头的任务结束，保存文件。回到**第四步的原窗口**，按 Ctrl+C 停止前台 Orca。这时 Mac 上短暂显示断开是正常的。接下来仍用同一个 VPS 普通用户操作。
+看到编辑请求时，先看文件名和改动范围再确认。右侧的[编辑器](https://orca.dev/docs/editing/monaco)里能直接查看文件。用 Git 的读者也可以在 **Source Control** 里点开改动看差异。
+
+**Orca 远端终端**　在工作区里按 `⌘T` 打开第二个普通终端，别把下面的命令发进 Claude 对话。这里假设首页是普通 HTML，目录里只有准备预览的网页文件。
+
+```bash
+cd "$HOME/work/site-review" &&
+  python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+保留这个窗口。命令在服务器本机启动[临时预览](https://docs.python.org/3/library/http.server.html#command-line-interface)，不要对公网开放。要是自己的项目用 React 或 Vue，就按项目 README 的启动命令运行，使用它实际打印的端口。
+
+**Mac 的 Orca 桌面版**　打开 **Settings → Browser → Remote server workspaces**，选择 **Server (streamed)**。回到这个项目，按 `⌘⌥B` 打开右侧浏览器，在新标签页里输入 `http://127.0.0.1:8000/`。
+
+![Orca 远端工作区的网页渲染方式选项](docs/assets/orca-rendering.png)
+
+*图 1.22　[Orca 浏览器设置](https://orca.dev/docs/browser/overview#remote-workspaces) · 切换只对新标签页生效。本文使用配对服务器，这两种模式下网页请求都经过远端，选项决定由哪台机器绘制页面。*
+
+为什么同一个地址放到 Mac 自带的 Safari 里可能打不开？`127.0.0.1` 指向发起访问的那台机器。在配对的 Orca 工作区里能访问 VPS 自己的预览服务，直接粘到本机 Safari 通常找的是 Mac 自己。
+
+**检查结果**　主标题变成「我做的产品和开发笔记」，网页标签名、按钮和链接仍是原样。刷新时，第二个终端出现首页的访问记录。如果页面没变，先核对浏览器所属的工作区和端口。确认完在第二个终端按 `Ctrl+C` 停止临时预览，保留 Orca 服务。
+
+### 第七步　把改好的首页拿回 Mac，确认只动了这一句
+
+<a id="file-return"></a>
+
+#### 方法一，直接用 Orca 下载
+
+在 **Mac 的 Orca 桌面版** 进入刚才的远端项目，右侧 **Files → 右键 index.html → Download**。保存到「下载」里新建的空文件夹，先别覆盖原稿。如果要拿回整个目录，右键文件夹找 **Download Folder**。只有支持递归传输的连接才会出现这个选项，网页客户端没有这个下载入口。
+
+![Orca 官方文档中的远程文件 Download 和目录 Download Folder](docs/assets/orca-download.png)
+
+*图 1.23　[Orca 下载说明](https://orca.dev/docs/editing/file-explorer#download-ssh--remote) · 找不到按钮时先确认用的是桌面版、打开的是远端文件。如果菜单里仍然没有，就用下一种办法。*
+
+#### 方法二，用同一个 SSH 别名取回并对比
+
+**Mac 本机终端**　回到没有登录服务器的窗口。注意，这回 `studio-vps:` 写在前面，表示从 VPS 下载。每次都在下载目录新建一个文件夹，不改最初的文件。
+
+```bash
+out="$(mktemp -d "$HOME/Downloads/site-review.XXXXXX")" &&
+  scp studio-vps:work/site-review/index.html "$out/index.html" &&
+  printf '新文件保存在 %s\n' "$out/index.html" &&
+  diff -u "$HOME/Documents/site-review/index.html" "$out/index.html"
+```
+
+[`diff -u`](https://man.openbsd.org/diff) 输出里，跳过 `---` 和 `+++` 开头的文件名。下面以原标题「我的主页」为例，减号是旧行，加号是新行。
+
+```diff
+-<h1>我的主页</h1>
++<h1>我做的产品和开发笔记</h1>
+```
+
+如果出现一大片其他改动，先保留 Mac 原稿，在 Orca 里逐项核对。完全没有输出且没有报错，说明两个文件内容相同。差异符合预期，再把新文件放回自己的项目，按平时的方式提交、测试或发布。**浏览器里预览成功并不会自动更新你的网站。**
+
+如果需要拿回完整目录，在同一 Mac 终端执行 `out="$(mktemp -d "$HOME/Downloads/site-copy.XXXXXX")" && scp -r studio-vps:work/site-review "$out/" && open "$out"`。先确认远端目录里仍然只有允许带回的文件。长期维护的 Git 项目，我更愿意在远端检查差异、提交到自己的分支，再在 Mac 拉取同一分支，避免两边同时覆盖。
+
+<a id="daily-use"></a>
+
+#### 下次打开电脑，哪些步骤还要做？
+
+第一次是从 **Mac 原稿 → VPS 副本 → Orca 里修改和预览 → 下载到新目录 → 对比后采用**。日常使用不必每次重新购买、配对或上传。决定好哪边是最新版，后续只在那一份上继续。
+
+如果打算长期使用，可以把前台运行的 Orca 改成后台服务。先确认文件已保存、重要任务已结束，再回到第四步一直留着的 **SSH 窗口**，按 `Ctrl+C` 停止前台 Orca。这里停止的是工作台服务，和第六步停止预览是两件事。保持同一普通用户登录。
 
 先预览后台服务的配置。看 `ExecStart` 那一行，确认 `--bind` 和 `--pairing-address` 后面都是第二步记下的私网 IP，端口是 6768。若当前版本不支持这些参数，先更新 Orca，或继续用第四步的前台模式。
 
@@ -304,28 +552,20 @@ orca-ide serve service status
 
 ![Orca 后台服务的安装与状态检查](docs/assets/orca-service.png)
 
-*图 1.16　[后台服务](https://orca.dev/docs/remote-servers#orca-serve-as-a-service) · 确认状态是运行中。服务日志不会显示配对链接，Linux 上命令名仍用 orca-ide。*
+*图 1.24　[后台服务](https://orca.dev/docs/remote-servers#orca-serve-as-a-service) · 确认状态是运行中。服务日志不会显示配对链接，Linux 上命令名仍用 orca-ide。*
 
 在 Mac 的 Orca 重新连接 `dev-vps`。若要新增自己的客户端，在 VPS 的窗口里用 `orca-ide pair --address "$TS_IP"` 生成新链接。若刚换过窗口，先执行 `TS_IP="$(tailscale ip -4)"`。参见[重新配对](https://orca.dev/docs/remote-servers#pair-without-restarting-the-server)和[服务参数](https://github.com/stablyai/orca/blob/main/src/cli/server/serve-service.ts#L258-L276)。
 
-**最后，我会做一次不依赖 Claude 的交接。** 在 Orca 里打开远端项目，另开一个普通终端，先执行下面两条只读命令。它们只看工作区和最近一次提交。
+**检查结果**　我在 Mac 里保留了原件和改后版本，差异只有确认过的标题。下次只需要确认 Tailscale 在线，打开 Orca 里的 `studio-vps`，选原来的项目，核对 `pwd`，再启动 `claude`。如果要重新看网页，在另一个远端终端启动预览即可。
 
-```bash
-git status --short
-git log -1 --oneline
-```
-
-1. **看代码。** 第一条如果列出了改动，我会逐个看哪些应该提交，哪些是本地配置或敏感文件。把确认过的代码按项目约定提交、推送到获准使用的仓库。重新运行第二条命令，到仓库里核对最新提交号。数据库和上传文件另做备份，并验证备份能恢复。
-2. **留一份接手说明。** 把「已完成什么、测试命令是什么、还有哪一步没过」写进项目文档。只记录必要结论，别把整段私密对话、授权链接或 Key 复制进去。还要保留 Claude 的对话时，按[官方导出指引](https://support.claude.com/en/articles/9450526-export-your-claude-data)另行保存。
-3. **不用模型跑一次。** 关闭 Claude 对话，保留项目终端。照着刚才的文档，亲手运行已经核对过的项目测试或预览命令。能复现结果，才说明下一个接手的人不用翻聊天记录也能继续。
-
-**检查结果**　Orca 的服务状态为运行中，远端仓库有可取回的提交，重要数据有独立备份，单靠项目说明能重现最近一次测试。哪天再看到「用不了」，我会按下面这张表先分清是哪一步出了问题。
+**哪一步卡住，就查哪一段。**
 
 | 你看到的情况 | 我会先去哪里看 |
 | --- | --- |
-| 只有工作台连不上 | [Tailscale 设备清单](https://login.tailscale.com/admin/machines)和 VPS 上的 `orca-ide serve service status` |
+| 只有工作台连不上 | 先看[直连与中转](#relay-check)，再看[第四步前台窗口](#orca-pair)或后台模式的 `orca-ide serve service status` |
+| 传完文件却找不到 | 对照[Files 和远端终端](#orca-files)的 `pwd`，核对主机与目录。如果开了新 worktree，先看原目录 |
 | 工作台正常，只有模型报错 | 先看 `/status`，然后查[网关、权限和用量](#gateway)与[服务状态](https://status.claude.com/) |
-| 已扣费却没有相应权益 | 看[订单归属](#billing)，分清主机、Claude 订阅、API 或第三方平台 |
+| 已扣费却没有相应权益 | 看[主机订单](#vps-pay)和[Claude 账单](#claude-pay)，分清主机、Claude 订阅、API 或第三方平台 |
 | 收到明确的停用通知 | 保存提示和请求编号，按[官方申诉流程](https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals)处理 |
 
 这就是我推荐这套组合的原因。即使账号暂时用不了，今天改过的代码在哪里、哪项测试没通过、下一步要做什么，我都能说清楚。
@@ -966,9 +1206,9 @@ bash -c '
 
 <a id="billing"></a>
 <details>
-<summary>A　购买订阅、核对扣款和退款</summary>
+<summary>A　账单排查、续费和退款</summary>
 
-## A　付款、续费与退款
+## A　账单排查、续费与退款
 
 ### 付款前先核对服务范围
 
@@ -992,12 +1232,9 @@ bash -c '
 
 *图 A.2　[Claude 定价页](https://claude.com/pricing) · 先看上面的计费类别，再看月付或年付。按月折算价格和今天一次扣多少钱可能不同。*
 
-### 符合条件，第一次在网页订阅
+### 已经付过钱，怎么排查
 
-1. 用自己的账户打开 [Billing](https://claude.ai/settings/billing)。核对左下角头像下的邮箱、当前组织和现有套餐。已有公司席位时先确认是否还需要个人订阅。
-2. 按[订阅说明](https://support.claude.com/en/articles/8325609-how-do-i-sign-up-for-the-pro-plan)，在 **Settings → Billing → Upgrade plan** 选择套餐。以 Pro 为例，选 **Get Pro plan**，确认月付或年付、本次总价和下次续费时间。
-3. 使用本人有权使用的信用卡或借记卡。按[官方付款要求](https://support.claude.com/en/articles/9402418-why-was-my-card-declined)核对发卡地和账单所在国家或地区，两者都应受支持且一致。按银行保存的真实账单地址填写，按需完成银行的 3DS 确认。
-4. 提交一次后返回 **Billing → Invoices → View** 查看发票，同时检查套餐是否生效。记录收据邮箱、订单号和续费日期，别在公开截图里留下账单信息。
+第一次购买请先看[订阅与 API 支付步骤](#claude-pay)。不确定当前走哪条账单，按[登录检查](#claude-login)核对。
 
 ![Claude 官方帮助页标注从 Billing 进入 Upgrade plan 的位置](docs/assets/billing.png)
 
@@ -1136,6 +1373,6 @@ bash -c '
 
 ---
 
-[从第一步开始](#step-one) · [订阅与付款](#billing) · [排错与申诉](#help) · [延伸阅读，SagaSu 原文](https://x.com/sujingshen/status/2127646690446569646) · [作者主页](https://alex-build.top/) · [反馈失效链接或界面变化](https://github.com/liaowu-alex/claude-stable-usage-guide/issues)
+[从第一步开始](#step-one) · [订阅与付款](#claude-pay) · [排错与申诉](#help) · [延伸阅读，SagaSu 原文](https://x.com/sujingshen/status/2127646690446569646) · [作者主页](https://alex-build.top/) · [反馈失效链接或界面变化](https://github.com/liaowu-alex/claude-stable-usage-guide/issues)
 
 架构图为本文绘制。界面截图引自各图下方标注的项目文档、厂商和公开图文教程，原图权利归各自作者所有。购买示例仅用于说明界面，服务范围、库存和账单以官方页面为准。
