@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>下载 AI 搭建指南 · Alex’s Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#faf8f1;color:#183e36;font:17px/1.85 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+main{width:min(720px,89vw);margin:clamp(18px,5vh,55px) auto 48px}
+img{width:100%;display:block;border-bottom:1px solid #d6ddcf;margin-bottom:28px}
+h1{font-size:clamp(23px,4vw,32px);line-height:1.38;letter-spacing:-.02em;margin:15px 0 12px}
+p{margin:0 0 18px}a{color:#075d42;text-underline-offset:4px}
+.controls{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:15px}
+.button,button{display:inline-block;background:#18473c;color:#fff;border:1px solid #18473c;border-radius:8px;cursor:pointer;font:inherit;font-weight:600;line-height:1.6;padding:9px 18px;text-decoration:none}
+blockquote{background:#f2ede2;border-left:3px solid #b94621;padding:16px 22px;margin:18px 0 14px}
+button[hidden]{display:none}button{font:600 15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:#18473c;background:transparent}
+.button:hover,button:hover{background:#276551;color:white}footer{color:#53675f;border-top:1px solid #d6ddcf;padding-top:16px;margin-top:26px;font-size:14px}
+@media(max-width:500px){body{font-size:16px}blockquote{padding:14px}main{margin-top:16px}}
+</style>
+</head>
+<body>
+<main>
+<img src="cover.png" width="1680" height="525" style="height:auto" alt="Alex’s Studio · Claude Code 远程开发实战指南">
+<h1>把这份指南交给你的 AI 助手</h1>
+<p id="status">下载 AI-SETUP.md，发给能操作你电脑的 AI 助手，再把下面这句话发给它。</p>
+<div class="controls">
+<a class="button" download="AI-SETUP.md" id="file" href="../AI-SETUP.md">下载 AI-SETUP.md</a>
+<a href="https://github.com/liaowu-alex/claude-stable-usage-guide/blob/main/docs/AI-SETUP.md">先看文件内容 ↗</a>
+</div>
+<blockquote id="prompt">请按附件的七步流程帮我搭建远程工作区。先检查已有环境，能复用就复用。只问影响下一步的问题，遇到需要我本人操作的地方再停。最后用一个文件验证上传、预览和取回，并告诉我下次怎么打开。</blockquote>
+<button id="copy" type="button" hidden>复制这段话</button>
+<footer>适用于 Mac 和 Ubuntu VPS。登录、支付和配对由你本人完成，请勿把密码或私钥发给 AI。<br><a href="../#step-one">查看七步图文教程</a></footer>
+</main>
+<script>
+const file=document.getElementById('file'), copy=document.getElementById('copy');
+if(location.hash==='#download'){
+  history.replaceState(null,'',location.pathname);
+  document.getElementById('status').textContent='请在下载目录里找到 AI-SETUP.md，把文件和下面这句话一起发给能操作电脑的 AI 助手。若下载没有开始，点下方按钮。';
+  file.click();
+}
+if(navigator.clipboard){
+  copy.hidden=false;
+  copy.addEventListener('click',async()=>{
+    try{
+      await navigator.clipboard.writeText(document.getElementById('prompt').textContent);
+      copy.textContent='已复制';
+    }catch{copy.textContent='请选中上方文字手动复制'}
+  });
+}
+</script>
+</body>
+</html>
