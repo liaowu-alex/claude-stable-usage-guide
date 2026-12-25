@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Claude 稳定使用指南 · Alex’s Studio</title>
-<meta name="description" content="从 GoldCage 双容器到 VPS、Orca 与 Tailscale，八条路线分步图解。含付款、网关排错与成本横评。">
+<title>Claude Code 稳定使用指南 · Alex’s Studio</title>
+<meta name="description" content="试过八种方法后，我最常用 VPS + Orca + Tailscale。跟我用七步搭好 Claude Code 远程工作区，断开一次再看任务有没有继续，最后对照八种方法的优缺点和成本。">
 <meta name="theme-color" content="#faf8f1">
 <link rel="icon" href="assets/route.svg" type="image/svg+xml">
 <style>
@@ -75,15 +75,10 @@ h1{font-size:clamp(30px,8.25vw,44px);margin:13px 0}.kicker{font-size:11px}.hero{
 h2{font-size:24px}body{line-height:1.85}pre{font-size:13.5px;padding:15px}blockquote,.check{font-size:15px;padding:13px 15px}figcaption{font-size:13px}
 table{min-width:0;font-size:13px}th,td{padding:10px 8px}td:first-child{width:24%}th:nth-child(2){width:34%}.zoom:after{font-size:16px;line-height:23px;width:23px}}
 @media print{.mast,aside,.links,.copy,.anchor,.zoom:after,.bottom{display:none}body{font-size:11pt;background:white}.layout,.hero{display:block;padding:12px 0}.shell{width:100%}.art{display:none}.matrix{overflow:visible}.codeblock,pre code,.legend{background:#eee;color:black}figure,pre,tr,.check,h2,h3{break-inside:avoid}h2,h3{break-after:avoid}section+section{margin-top:16px;padding-top:20px}figure img{max-height:45vh;object-fit:contain}a{color:#164338}}
-.paths{display:flex;gap:10px 24px;align-items:center;flex-wrap:wrap;padding:19px 0;border-bottom:1px solid var(--line);font-size:15px}
-.paths strong{color:var(--orange)}.paths a{font-weight:500;text-decoration:none}.paths a:after{content:' ↘';font-size:.85em;color:var(--orange)}
-@media(max-width:800px){.paths{gap:6px 18px;font-size:14px}.paths strong{flex-basis:100%}}
-@media(max-width:480px){.paths{display:grid;grid-template-columns:1fr 1fr;gap:7px;line-height:1.55;padding:15px 0}.paths strong{grid-column:1/-1}.paths a{font-size:13px}.links{gap:14px}}
-@media print{.paths{display:none}}
 nav a{padding:8px 10px;gap:11px}
 nav a span{min-width:19px}
-nav a:nth-child(9){margin-top:6px;border-top:1px solid var(--line);padding-top:13px}
-.notice{font-size:14px;color:var(--muted);margin:18px 0 0;line-height:1.8}
+
+
 figure{margin:19px 0 26px}
 article section h3{border-top:1px solid var(--line);padding-top:23px}
 article section h3:first-of-type{border:0;padding-top:0}
@@ -94,29 +89,58 @@ article h2 .index{flex-shrink:0}
 .step-links a{text-decoration:none;border-bottom:1px solid var(--line)}
 .step-links a:hover{border-color:currentColor}
 section .step-links + h3{margin-top:26px}
-@media(max-width:600px){.step-links{gap:8px 13px} .notice{font-size:13px}}
+@media(max-width:600px){.step-links{gap:8px 13px}}
+.hero p+p{margin-top:12px}
+.hero strong{font-weight:670;white-space:nowrap}.hero p{text-wrap:pretty}
+.hero h1{font-size:clamp(34px,3.52vw,51px);line-height:1.3;letter-spacing:-.04em}
+#orca .index{display:none}
+#orca>h2{display:block}
+#comparison .index{font:600 14px/1.45 system-ui;letter-spacing:.06em;border:1px solid #cfad96;padding:4px 8px;border-radius:4px;align-self:center}
+nav .outline{margin:4px 0 11px 16px;border-left:1px solid var(--line);padding-left:5px}
+nav .outline a{font-size:13.5px;gap:6px;padding:6px 8px}
+nav .outline a span{min-width:13px;font-size:12px}
+nav .outline a[aria-current]{background:transparent;color:var(--orange)}
+nav a[href="#comparison"] span{font:600 12px/1.3 system-ui;color:var(--orange)}
+#others{margin:3px 0 0}#others summary{color:var(--ink);cursor:pointer;padding:7px 10px;font-size:15px}#others summary::marker{color:var(--orange)}
+#others a{font-size:14px;padding-left:16px}
+.appendix{padding:14px 10px 2px;border-top:1px solid var(--line);margin-top:8px;font-size:12px;letter-spacing:.1em;color:var(--muted)}
+@media(min-width:801px){#comparison td:first-child{width:20%}
+#comparison tr:first-child td{background:#f4ebd9}
+#comparison td:nth-child(2){width:23%}
+#comparison td:nth-child(3){width:23%}
+#comparison td,#comparison th{padding:12px 11px}}
+@media(max-width:1000px){.hero h1{font-size:clamp(30px,3.7vw,38px)}nav .outline{margin-left:5px}nav .outline a{font-size:13px}}
+@media(max-width:800px){.hero h1{font-size:clamp(25px,7.2vw,41px)}.art svg{max-height:176px}.hero p{font-size:16px}.hero p+p{margin-top:10px}.meta{display:block}
+#comparison .matrix{border:0;margin:20px 0}
+#comparison table,#comparison tbody,#comparison tr{display:block}
+#comparison thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#comparison tr{border:1px solid var(--line);border-radius:7px;margin-bottom:14px;padding:6px 12px 11px;background:#fffef8}
+#comparison tr:first-child{background:#faf4e5;border-color:#d8bc9c}
+#comparison tbody tr td:nth-child(n){display:grid;grid-template-columns:6em minmax(0,1fr);gap:8px;width:100%;padding:6px 0;border:0;background:transparent;font-size:14px}
+#comparison tbody tr td:first-child{display:block;font-size:16px;margin-bottom:6px;border-bottom:1px solid var(--line);padding-bottom:9px}
+#comparison td:before{color:var(--muted);font-size:13px}
+#comparison td:nth-child(2):before{content:"好用的地方"}
+#comparison td:nth-child(3):before{content:"取舍"}
+#comparison td:nth-child(4):before{content:"主要费用"}
+#comparison td:nth-child(5):before{content:"笔记本休眠后"}}
+@media(max-width:380px){.hero h1{font-size:clamp(22px,7.2vw,28px)}.links{gap:13px;font-size:13px}.links a:first-child{padding:8px 10px;gap:8px}.art svg{max-height:132px}}
 </style>
 </head>
 <body id="top">
 <header class="mast"><div class="shell bar">
 <a class="identity" href="#top"><svg viewBox="0 0 36 36" class="logo" fill="none" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" fill="currentColor"/><path d="M6 27L19 7 26 27M9 22L30 14" stroke="#fff9ec" stroke-width="2.6" stroke-linejoin="round"/><circle cx="26" cy="8" r="2.1" fill="#fff9ec"/></svg>Alex’s Studio</a>
-<div class="menu"><a href="#billing">付款与续费</a><a href="#help">故障排查</a><a href="#comparison">方案对比</a><a class="repo" aria-label="GitHub 代码仓库" href="https://github.com/liaowu-alex/claude-stable-usage-guide"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21v-4.1C4 18 4 15 2.5 14M16 21v-4.1c0-1.3-.4-1.9-1-2.6 3.2-.4 6-1.6 6-6 0-1.4-.5-2.5-1.5-3.4.2-.8.4-2.3-.2-3.5-1.6 0-3.3 1-4.3 1.7a15 15 0 0 0-6 0C8 2.4 6.3 1.4 4.7 1.4c-.6 1.2-.4 2.7-.2 3.5C3.5 5.8 3 6.9 3 8.3c0 4.4 2.8 5.6 6 6-.6.7-1 1.3-1 2.6"/></svg><span>GitHub ↗</span></a><button id="chapters" aria-controls="sidebar" aria-expanded="false">目录 ☰</button></div>
+<div class="menu"><a href="#orca">七步教程</a><a href="#comparison">八种方案横评</a><a href="#help">故障排查</a><a class="repo" aria-label="GitHub 代码仓库" href="https://github.com/liaowu-alex/claude-stable-usage-guide"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21v-4.1C4 18 4 15 2.5 14M16 21v-4.1c0-1.3-.4-1.9-1-2.6 3.2-.4 6-1.6 6-6 0-1.4-.5-2.5-1.5-3.4.2-.8.4-2.3-.2-3.5-1.6 0-3.3 1-4.3 1.7a15 15 0 0 0-6 0C8 2.4 6.3 1.4 4.7 1.4c-.6 1.2-.4 2.7-.2 3.5C3.5 5.8 3 6.9 3 8.3c0 4.4 2.8 5.6 6 6-.6.7-1 1.3-1 2.6"/></svg><span>GitHub ↗</span></a><button id="chapters" aria-controls="sidebar" aria-expanded="false">目录 ☰</button></div>
 </div><div id="rail"></div></header>
 <main class="shell">
 <div class="hero">
-<div><div class="kicker">八种方案图解 &nbsp; / &nbsp; 2026.12</div>
-<h1>Claude 稳定使用指南</h1>
-<p>想在 Mac 上隔开工作环境，还是想合上电脑后让任务继续跑？选一条路线，跟着截图配置，最后用一个实际操作检查是否成功。</p>
-<div class="links"><a href="#goldcage">从 GoldCage 开始 <span>↓</span></a><a href="#comparison">先看八种方案横评 ↓</a></div></div>
+<div><div class="kicker">Alex 的开发笔记 &nbsp; / &nbsp; 2026.12</div>
+<h1><!-- headline --></h1>
+<!-- opening -->
+<div class="links"><a href="#orca">跟我一步步搭好 <span>↓</span></a><a href="#comparison">八种方案横评 ↓</a></div></div>
 <div class="art"><!-- artwork --></div>
 </div>
-<div class="paths" aria-label="按场景跳转">
-<strong>想怎么用？</strong>
-<a href="#goldcage">本机双容器</a><a href="#orca">远程跑任务</a><a href="#zenmux">按量调用</a><a href="#copilot">在编辑器里用</a><a href="#macmini">远控 Mac</a>
-</div>
-<p class="notice">在中国大陆阅读本教程，请先核对 <a href="https://www.anthropic.com/legal/supported-regions">Anthropic 支持地区</a>。中国大陆不在名单内，远程主机、网络出口和付款地点不能改变使用资格。配图取自公开项目和厂商文档，点击可放大。</p>
 <div class="layout">
-<aside id="sidebar"><div class="toc-title">阅读目录 <small>8 条路线</small></div>
+<aside id="sidebar"><div class="toc-title">阅读目录 <small>Claude Code</small></div>
 <nav aria-label="章节"><!-- toc --></nav>
 <p class="meta">作者 &nbsp; <a href="https://alex-build.top/">Alex</a><br>更新于 2026 年 12 月 25 日<br>独立教程 · 以 macOS 为例<br><a href="https://x.com/sujingshen/status/2127646690446569646">参考阅读 · SagaSu 原文 ↗</a></p></aside>
 <article><!-- body --></article>
@@ -127,15 +151,23 @@ section .step-links + h3{margin-top:26px}
 <script>
 const q=(selector,parent=document)=>parent.querySelector(selector);
 const all=selector=>Array.from(document.querySelectorAll(selector));
-const menu=q('#chapters'),side=q('aside'),items=all('nav a'),parts=all('article section'),viewer=q('dialog');
+const menu=q('#chapters'),side=q('aside'),items=all('nav a.chapter'),steps=all('.outline a'),heads=all('#orca h3'),others=q('#others'),parts=all('article section'),viewer=q('dialog');
 function toggle(open){side.classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open));menu.textContent=open?'关闭 ×':'目录 ☰'}
 menu.addEventListener('click',()=>toggle(!side.classList.contains('open')));
-document.addEventListener('click',e=>{if(e.target!==menu&&side.classList.contains('open'))toggle(false)});
+document.addEventListener('click',e=>{if(!menu.contains(e.target) && side.classList.contains('open') && (!side.contains(e.target)||e.target.closest('a')))toggle(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&side.classList.contains('open')){toggle(false);menu.focus()}});
+function openChapter(){
+ const link=items.find(a=>location.hash===a.hash || location.hash.startsWith(a.hash+'-'));
+ if(link && others.contains(link))others.open=true;
+}
+addEventListener('hashchange',openChapter);openChapter();
 function track(){
  const total=Math.max(1,document.documentElement.scrollHeight-innerHeight);
  q('#rail').style.width=Math.min(100,100*scrollY/total)+'%';
  const active=scrollY>total-3?parts.length-1:Math.max(0,parts.filter(s=>s.getBoundingClientRect().top<innerHeight*.28).length-1);
+ const currentStep=active===0?heads.filter(h=>h.getBoundingClientRect().top<innerHeight*.28).length-1:-1;
+ steps.forEach((x,i)=>{if(i===currentStep)x.setAttribute('aria-current','step');else x.removeAttribute('aria-current')});
+ if(active>1 && active<9 && items[active].getAttribute('aria-current')!=='location')others.open=true;
  items.forEach((x,i)=>{if(i===active)x.setAttribute('aria-current','location');else x.removeAttribute('aria-current')});
 }
 addEventListener('scroll',track,{passive:true});addEventListener('resize',track);addEventListener('load',track);track();

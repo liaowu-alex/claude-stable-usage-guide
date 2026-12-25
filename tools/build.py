@@ -12,23 +12,35 @@ public = 'https://liaowu-alex.github.io/claude-stable-usage-guide/'
 source = (root / 'README.md').read_text(encoding='utf-8')
 parts = re.split(r'<a id="([a-z]+)"></a>\s*',source)
 ids = parts[1::2]
-assert ids == ['goldcage','parallels','native','orca','zenmux','copilot','macmini','hybrid','billing','help','comparison']
-labels = ['GoldCage 双容器','Parallels 虚拟机','本机与静态 IP','VPS 与 Orca','ZenMux 网关','VS Code 与 Copilot','Mac mini 与 KVM','自建网关与家宽','订阅和付款','排错与申诉','八种方案横评']
-numbers = [f'{n:02}' for n in range(1,9)]+['A','B','横评']
-
+sections = {
+    'orca': ('01', '我的七步搭建方法'),
+    'comparison': ('横评', '八种方案怎么选'),
+    'goldcage': ('02', 'GoldCage 双容器'),
+    'parallels': ('03', 'Parallels 虚拟机'),
+    'native': ('04', '本机与静态 IP'),
+    'zenmux': ('05', 'ZenMux 网关'),
+    'copilot': ('06', 'VS Code 与 Copilot'),
+    'macmini': ('07', 'Mac mini 与 KVM'),
+    'hybrid': ('08', '自建网关与家宽'),
+    'billing': ('A', '订阅与付款'),
+    'help': ('B', '排错与申诉'),
+}
+assert ids == list(sections)
+main_steps = ['选服务器，登录 VPS','让两台设备连上私网','装好两端的 Orca','启动服务，获取链接','配对并启动 Claude Code','在远端预览网页','断开重连，验证任务']
 def b64(raw,mime):
     return 'data:'+mime+';base64,'+base64.b64encode(raw).decode()
 def markup(text):
     return markdown.markdown(text,extensions=['fenced_code','tables','sane_lists'])
-def rich(name,number,raw):
+def rich(name,raw):
     doc = H.fragment_fromstring(markup(raw),create_parent='section')
     doc.set('id', name)
     doc.set('aria-labelledby','head-'+name)
     title=doc.find('h2')
     title.set('id','head-'+name)
+    assert title.text.split('　',1)[0] == sections[name][0]
     title.text = title.text.split('　',1)[-1]
     tag=E.Element('span',{'class':'index'})
-    tag.text=numbers[number-1]
+    tag.text=sections[name][0]
     tag.tail=title.text
     title.text=None
     title.insert(0,tag)
@@ -36,7 +48,7 @@ def rich(name,number,raw):
         'goldcage':['拿到项目','端口与目录','启动容器','打开桌面','连接 Mac'],
         'parallels':['安装系统','共享代码','SSH 授权','验证真机'],
         'native':['查旧配置','选地址','填代理','查出口'],
-        'orca':['建主机','组私网','选安装包','启动','配对','远端浏览器','后台常驻'],
+        'orca':['选 VPS','连私网','装 Orca','启动服务','打开项目','预览网页','断开重连'],
         'zenmux':['查模型','选账单','设上限','命令行','接入网关','核对扣费'],
         'copilot':['登录','查权限','建会话','选 Agent','选模型','查用量'],
         'macmini':['接线','本地登录','连私网','异地测试'],
@@ -91,7 +103,11 @@ def rich(name,number,raw):
         wrap=E.Element('div',{'class':'codeblock'})
         doc.replace(pre,wrap)
         legend=E.SubElement(wrap,'div',{'class':'legend'})
-        legend.text={'bash':'终端','text':'工单提纲' if name=='help' else '配置示例','caddy':'Caddyfile','ini':'服务配置','json':'配置片段'}.get(lang,lang)
+        terminal='终端'
+        if name=='orca':
+            step=wrap.xpath('preceding-sibling::h3[1]')[0].get('id')
+            terminal = 'Orca · 远端项目终端' if step=='orca-5' or 'sleep 60' in pre.text_content() else 'VPS · SSH 窗口'
+        legend.text={'bash':terminal,'text':'工单提纲' if name=='help' else '配置示例','caddy':'Caddyfile','ini':'服务配置','json':'配置片段'}.get(lang,lang)
         if pre[0].text_content().strip():
             E.SubElement(legend,'button',{'class':'copy','type':'button'}).text='复制'
         wrap.append(pre)
@@ -100,11 +116,24 @@ def rich(name,number,raw):
             p.set('class','check')
             p[0].text='检查结果'
     return H.tostring(doc,encoding='unicode')
-toc=''.join(f'<a href="#{name}"><span>{numbers[n-1]}</span>{label}</a>' for n,(name,label) in enumerate(zip(ids,labels),1))
-body=''.join(rich(name,n,text) for n,(name,text) in enumerate(zip(ids,parts[2::2]),1))
+def chapter_link(name):
+    num,label=sections[name]
+    return f'<a class="chapter" href="#{name}"><span>{num}</span>{label}</a>'
+
+toc=chapter_link('orca')+'<div class="outline">'
+toc+=''.join(f'<a href="#orca-{i}"><span>{i}</span>{label}</a>' for i,label in enumerate(main_steps,1))
+toc+='</div>'+chapter_link('comparison')
+toc+='<details id="others"><summary>另外七种方法</summary>'
+toc+=''.join(chapter_link(k) for k in ids[2:9])+'</details>'
+toc+='<div class="appendix">常见问题</div>'+chapter_link('billing')+chapter_link('help')
+body=''.join(rich(name,text) for name,text in zip(ids,parts[2::2]))
+lead=H.fragment_fromstring(markup(parts[0]),create_parent='div')
+headline=lead.find('h1').text_content()
+opening=''.join(H.tostring(x,encoding='unicode') for x in lead.findall('p')[:2])
 layout=(root/'tools/template.html').read_text()
 def build(offline=False):
     out=layout.replace('<!-- toc -->',toc).replace('<!-- body -->',body)
+    out=out.replace('<!-- headline -->',headline).replace('<!-- opening -->',opening)
     out=out.replace('<!-- artwork -->',(assets/'route.svg').read_text())
     if offline:
         for picture in sorted(assets.glob('*.png')):
@@ -125,6 +154,8 @@ def build(offline=False):
                 linked |= any(url.startswith('https://') for url in node.xpath('.//a/@href'))
                 node=node.getnext()
             assert found and linked, h.text_content()
+    assert len(tree.xpath('//section[@id="orca"]/h3'))==len(main_steps)
+    assert tree.xpath('//section[@id="comparison"]//tbody/tr/td[1]/a/@href')==['#'+k for k in ['orca']+ids[2:9]]
     assert len(tree.xpath('//*[@id]'))==len(set(tree.xpath('//@id')))
     return out
 (docs/'index.html').write_text(build(),encoding='utf-8')
