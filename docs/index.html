@@ -100,8 +100,8 @@ nav .outline a{font-size:13.5px;gap:6px;padding:6px 8px}
 nav .outline a span{min-width:13px;font-size:12px}
 nav .outline a[aria-current]{background:transparent;color:var(--orange)}
 nav a[href="#comparison"] span{font:600 12px/1.3 system-ui;color:var(--orange)}
-#payment-sources{margin:20px 0;font-size:14px}
-#payment-sources summary{cursor:pointer;color:var(--ink);font-weight:600}
+.setup-note{display:block;max-width:44em;margin:0 0 20px;padding-left:12px;border-left:3px solid #c9d1c9;color:var(--muted);font-size:14px;line-height:1.75;text-wrap:balance}
+.setup-note a{font-weight:600;white-space:nowrap}
 #others{margin:3px 0 0}#others summary{color:var(--ink);cursor:pointer;padding:7px 10px;font-size:15px}#others summary::marker{color:var(--orange)}
 #others a{font-size:14px;padding-left:16px}
 .appendix{padding:14px 10px 2px;border-top:1px solid var(--line);margin-top:8px;font-size:12px;letter-spacing:.1em;color:var(--muted)}
@@ -181,6 +181,7 @@ h4[id]{font-size:22px;border-top:1px solid #c8d4c4;padding-top:25px;margin-top:3
 <div class="hero">
 <div><div class="kicker">Alex 的开发笔记 &nbsp; / &nbsp; 2026.12</div>
 <h1><span>为了稳定使用 Claude，</span><span>我折腾了 8 种方案，</span><span>最终选择了这一套</span></h1>
+<small class="setup-note">想快速搭好环境？<a href="https://liaowu-alex.github.io/claude-stable-usage-guide/ai-setup/#download" target="_blank" rel="noopener noreferrer">下载 AI 搭建指南（.md）</a>，把文件发给你的 AI 助手，让它按这 7 步帮你配置。</small>
 <p>对于国内的 Claude 用户来说，最让人头疼的事情，恐怕就是封号了。</p>
 <p>好不容易注册了账号，解决了支付问题，花了 <a href="https://claude.com/pricing">100 美元订 Max，甚至花 200 美元订 Ultra</a>，结果用了没几天，突然收到一封账号停用的邮件。</p>
 <p>尤其是当你已经习惯用 Claude Code 开发产品，手里还有几个正在进行的项目时，账号突然用不了，整个开发进度都会受到影响。这也是我开始研究如何稳定使用 Claude 的原因。</p>
@@ -1326,16 +1327,7 @@ curl -i -H 'x-api-key: TEST-HEADER-ONLY' 'http://127.0.0.1:8787/check?sample=TES
 <p>如果项目必须留在本机，我会先把本地工作环境分开。如果每天都要在几台电脑之间切换，项目又允许放到远端，这笔月租对我就值得。至于担心封号的朋友，我最建议你今天就做一件事。<strong>关掉对话窗口，试试看，只靠仓库和项目文档，你能不能把昨天的工作接下去。</strong></p>
 <hr>
 <p><a href="#step-one">从第一步开始</a> · <a href="#claude-pay">订阅与付款</a> · <a href="#help">排错与申诉</a> · <a href="https://alex-build.top/" target="_blank" rel="noopener noreferrer">作者主页</a> · <a href="https://github.com/liaowu-alex/claude-stable-usage-guide/issues" target="_blank" rel="noopener noreferrer">反馈失效链接或界面变化</a></p>
-<p>架构图为本文绘制。界面截图引自各图下方标注的项目文档、厂商和公开图文教程，原图权利归各自作者所有。购买示例仅用于说明界面，服务范围、库存和账单以官方页面为准。</p></section>
-<details id="payment-sources">
-<summary>订阅与续费案例出处</summary>
-<ul>
-<li>付款渠道 · <a href="https://x.com/sujingshen/status/2127646690446569646" target="_blank" rel="noopener noreferrer">订阅方式概览</a>（<a href="https://www.sagasu.art/posts/claude-account-ban-prevention-guide" target="_blank" rel="noopener noreferrer">博客版</a>） · <a href="https://x.com/app_sail/status/2124804490977218852" target="_blank" rel="noopener noreferrer">同款卡在不同渠道的付款结果</a></li>
-<li>Google Play · <a href="https://x.com/app_sail/status/2124875362693980216" target="_blank" rel="noopener noreferrer">招行卡内购</a> · <a href="https://x.com/Khazix0918/status/2105299706549096697" target="_blank" rel="noopener noreferrer">国内 Visa 订阅</a> · <a href="https://x.com/suversal/status/2097245420397404529" target="_blank" rel="noopener noreferrer">多账号付款</a> · <a href="https://x.com/Xdoushu/status/2117647131859447843" target="_blank" rel="noopener noreferrer">续费前冻结款项</a> · <a href="https://x.com/licoycn/status/2120462622457999579" target="_blank" rel="noopener noreferrer">订阅后账号停用</a></li>
-<li>App Store · <a href="https://x.com/app_sail/status/2011642544468434981" target="_blank" rel="noopener noreferrer">礼品卡与应用内购买</a> · <a href="https://x.com/dingxiaopi/status/2134879321814909355" target="_blank" rel="noopener noreferrer">账户余额与银行卡分开扣款</a></li>
-</ul>
-</details>
-</article>
+<p>架构图为本文绘制。界面截图引自各图下方标注的项目文档、厂商和公开图文教程，原图权利归各自作者所有。购买示例仅用于说明界面，服务范围、库存和账单以官方页面为准。</p></section></article>
 </div></main>
 <footer class="shell bottom"><a href="https://alex-build.top/">Alex’s Studio</a><a href="#top">回到顶部 ↑</a></footer>
 <dialog id="viewer" aria-labelledby="caption"><div class="lighthead"><span id="caption"></span><button type="button" aria-label="关闭图片">×</button></div><img alt=""></dialog>

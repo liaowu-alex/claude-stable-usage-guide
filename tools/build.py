@@ -12,7 +12,6 @@ public = 'https://liaowu-alex.github.io/claude-stable-usage-guide/'
 source = (root / 'README.md').read_text(encoding='utf-8')
 # Markdown keeps the other seven walkthroughs and troubleshooting notes
 # inside native disclosures. Wrap them around the rendered sections on Pages.
-# Leave inline disclosures (such as the source list) intact.
 chapter_fold = re.compile(r'(<a id="([a-z]+)"></a>\n)<details>\n<summary>([^<]+)</summary>(.*?)</details>',re.S)
 notes = {m[2]: m[3] for m in chapter_fold.finditer(source)}
 source = chapter_fold.sub(r'\1\4', source)
@@ -163,6 +162,11 @@ toc+='<div class="appendix">常见问题</div>'+chapter_link('billing')+chapter_
 body=''.join(rich(name,text) for name,text in zip(ids,parts[2::2]))
 lead=H.fragment_fromstring(markup(parts[0]),create_parent='div')
 headline=lead.find('h1').text_content()
+# Use the same wording and public download URL as GitHub, including in the offline HTML.
+setup_note, = lead.xpath('./h1/following-sibling::*[1][self::blockquote]/p/sub[a]')
+setup_note.tag='small'
+setup_note.set('class','setup-note')
+setup_note.find('a').attrib.update({'target':'_blank','rel':'noopener noreferrer'})
 # GitHub has a separate cover. The web edition draws the landscape in its hero.
 paras=lead.xpath('./p[not(.//img)]')
 opening=''.join(H.tostring(x,encoding='unicode') for x in paras[:3])
@@ -176,6 +180,7 @@ def build(offline=False):
     lines=headline.split('，')
     display=''.join('<span>'+line+('，' if n<len(lines)-1 else '')+'</span>' for n,line in enumerate(lines))
     out=out.replace('<!-- display title -->',display)
+    out=out.replace('<!-- setup note -->',H.tostring(setup_note,encoding='unicode'))
     out=out.replace('<!-- headline -->',headline).replace('<!-- opening -->',opening)
     out=out.replace('<!-- artwork -->',(assets/'route.svg').read_text())
     if offline:
@@ -183,6 +188,7 @@ def build(offline=False):
             out=out.replace('src="assets/'+picture.name+'"','src="'+b64(picture.read_bytes(),'image/png')+'"')
         out=out.replace('href="assets/route.svg"','href="'+b64((assets/'route.svg').read_bytes(),'image/svg+xml')+'"')
     tree=H.fromstring(out)
+    assert tree.xpath('//h1/following-sibling::*[1][self::small]/a/@href') == [setup_note.find('a').get('href')]
     assert all(tree.xpath('//*[@id=$key]',key=k[1:]) for k in tree.xpath('//a/@href') if k.startswith('#'))
     if not offline:
         used={Path(img).name for img in tree.xpath('//figure//img/@src')}
