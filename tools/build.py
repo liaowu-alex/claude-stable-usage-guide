@@ -12,9 +12,10 @@ public = 'https://liaowu-alex.github.io/claude-stable-usage-guide/'
 source = (root / 'README.md').read_text(encoding='utf-8')
 # Markdown keeps the other seven walkthroughs and troubleshooting notes
 # inside native disclosures. Wrap them around the rendered sections on Pages.
-summary_pattern = r'<details>\n<summary>([^<]+)</summary>'
-notes = dict(re.findall(r'<a id="([a-z]+)"></a>\n'+summary_pattern,source))
-source = re.sub(summary_pattern,'',source).replace('</details>','')
+# Leave inline disclosures (such as the source list) intact.
+chapter_fold = re.compile(r'(<a id="([a-z]+)"></a>\n)<details>\n<summary>([^<]+)</summary>(.*?)</details>',re.S)
+notes = {m[2]: m[3] for m in chapter_fold.finditer(source)}
+source = chapter_fold.sub(r'\1\4', source)
 parts = re.split(r'<a id="([a-z]+)"></a>\s*',source)
 ids = parts[1::2]
 sections = {

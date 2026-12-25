@@ -100,6 +100,8 @@ nav .outline a{font-size:13.5px;gap:6px;padding:6px 8px}
 nav .outline a span{min-width:13px;font-size:12px}
 nav .outline a[aria-current]{background:transparent;color:var(--orange)}
 nav a[href="#comparison"] span{font:600 12px/1.3 system-ui;color:var(--orange)}
+#payment-sources{margin:20px 0;font-size:14px}
+#payment-sources summary{cursor:pointer;color:var(--ink);font-weight:600}
 #others{margin:3px 0 0}#others summary{color:var(--ink);cursor:pointer;padding:7px 10px;font-size:15px}#others summary::marker{color:var(--orange)}
 #others a{font-size:14px;padding-left:16px}
 .appendix{padding:14px 10px 2px;border-top:1px solid var(--line);margin-top:8px;font-size:12px;letter-spacing:.1em;color:var(--muted)}
@@ -225,7 +227,7 @@ h4[id]{font-size:22px;border-top:1px solid #c8d4c4;padding-top:25px;margin-top:3
 <div class="layout">
 <aside id="sidebar"><div class="toc-title">阅读目录 <small>Claude Code</small></div>
 <nav aria-label="章节"><a class="chapter" href="#orca"><span>01</span>我的七步搭建方法</a><div class="outline"><a href="#orca-1"><span>1</span>算费用，买 VPS 并付款</a><a href="#orca-2"><span>2</span>检查私网、直连与中转</a><a href="#orca-3"><span>3</span>下载 Orca，装好两端</a><a href="#orca-4"><span>4</span>配对、上传、打开项目</a><a href="#orca-5"><span>5</span>Claude 付款与登录</a><a href="#orca-6"><span>6</span>改一句标题，远端预览</a><a href="#orca-7"><span>7</span>下载、对比和下次使用</a></div><div class="stores"><a href="#buy-bwh">搬瓦工</a><a href="#buy-dmit">DMIT</a></div><a class="chapter" href="#comparison"><span>横评</span>八种方案怎么选</a><details id="others"><summary>另外七种方法</summary><a class="chapter" href="#goldcage"><span>02</span>GoldCage 双容器</a><a class="chapter" href="#parallels"><span>03</span>Parallels 虚拟机</a><a class="chapter" href="#native"><span>04</span>本机与静态 IP</a><a class="chapter" href="#zenmux"><span>05</span>ZenMux 网关</a><a class="chapter" href="#copilot"><span>06</span>VS Code 与 Copilot</a><a class="chapter" href="#macmini"><span>07</span>Mac mini 与 KVM</a><a class="chapter" href="#hybrid"><span>08</span>自建网关与家宽</a></details><div class="appendix">常见问题</div><a class="chapter" href="#billing"><span>A</span>订阅与付款</a><a class="chapter" href="#help"><span>B</span>排错与申诉</a></nav>
-<p class="meta">作者 &nbsp; <a href="https://alex-build.top/">Alex</a><br>更新于 2026 年 12 月 25 日<br>独立教程 · Mac 与 Ubuntu<br><a href="https://x.com/sujingshen/status/2127646690446569646">参考阅读 · SagaSu 原文 ↗</a></p></aside>
+<p class="meta">作者 &nbsp; <a href="https://alex-build.top/">Alex</a><br>更新于 2026 年 12 月 26 日<br>独立教程 · Mac 与 Ubuntu</p></aside>
 <article><div class="preface"><p>这段时间，我翻了大量国内外的教程，看了不少 X 上开发者分享的经验，也亲自尝试了各种各样的方案。从本地环境隔离、虚拟机，到海外 VPS、远程工作站，再到独立的模型网关，前后整理出了 <strong>8 种不同的使用方案</strong>。</p>
 <p>有些方案成本很低，但维护起来比较麻烦。有些方案体验很好，但每个月的费用实在有点高。综合考虑使用体验、搭建成本、环境隔离和后期维护，我个人目前最推荐的是 <strong>海外 VPS + Orca + Tailscale</strong>。</p>
 </div><section id="orca" aria-labelledby="head-orca"><span id="network"></span><h2 id="head-orca"><span class="index">01</span>我为什么选海外 VPS + Orca + Tailscale</h2>
@@ -556,17 +558,17 @@ ls -l index.html
 </div><p class="check"><strong>检查结果</strong>　主机名和第一步一致，目录与上传时打印的一样，文件也在。Git 仓库旁的加号可能<a href="https://orca.dev/docs/first-session#2-create-a-worktree" target="_blank" rel="noopener noreferrer">新建另一份工作目录</a>。如果 <code>pwd</code> 不同，先选回原目录，否则你修改和下载的可能是两份代码。</p>
 <p><strong>能直接拖吗？</strong> <a href="https://orca.dev/docs/editing/file-explorer#external-drag-drop" target="_blank" rel="noopener noreferrer">Orca 文件说明</a>区分两种动作。把文件拖进右侧 Files 树是复制，拖进 Agent 终端通常是把路径放进输入框。官方明确写了 SSH 工作区支持拖放上传。本文用的是配对的 Remote Orca Server，所以主线用 <code>scp</code>，传完再从 Files 核对。</p>
 <h3 id="orca-5">第五步　付哪笔钱，Claude Code 才能在 Orca 里用？<a href="#orca-5" class="anchor" aria-label="链接到第五步　付哪笔钱，Claude Code 才能在 Orca 里用？">#</a></h3>
-<h4 id="claude-pay">同一张招行 Visa，为什么网页刷不过，手机上却有人订成了？</h4>
-<p><a href="https://x.com/sujingshen/status/2127646690446569646" target="_blank" rel="noopener noreferrer">SagaSu 的 X 长文</a>（<a href="https://www.sagasu.art/posts/claude-account-ban-prevention-guide" target="_blank" rel="noopener noreferrer">博客版</a>）引用了 <a href="https://x.com/app_sail/status/2124804490977218852" target="_blank" rel="noopener noreferrer">Asa 的支付经历</a>。同一款招商银行全币种 Visa，网页直付和 Safari 里用 Apple Pay 订 Claude 都被拒了。安卓有人在 Google Play 付成了。苹果那边，卡上买到的其实是一张礼品卡。</p>
-<p><strong>差别在谁收钱。</strong> <a href="https://support.claude.com/en/articles/8325618-paid-plan-billing-faqs" target="_blank" rel="noopener noreferrer">网页由 Claude 收款，手机内购由 Google Play 或 App Store 结算</a>。三家接受的付款方式不同。下面会标明哪些是网友的个人经历，哪些是官方要求。</p>
+<h4 id="claude-pay">为什么同一款 Visa 卡，网页付款被拒，手机内购却可能成功？</h4>
+<p>以招商银行全币种 Visa 为例，直接在 Claude 网页刷卡或在 Safari 里用 Apple Pay 付款，都出现过被拒的情况。同款卡绑定到 Google Play 后，也有在 Android 版 Claude 里订阅成功的案例。</p>
+<p><strong>付款前，先看结账页上是谁在收款。</strong> <a href="https://support.claude.com/en/articles/8325618-paid-plan-billing-faqs" target="_blank" rel="noopener noreferrer">网页订阅由 Claude 收款，手机内购由 Google Play 或 App Store 结算</a>。各家接受的付款方式不同。</p>
 <blockquote>
 <p><strong>如果你人在中国大陆，先别为订 Claude 花钱办卡、充礼品卡或买主机。</strong> 中国大陆目前不在 <a href="https://www.anthropic.com/legal/supported-regions" target="_blank" rel="noopener noreferrer">Anthropic 支持地区</a>内。海外卡、美区 Apple 账户、商店扣款成功或海外 VPS 都不会改变使用资格。</p>
 </blockquote>
-<p><strong>刷国内卡会直接封号吗？</strong> 大陆发行的卡不符合 Claude <a href="https://support.claude.com/en/articles/9402418-why-was-my-card-declined" target="_blank" rel="noopener noreferrer">网页直付的发卡地要求</a>。<code>Card declined</code> 只能说明这笔付款被拒。官方在<a href="https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals" target="_blank" rel="noopener noreferrer">停用说明</a>里列出了从不支持的地区创建账号等原因，没有说刷一次大陆卡就必然封号。收到停用通知时先申请复核。</p>
+<p><strong>刷国内卡会直接封号吗？</strong> 中国大陆发行的银行卡不符合 Claude <a href="https://support.claude.com/en/articles/9402418-why-was-my-card-declined" target="_blank" rel="noopener noreferrer">网页直付的发卡地要求</a>。看到 <code>Card declined</code> 只能确定这笔付款被拒，不能据此判断账号已停用。收到停用邮件时，按<a href="https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals" target="_blank" rel="noopener noreferrer">官方申诉流程</a>申请复核。</p>
 <p><strong>本人和所在组织都符合使用条件，再选一条。</strong> 已有订阅或公司席位，先到 <a href="https://claude.ai/settings/billing" target="_blank" rel="noopener noreferrer">Claude 账单页</a>或原商店核对。有 Claude Code 权限就<a href="#claude-login">直接去 Orca 登录</a>。</p>
 <p><a href="#pay-android">① Android · Google Play</a>  <a href="#pay-web">② 海外银行卡 · 网页</a>  <a href="#pay-ios">③ iPhone · App Store</a></p>
 <h4 id="pay-android">① Android　用 Google Play 订阅</h4>
-<p><strong>还需要一张海外卡吗？</strong> 要看你的 Play 商店接受什么。<a href="https://x.com/app_sail/status/2124875362693980216" target="_blank" rel="noopener noreferrer">Asa 说有群友</a>用招行卡付成过。<a href="https://x.com/Khazix0918/status/2105299706549096697" target="_blank" rel="noopener noreferrer">卡兹克也写过自己的经历</a>，他把中国发行的 Visa 绑到 Google Play 后完成订阅，发帖时新账号用了 6 天。这两个例子不能保证你的卡也能付，或下个月一定能续上。先看你自己的 <strong>Google Play</strong> 订单。</p>
+<p><strong>一定要有海外银行卡吗？</strong> 先看 Google Play 结账时列出了哪些付款方式。国内发行的 Visa 卡有过内购成功的案例，但能绑卡不代表能完成这笔付款，首次订阅成功也不保证下个月能续上。</p>
 <ol>
 <li><strong>查商店地区。</strong> 在 Play 商店点头像 → 设置 → 常规 → 账号和设备偏好设置 → 国家/地区和个人资料。<a href="https://support.google.com/googleplay/answer/7431675?hl=zh-Hans" target="_blank" rel="noopener noreferrer">Google 要求</a>设置新地区时本人要在那里，并有当地可用的付款方式。</li>
 <li><strong>查能用什么付。</strong> 回到头像 → 付款和订阅 → <a href="https://support.google.com/googleplay/answer/4646404?co=GENIE.Platform%3DAndroid&amp;hl=zh-Hans" target="_blank" rel="noopener noreferrer">付款方式</a>。查看本人可用的选项。手机上登了多个 Google 账号，先记住准备用来付钱的那一个。</li>
@@ -575,12 +577,12 @@ ls -l index.html
 </figure>
 <ol start="3">
 <li><strong>在 Claude 里下单。</strong> 从 <a href="https://play.google.com/store/apps/details?id=com.anthropic.claude" target="_blank" rel="noopener noreferrer">Google Play</a> 打开 Anthropic 发布的 Claude，用以后在 Orca 里要用的 Claude 账号登录。展开侧栏，点底部头像或齿轮 → Settings → <strong>Want more Claude? → Upgrade → Pro</strong>。选月付或年付，点 <strong>Get Pro plan</strong>。看到 Claude Pro 卡片的版本可<a href="https://support.claude.com/en/articles/9612892-how-do-i-sign-up-for-claude-pro-on-claude-for-android" target="_blank" rel="noopener noreferrer">直接从卡片进入</a>。</li>
-<li><strong>看清订单再确认。</strong> 对照 <a href="https://x.com/suversal/status/2097245420397404529" target="_blank" rel="noopener noreferrer">@suversal 提醒的多账号问题</a>，检查弹窗里的 Google 账号、付款方式、本次金额、币种和续费日。付完回到<a href="https://play.google.com/store/account/subscriptions" target="_blank" rel="noopener noreferrer">订阅列表</a>找 Claude。支付失败时按 <a href="https://support.google.com/googleplay/answer/1267137?hl=zh-Hans" target="_blank" rel="noopener noreferrer">Google 提示</a>处理。</li>
+<li><strong>看清订单再确认。</strong> 手机上登录了多个 Google 账号时，先核对付款弹窗里显示的是哪一个。再检查付款方式、金额、币种和续费日。付完回到<a href="https://play.google.com/store/account/subscriptions" target="_blank" rel="noopener noreferrer">订阅列表</a>找 Claude。支付失败时按 <a href="https://support.google.com/googleplay/answer/1267137?hl=zh-Hans" target="_blank" rel="noopener noreferrer">Google 的排查步骤</a>处理。</li>
 </ol>
 <figure><button type="button" class="zoom" aria-label="放大图片 Google Play 中文帮助页中的预算与历史记录入口"><img alt="Google Play 中文帮助页中的预算与历史记录入口" src="assets/pay-play-orders.png" width="810" height="230" loading="lazy" decoding="async"></button><figcaption><span>图 1.20　<a href="https://support.google.com/googleplay/answer/2850369?hl=zh-Hans" target="_blank" rel="noopener noreferrer">Google 订单查询说明</a> · 「预算与历史记录」查这笔钱有没有付成，「订阅」查下一次什么时候扣钱。</span></figcaption>
 </figure>
-<p><strong>续费前银行先冻结了一笔钱。</strong> <a href="https://x.com/Xdoushu/status/2117647131859447843" target="_blank" rel="noopener noreferrer">@Xdoushu 的记录</a>里，11 月 3 日才到期，11 月 1 日卡上已冻结 20 美元。<a href="https://support.google.com/googleplay/answer/2476088?hl=zh-Hans" target="_blank" rel="noopener noreferrer">Google Play 可能提前暂扣预授权款项</a>。先查订单状态和银行是否正式入账，别看到冻结就再订一遍。</p>
-<p><strong>能扣款，账号就一定能继续用吗？</strong> <a href="https://x.com/licoycn/status/2120462622457999579" target="_blank" rel="noopener noreferrer">Licoy 说自己通过 Google Play 开通了 Pro</a>，但在下一次续费前收到了停用邮件。他还接入过第三方工具，单凭这条经历无法判断停用原因。</p>
+<p><strong>还没到续费日，卡上怎么就冻结了 20 美元？</strong> 比如 11 月 3 日到期，11 月 1 日银行就可能显示一笔冻结款。这可能是 <a href="https://support.google.com/googleplay/answer/2476088?hl=zh-Hans" target="_blank" rel="noopener noreferrer">Google Play 的续费预授权</a>。先对照商店订单和银行账单，确认是否已正式扣款，避免重复订阅。</p>
+<p><strong>付款成功后，账号仍可能被停用。</strong> 如果在下次续费前收到停用邮件，先核对 Claude 账号状态，再到 Google Play 查看是否仍会自动续费。仅凭付款和停用的先后顺序，无法判断停用原因。</p>
 <p>已在商店看到订阅？<a href="#pay-check">回到 Orca 核对账号</a>。</p>
 <h4 id="pay-web">② 海外银行卡　在 Claude 网页直接订阅</h4>
 <p><strong>有海外卡，还要核对哪两项？</strong> 按<a href="https://support.claude.com/en/articles/9402418-why-was-my-card-declined" target="_blank" rel="noopener noreferrer">网页支付要求</a>，发卡国家或地区、账单国家或地区都必须受支持，两者还要相符。地址要和银行留档一致。只看 Visa 或 Mastercard 标志，判断不了这张卡能否使用。网页接受信用卡和借记卡，不要求一定是美国卡。</p>
@@ -595,8 +597,8 @@ ls -l index.html
 </figure>
 <p>已在网页看到套餐？<a href="#pay-check">回到 Orca 核对账号</a>。</p>
 <h4 id="pay-ios">③ iPhone　用 App Store 订阅</h4>
-<p><strong>原文为什么提到美区 Apple 账户？</strong> <a href="https://x.com/app_sail/status/2011642544468434981" target="_blank" rel="noopener noreferrer">Asa 在另一篇 X 长文</a>里写明了自己订阅 Claude 的过程。他用 Apple Pay 在苹果官网买了美区 Apple Gift Card，把金额兑到美区 Apple 账户（原 Apple ID），最后才在 Claude App 里通过 App Store 订阅。<strong>Apple Pay 付的是礼品卡的钱，App Store 管的是 Claude 的订阅。</strong></p>
-<p>美区账户出现在这段经历里，是因为他买了美区礼品卡。<a href="https://support.apple.com/zh-cn/108285" target="_blank" rel="noopener noreferrer">礼品卡不能跨区兑换</a>，中国大陆区的 Apple 账户无法兑换美区卡。其他支持地区的用户可查看<a href="https://support.apple.com/zh-cn/111741" target="_blank" rel="noopener noreferrer">当地可用的付款方式</a>，无需为了订阅专门办美区账户。Apple 也说明<a href="https://support.apple.com/zh-cn/118245" target="_blank" rel="noopener noreferrer">有些购买即使有余额也要登记信用卡</a>，有些订阅不能用余额支付。首次付款前先核对这些条件。</p>
+<p><strong>订阅 Claude 一定要用美区 Apple 账户吗？</strong> 不一定。先看<a href="https://support.apple.com/zh-cn/111741" target="_blank" rel="noopener noreferrer">你所在地区支持哪些付款方式</a>。如果用的是美区礼品卡，就需要美区 Apple 账户。<a href="https://support.apple.com/zh-cn/108285" target="_blank" rel="noopener noreferrer">礼品卡不能跨区兑换</a>，中国大陆区账户无法兑换美区卡。</p>
+<p><strong>用 Apple Pay 买完礼品卡，为什么 Claude 还显示 Free？</strong> 这笔钱买的是礼品卡。兑换后，钱才进入 Apple 账户余额。接下来还要在 Claude App 里确认订阅，才能开通套餐。<a href="https://support.apple.com/zh-cn/118245" target="_blank" rel="noopener noreferrer">有些购买即使有余额也需要登记信用卡</a>，部分订阅不能用余额支付。买卡前先核对这些条件。</p>
 <ol>
 <li><strong>看商店账号。</strong> 在 iPhone 上打开设置 → 姓名 → 媒体与购买项目，核对用于 App Store 的账号和<a href="https://support.apple.com/zh-cn/118283" target="_blank" rel="noopener noreferrer">国家/地区</a>。回到姓名下的「<a href="https://support.apple.com/zh-cn/118429" target="_blank" rel="noopener noreferrer">付款与配送</a>」，确认付款方式有效。已经有商店接受的付款方式，可以跳过兑换。</li>
 </ol>
@@ -611,7 +613,7 @@ ls -l index.html
 <li><strong>在 Claude 里确认订阅。</strong> 在当地 App Store 找到 <a href="https://apps.apple.com/us/app/claude-by-anthropic/id6473753684" target="_blank" rel="noopener noreferrer">Claude by Anthropic（链接为美区示例）</a>，登录准备用于 Claude Code 的账号。侧栏左下角头像或齿轮 → Settings → <strong>Get more Claude → Upgrade → Get Pro plan</strong>。按 <a href="https://support.claude.com/en/articles/9266495-how-do-i-sign-up-for-claude-pro-on-the-claude-app-for-ios" target="_blank" rel="noopener noreferrer">Claude 的 iOS 说明</a>核对 App Store 确认单上的价格和周期再授权。</li>
 <li><strong>核对续费。</strong> 设置 → 姓名 → <a href="https://support.apple.com/zh-cn/118428" target="_blank" rel="noopener noreferrer">订阅</a> → Claude，查看到期或续费日。查已付款项可打开<a href="https://support.apple.com/zh-cn/118212" target="_blank" rel="noopener noreferrer">购买记录</a>。</li>
 </ol>
-<p><strong>余额不够，下个月还会扣卡吗？</strong> <a href="https://x.com/dingxiaopi/status/2134879321814909355" target="_blank" rel="noopener noreferrer">@dingxiaopi 的续费记录</a>里，一笔 20 美元的 Pro 续费，先从账户余额扣了 2.01 美元，绑定的卡又扣了 17.99 美元。<a href="https://support.apple.com/zh-cn/118244" target="_blank" rel="noopener noreferrer">Apple 的扣款顺序</a>说明，余额不足时可能继续尝试主要付款方式。想停订要去「订阅」里取消，别靠余额耗尽来停。</p>
+<p><strong>余额不够，下个月还会扣卡吗？</strong> 有可能。比如一笔 20 美元的 Pro 续费，Apple 先扣了 2.01 美元账户余额，又从绑定的卡上扣了 17.99 美元。按 <a href="https://support.apple.com/zh-cn/118244" target="_blank" rel="noopener noreferrer">Apple 的扣款顺序</a>，余额不足时系统可能继续尝试主要付款方式。想停订，请到「订阅」里取消。</p>
 <h4 id="pay-check">付完以后，Orca 里到底登哪个账号？</h4>
 <p>我会先在 Claude App 或网页确认套餐已生效，记下 <strong>Claude 账号和工作区</strong>。比如用 Google 账号 A 付了钱，当时登录 Claude 用的是账号 B，那就用 A 查订单，用 B 登录 Claude Code。苹果内购也是同理。回到 <a href="#claude-login">Orca 的远端终端</a>，用刚才开通权益的 <a href="https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan" target="_blank" rel="noopener noreferrer">同一 Claude 账号</a>授权，输入 <code>/status</code> 核对。订阅用户可以跳过下面的 API 充值。</p>
 <p>如果商店已显示订阅，Claude 仍显示 Free，先核对当时登录的是哪个 Claude 账号。确认已入账仍无权益，保留订单号联系<a href="https://support.claude.com/en/articles/9015913-how-to-get-support" target="_blank" rel="noopener noreferrer">官方支持</a>。不要换个入口再付一次。<a href="#billing">查账、取消和退款</a></p>
@@ -1323,7 +1325,16 @@ curl -i -H 'x-api-key: TEST-HEADER-ONLY' 'http://127.0.0.1:8787/check?sample=TES
 </div><p><strong>最后算一笔我真正关心的账。</strong> 假设原本每月已经花 20 美元使用模型服务，搬到服务器后这部分费用不变。按上面两个 8 GB 示例，选 <a href="#buy-dmit">DMIT</a> 是每月 56.90 美元，选 <a href="#buy-bwh">搬瓦工</a> 是 59.99 美元。换句话说，我每月多付的是那台主机的钱。如果还要备份、额外流量或付费软件，再把这些费用加进去。实际价格可以分别查 <a href="https://claude.com/pricing" target="_blank" rel="noopener noreferrer">Claude</a>、<a href="https://zenmux.ai/pricing/subscription" target="_blank" rel="noopener noreferrer">ZenMux</a> 和 <a href="https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing" target="_blank" rel="noopener noreferrer">Copilot</a>。</p>
 <p>如果项目必须留在本机，我会先把本地工作环境分开。如果每天都要在几台电脑之间切换，项目又允许放到远端，这笔月租对我就值得。至于担心封号的朋友，我最建议你今天就做一件事。<strong>关掉对话窗口，试试看，只靠仓库和项目文档，你能不能把昨天的工作接下去。</strong></p>
 <hr>
-<p><a href="#step-one">从第一步开始</a> · <a href="#claude-pay">订阅与付款</a> · <a href="#help">排错与申诉</a> · <a href="https://x.com/sujingshen/status/2127646690446569646" target="_blank" rel="noopener noreferrer">延伸阅读，SagaSu 原文</a> · <a href="https://alex-build.top/" target="_blank" rel="noopener noreferrer">作者主页</a> · <a href="https://github.com/liaowu-alex/claude-stable-usage-guide/issues" target="_blank" rel="noopener noreferrer">反馈失效链接或界面变化</a></p>
+<p><a href="#step-one">从第一步开始</a> · <a href="#claude-pay">订阅与付款</a> · <a href="#help">排错与申诉</a> · <a href="https://alex-build.top/" target="_blank" rel="noopener noreferrer">作者主页</a> · <a href="https://github.com/liaowu-alex/claude-stable-usage-guide/issues" target="_blank" rel="noopener noreferrer">反馈失效链接或界面变化</a></p>
+<details id="payment-sources">
+<summary>订阅与续费案例出处</summary>
+<ul>
+<li>付款渠道 · <a href="https://x.com/sujingshen/status/2127646690446569646" target="_blank" rel="noopener noreferrer">订阅方式概览</a>（<a href="https://www.sagasu.art/posts/claude-account-ban-prevention-guide" target="_blank" rel="noopener noreferrer">博客版</a>） · <a href="https://x.com/app_sail/status/2124804490977218852" target="_blank" rel="noopener noreferrer">同款卡在不同渠道的付款结果</a></li>
+<li>Google Play · <a href="https://x.com/app_sail/status/2124875362693980216" target="_blank" rel="noopener noreferrer">招行卡内购</a> · <a href="https://x.com/Khazix0918/status/2105299706549096697" target="_blank" rel="noopener noreferrer">国内 Visa 订阅</a> · <a href="https://x.com/suversal/status/2097245420397404529" target="_blank" rel="noopener noreferrer">多账号付款</a> · <a href="https://x.com/Xdoushu/status/2117647131859447843" target="_blank" rel="noopener noreferrer">续费前冻结款项</a> · <a href="https://x.com/licoycn/status/2120462622457999579" target="_blank" rel="noopener noreferrer">订阅后账号停用</a></li>
+<li>App Store · <a href="https://x.com/app_sail/status/2011642544468434981" target="_blank" rel="noopener noreferrer">礼品卡与应用内购买</a> · <a href="https://x.com/dingxiaopi/status/2134879321814909355" target="_blank" rel="noopener noreferrer">账户余额与银行卡分开扣款</a></li>
+</ul>
+</details>
+
 <p>架构图为本文绘制。界面截图引自各图下方标注的项目文档、厂商和公开图文教程，原图权利归各自作者所有。购买示例仅用于说明界面，服务范围、库存和账单以官方页面为准。</p></section></article>
 </div></main>
 <footer class="shell bottom"><a href="https://alex-build.top/">Alex’s Studio</a><a href="#top">回到顶部 ↑</a></footer>

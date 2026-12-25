@@ -12,7 +12,7 @@
 
 [从头搭建](#step-one) · [支付](#claude-pay) · [连接与中转](#relay-check) · [下载 Orca](#orca-download) · [传文件](#file-upload) · [取回成品](#file-return) · [八种方案横评](#comparison) · [打开网页版](https://liaowu-alex.github.io/claude-stable-usage-guide/)
 
-[Alex](https://alex-build.top/) · 2026 年 12 月 25 日更新 · 以 Mac 和 Ubuntu 为例
+[Alex](https://alex-build.top/) · 2026 年 12 月 26 日更新 · 以 Mac 和 Ubuntu 为例
 
 <a id="orca"></a>
 
@@ -395,15 +395,15 @@ ls -l index.html
 
 <a id="claude-pay"></a>
 
-#### 同一张招行 Visa，为什么网页刷不过，手机上却有人订成了？
+#### 为什么同一款 Visa 卡，网页付款被拒，手机内购却可能成功？
 
-[SagaSu 的 X 长文](https://x.com/sujingshen/status/2127646690446569646)（[博客版](https://www.sagasu.art/posts/claude-account-ban-prevention-guide)）引用了 [Asa 的支付经历](https://x.com/app_sail/status/2124804490977218852)。同一款招商银行全币种 Visa，网页直付和 Safari 里用 Apple Pay 订 Claude 都被拒了。安卓有人在 Google Play 付成了。苹果那边，卡上买到的其实是一张礼品卡。
+以招商银行全币种 Visa 为例，直接在 Claude 网页刷卡或在 Safari 里用 Apple Pay 付款，都出现过被拒的情况。同款卡绑定到 Google Play 后，也有在 Android 版 Claude 里订阅成功的案例。
 
-**差别在谁收钱。** [网页由 Claude 收款，手机内购由 Google Play 或 App Store 结算](https://support.claude.com/en/articles/8325618-paid-plan-billing-faqs)。三家接受的付款方式不同。下面会标明哪些是网友的个人经历，哪些是官方要求。
+**付款前，先看结账页上是谁在收款。** [网页订阅由 Claude 收款，手机内购由 Google Play 或 App Store 结算](https://support.claude.com/en/articles/8325618-paid-plan-billing-faqs)。各家接受的付款方式不同。
 
 > **如果你人在中国大陆，先别为订 Claude 花钱办卡、充礼品卡或买主机。** 中国大陆目前不在 [Anthropic 支持地区](https://www.anthropic.com/legal/supported-regions)内。海外卡、美区 Apple 账户、商店扣款成功或海外 VPS 都不会改变使用资格。
 
-**刷国内卡会直接封号吗？** 大陆发行的卡不符合 Claude [网页直付的发卡地要求](https://support.claude.com/en/articles/9402418-why-was-my-card-declined)。`Card declined` 只能说明这笔付款被拒。官方在[停用说明](https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals)里列出了从不支持的地区创建账号等原因，没有说刷一次大陆卡就必然封号。收到停用通知时先申请复核。
+**刷国内卡会直接封号吗？** 中国大陆发行的银行卡不符合 Claude [网页直付的发卡地要求](https://support.claude.com/en/articles/9402418-why-was-my-card-declined)。看到 `Card declined` 只能确定这笔付款被拒，不能据此判断账号已停用。收到停用邮件时，按[官方申诉流程](https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals)申请复核。
 
 **本人和所在组织都符合使用条件，再选一条。** 已有订阅或公司席位，先到 [Claude 账单页](https://claude.ai/settings/billing)或原商店核对。有 Claude Code 权限就[直接去 Orca 登录](#claude-login)。
 
@@ -413,7 +413,7 @@ ls -l index.html
 
 #### ① Android　用 Google Play 订阅
 
-**还需要一张海外卡吗？** 要看你的 Play 商店接受什么。[Asa 说有群友](https://x.com/app_sail/status/2124875362693980216)用招行卡付成过。[卡兹克也写过自己的经历](https://x.com/Khazix0918/status/2105299706549096697)，他把中国发行的 Visa 绑到 Google Play 后完成订阅，发帖时新账号用了 6 天。这两个例子不能保证你的卡也能付，或下个月一定能续上。先看你自己的 **Google Play** 订单。
+**一定要有海外银行卡吗？** 先看 Google Play 结账时列出了哪些付款方式。国内发行的 Visa 卡有过内购成功的案例，但能绑卡不代表能完成这笔付款，首次订阅成功也不保证下个月能续上。
 
 1. **查商店地区。** 在 Play 商店点头像 → 设置 → 常规 → 账号和设备偏好设置 → 国家/地区和个人资料。[Google 要求](https://support.google.com/googleplay/answer/7431675?hl=zh-Hans)设置新地区时本人要在那里，并有当地可用的付款方式。
 2. **查能用什么付。** 回到头像 → 付款和订阅 → [付款方式](https://support.google.com/googleplay/answer/4646404?co=GENIE.Platform%3DAndroid&hl=zh-Hans)。查看本人可用的选项。手机上登了多个 Google 账号，先记住准备用来付钱的那一个。
@@ -423,15 +423,15 @@ ls -l index.html
 *图 1.19　[Google 官方操作演示](https://support.google.com/googleplay/answer/4646404?co=GENIE.Platform%3DAndroid&hl=zh-Hans)截帧 · 图中这一项用来添加信用卡或借记卡。到这里还没订阅 Claude。*
 
 3. **在 Claude 里下单。** 从 [Google Play](https://play.google.com/store/apps/details?id=com.anthropic.claude) 打开 Anthropic 发布的 Claude，用以后在 Orca 里要用的 Claude 账号登录。展开侧栏，点底部头像或齿轮 → Settings → **Want more Claude? → Upgrade → Pro**。选月付或年付，点 **Get Pro plan**。看到 Claude Pro 卡片的版本可[直接从卡片进入](https://support.claude.com/en/articles/9612892-how-do-i-sign-up-for-claude-pro-on-claude-for-android)。
-4. **看清订单再确认。** 对照 [@suversal 提醒的多账号问题](https://x.com/suversal/status/2097245420397404529)，检查弹窗里的 Google 账号、付款方式、本次金额、币种和续费日。付完回到[订阅列表](https://play.google.com/store/account/subscriptions)找 Claude。支付失败时按 [Google 提示](https://support.google.com/googleplay/answer/1267137?hl=zh-Hans)处理。
+4. **看清订单再确认。** 手机上登录了多个 Google 账号时，先核对付款弹窗里显示的是哪一个。再检查付款方式、金额、币种和续费日。付完回到[订阅列表](https://play.google.com/store/account/subscriptions)找 Claude。支付失败时按 [Google 的排查步骤](https://support.google.com/googleplay/answer/1267137?hl=zh-Hans)处理。
 
 ![Google Play 中文帮助页中的预算与历史记录入口](docs/assets/pay-play-orders.png)
 
 *图 1.20　[Google 订单查询说明](https://support.google.com/googleplay/answer/2850369?hl=zh-Hans) · 「预算与历史记录」查这笔钱有没有付成，「订阅」查下一次什么时候扣钱。*
 
-**续费前银行先冻结了一笔钱。** [@Xdoushu 的记录](https://x.com/Xdoushu/status/2117647131859447843)里，11 月 3 日才到期，11 月 1 日卡上已冻结 20 美元。[Google Play 可能提前暂扣预授权款项](https://support.google.com/googleplay/answer/2476088?hl=zh-Hans)。先查订单状态和银行是否正式入账，别看到冻结就再订一遍。
+**还没到续费日，卡上怎么就冻结了 20 美元？** 比如 11 月 3 日到期，11 月 1 日银行就可能显示一笔冻结款。这可能是 [Google Play 的续费预授权](https://support.google.com/googleplay/answer/2476088?hl=zh-Hans)。先对照商店订单和银行账单，确认是否已正式扣款，避免重复订阅。
 
-**能扣款，账号就一定能继续用吗？** [Licoy 说自己通过 Google Play 开通了 Pro](https://x.com/licoycn/status/2120462622457999579)，但在下一次续费前收到了停用邮件。他还接入过第三方工具，单凭这条经历无法判断停用原因。
+**付款成功后，账号仍可能被停用。** 如果在下次续费前收到停用邮件，先核对 Claude 账号状态，再到 Google Play 查看是否仍会自动续费。仅凭付款和停用的先后顺序，无法判断停用原因。
 
 已在商店看到订阅？[回到 Orca 核对账号](#pay-check)。
 
@@ -459,9 +459,9 @@ ls -l index.html
 
 #### ③ iPhone　用 App Store 订阅
 
-**原文为什么提到美区 Apple 账户？** [Asa 在另一篇 X 长文](https://x.com/app_sail/status/2011642544468434981)里写明了自己订阅 Claude 的过程。他用 Apple Pay 在苹果官网买了美区 Apple Gift Card，把金额兑到美区 Apple 账户（原 Apple ID），最后才在 Claude App 里通过 App Store 订阅。**Apple Pay 付的是礼品卡的钱，App Store 管的是 Claude 的订阅。**
+**订阅 Claude 一定要用美区 Apple 账户吗？** 不一定。先看[你所在地区支持哪些付款方式](https://support.apple.com/zh-cn/111741)。如果用的是美区礼品卡，就需要美区 Apple 账户。[礼品卡不能跨区兑换](https://support.apple.com/zh-cn/108285)，中国大陆区账户无法兑换美区卡。
 
-美区账户出现在这段经历里，是因为他买了美区礼品卡。[礼品卡不能跨区兑换](https://support.apple.com/zh-cn/108285)，中国大陆区的 Apple 账户无法兑换美区卡。其他支持地区的用户可查看[当地可用的付款方式](https://support.apple.com/zh-cn/111741)，无需为了订阅专门办美区账户。Apple 也说明[有些购买即使有余额也要登记信用卡](https://support.apple.com/zh-cn/118245)，有些订阅不能用余额支付。首次付款前先核对这些条件。
+**用 Apple Pay 买完礼品卡，为什么 Claude 还显示 Free？** 这笔钱买的是礼品卡。兑换后，钱才进入 Apple 账户余额。接下来还要在 Claude App 里确认订阅，才能开通套餐。[有些购买即使有余额也需要登记信用卡](https://support.apple.com/zh-cn/118245)，部分订阅不能用余额支付。买卡前先核对这些条件。
 
 1. **看商店账号。** 在 iPhone 上打开设置 → 姓名 → 媒体与购买项目，核对用于 App Store 的账号和[国家/地区](https://support.apple.com/zh-cn/118283)。回到姓名下的「[付款与配送](https://support.apple.com/zh-cn/118429)」，确认付款方式有效。已经有商店接受的付款方式，可以跳过兑换。
 
@@ -478,7 +478,7 @@ ls -l index.html
 3. **在 Claude 里确认订阅。** 在当地 App Store 找到 [Claude by Anthropic（链接为美区示例）](https://apps.apple.com/us/app/claude-by-anthropic/id6473753684)，登录准备用于 Claude Code 的账号。侧栏左下角头像或齿轮 → Settings → **Get more Claude → Upgrade → Get Pro plan**。按 [Claude 的 iOS 说明](https://support.claude.com/en/articles/9266495-how-do-i-sign-up-for-claude-pro-on-the-claude-app-for-ios)核对 App Store 确认单上的价格和周期再授权。
 4. **核对续费。** 设置 → 姓名 → [订阅](https://support.apple.com/zh-cn/118428) → Claude，查看到期或续费日。查已付款项可打开[购买记录](https://support.apple.com/zh-cn/118212)。
 
-**余额不够，下个月还会扣卡吗？** [@dingxiaopi 的续费记录](https://x.com/dingxiaopi/status/2134879321814909355)里，一笔 20 美元的 Pro 续费，先从账户余额扣了 2.01 美元，绑定的卡又扣了 17.99 美元。[Apple 的扣款顺序](https://support.apple.com/zh-cn/118244)说明，余额不足时可能继续尝试主要付款方式。想停订要去「订阅」里取消，别靠余额耗尽来停。
+**余额不够，下个月还会扣卡吗？** 有可能。比如一笔 20 美元的 Pro 续费，Apple 先扣了 2.01 美元账户余额，又从绑定的卡上扣了 17.99 美元。按 [Apple 的扣款顺序](https://support.apple.com/zh-cn/118244)，余额不足时系统可能继续尝试主要付款方式。想停订，请到「订阅」里取消。
 
 <a id="pay-check"></a>
 
@@ -1448,6 +1448,15 @@ bash -c '
 
 ---
 
-[从第一步开始](#step-one) · [订阅与付款](#claude-pay) · [排错与申诉](#help) · [延伸阅读，SagaSu 原文](https://x.com/sujingshen/status/2127646690446569646) · [作者主页](https://alex-build.top/) · [反馈失效链接或界面变化](https://github.com/liaowu-alex/claude-stable-usage-guide/issues)
+[从第一步开始](#step-one) · [订阅与付款](#claude-pay) · [排错与申诉](#help) · [作者主页](https://alex-build.top/) · [反馈失效链接或界面变化](https://github.com/liaowu-alex/claude-stable-usage-guide/issues)
+
+<details id="payment-sources">
+<summary>订阅与续费案例出处</summary>
+<ul>
+<li>付款渠道 · <a href="https://x.com/sujingshen/status/2127646690446569646">订阅方式概览</a>（<a href="https://www.sagasu.art/posts/claude-account-ban-prevention-guide">博客版</a>） · <a href="https://x.com/app_sail/status/2124804490977218852">同款卡在不同渠道的付款结果</a></li>
+<li>Google Play · <a href="https://x.com/app_sail/status/2124875362693980216">招行卡内购</a> · <a href="https://x.com/Khazix0918/status/2105299706549096697">国内 Visa 订阅</a> · <a href="https://x.com/suversal/status/2097245420397404529">多账号付款</a> · <a href="https://x.com/Xdoushu/status/2117647131859447843">续费前冻结款项</a> · <a href="https://x.com/licoycn/status/2120462622457999579">订阅后账号停用</a></li>
+<li>App Store · <a href="https://x.com/app_sail/status/2011642544468434981">礼品卡与应用内购买</a> · <a href="https://x.com/dingxiaopi/status/2134879321814909355">账户余额与银行卡分开扣款</a></li>
+</ul>
+</details>
 
 架构图为本文绘制。界面截图引自各图下方标注的项目文档、厂商和公开图文教程，原图权利归各自作者所有。购买示例仅用于说明界面，服务范围、库存和账单以官方页面为准。
